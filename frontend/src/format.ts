@@ -25,6 +25,7 @@ export const PROVIDER_SHORT: Record<string, string> = {
   'anthropic-foundry': 'Claude on Foundry',
   openai: 'OpenAI',
   'openai-compatible': 'OpenAI-compatible',
+  'anthropic-compatible': 'Anthropic-compatible',
   gemini: 'Gemini',
   mock: 'Mock',
 }

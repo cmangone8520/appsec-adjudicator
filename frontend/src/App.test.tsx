@@ -17,8 +17,10 @@ const verdict = (v: JudgeVerdict['verdict'], p: number): JudgeVerdict => ({
 const project: Project = {
   id: 'aaaaaaaaaaaa', name: 'Shop', fp_definition: 'Tests are false positives', champion_id: 'm1', challenger_id: 'm2',
   remediator_id: 'm3', remediation_guidance: '', remediator: null, created_at: '', warnings: [], repos: [],
-  champion: { id: 'm1', label: 'Opus', provider: 'anthropic', model: 'claude-opus-5-5', options: {}, family: 'anthropic' },
-  challenger: { id: 'm2', label: 'GPT', provider: 'openai', model: 'gpt-x', options: {}, family: 'openai' },
+  champion: { id: 'm1', label: 'Opus', provider: 'anthropic', model: 'claude-opus-5-5', options: {}, family: 'anthropic',
+    key: { uses_key: true, env: 'ANTHROPIC_API_KEY', own: false, set: true }, warnings: [] },
+  challenger: { id: 'm2', label: 'GPT', provider: 'openai', model: 'gpt-x', options: {}, family: 'openai',
+    key: { uses_key: true, env: 'OPENAI_API_KEY', own: false, set: false }, warnings: [] },
 }
 
 const row = (id: string, title: string, label: FindingRow['label'], confidence: number | null): FindingRow => ({
@@ -181,5 +183,43 @@ describe('bulk import', () => {
     const post = calls.find((c) => c.url.endsWith('/import'))!
     const body = JSON.parse(post.init!.body as string)
     expect(body).toMatchObject({ filename: 'mythos.xlsx', format: 'auto', content: 'UEsDBP8=' })
+  })
+})
+
+describe('models from any vendor', () => {
+  it('shows where each key comes from and sends a new key, auth header and extras without showing the key', async () => {
+    window.location.hash = '#/models'
+    const acme = {
+      id: 'm9', label: 'Acme LLM', provider: 'openai-compatible', model: 'acme-coder-2', family: 'acme',
+      options: { base_url: 'http://10.0.0.5/v1', api_key_env: 'MODEL_M9_API_KEY', auth_header: 'X-Acme-Key',
+        headers: { 'X-Team': 'appsec' }, vendor: 'acme', effort: '' },
+      key: { uses_key: true, env: 'MODEL_M9_API_KEY', own: true, set: true },
+      warnings: ['The key is sent over plain HTTP to 10.0.0.5.'],
+    }
+    const calls = mockApi({
+      '/api/status': { ...status, providers: { ...status.providers, 'openai-compatible': 'Any OpenAI-compatible API' },
+        credentials: { ...status.credentials, 'openai-compatible': true } },
+      '/api/projects': { projects: [] }, '/api/models': { models: [acme] },
+      'PUT /api/models/m9': acme,
+    })
+    render(<App />)
+    expect(await screen.findByText(/Own key/)).toBeInTheDocument()
+    expect(screen.getByText('MODEL_M9_API_KEY')).toBeInTheDocument()
+    expect(screen.getByText(/plain HTTP to 10\.0\.0\.5/)).toBeInTheDocument()
+
+    await userEvent.click(screen.getByRole('button', { name: 'Edit' }))
+    const key = screen.getByLabelText(/^API key/)
+    expect(key).toHaveAttribute('type', 'password')
+    expect(key).toHaveValue('')
+    expect(screen.getByLabelText(/^Header name/)).toHaveValue('X-Acme-Key')
+    await userEvent.type(key, 'acme-new-key-123456')
+    await userEvent.clear(screen.getByLabelText(/^Query parameters/))
+    await userEvent.type(screen.getByLabelText(/^Query parameters/), 'api-version=7')
+    await userEvent.click(screen.getByRole('button', { name: 'Save model' }))
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'PUT')).toBe(true))
+    const body = JSON.parse(calls.find((c) => c.init?.method === 'PUT')!.init!.body as string)
+    expect(body).toMatchObject({ provider: 'openai-compatible', api_key: 'acme-new-key-123456',
+      api_key_env: 'MODEL_M9_API_KEY', auth_header: 'X-Acme-Key', headers: { 'X-Team': 'appsec' },
+      query: { 'api-version': '7' }, vendor: 'acme' })
   })
 })

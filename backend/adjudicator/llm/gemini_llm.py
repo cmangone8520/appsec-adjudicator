@@ -17,9 +17,10 @@ class GeminiProvider(Provider):
 
     def __init__(self, profile: dict, settings):
         super().__init__(profile)
-        key = settings.secret("GEMINI_API_KEY")
+        key = self.key(settings, "GEMINI_API_KEY")
         if not key:
-            raise LLMError("Gemini isn't set up: add GEMINI_API_KEY to .env and restart")
+            raise LLMError("Gemini isn't set up: add GEMINI_API_KEY to .env and restart, or give this model its own "
+                           "key")
         self.client = genai.Client(api_key=key)
         self.effort = self.options.get("effort", "high")
 

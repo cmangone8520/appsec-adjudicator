@@ -108,7 +108,7 @@ Fill in the providers you'll use. You need at least two models, ideally from dif
 | Claude on Microsoft Foundry | `ANTHROPIC_FOUNDRY_API_KEY` and `ANTHROPIC_FOUNDRY_RESOURCE` |
 | OpenAI | `OPENAI_API_KEY` |
 | Google Gemini | `GEMINI_API_KEY` |
-| A company or local OpenAI-compatible server | Nothing here; you enter its URL when you add the model. Set `OPENAI_COMPATIBLE_API_KEY` only if it needs a key. |
+| Any other vendor, a company gateway, your own API, or a local server | Nothing here: enter its base URL, and its key if it needs one, when you add the model in **Models**. The app saves the key to `.env` for you. |
 | Private GitHub repositories | `GITHUB_TOKEN`, and `GITHUB_HOST` for GitHub Enterprise Server |
 
 To try the app before you have credentials, set `ENABLE_MOCK_MODELS=1`: it adds two offline mock models that cost nothing.
@@ -137,7 +137,7 @@ Then open http://localhost:5230 in your Windows browser. Keep the Ubuntu window 
 1. Go to **Models**, add two models, and press **Test** on each. Each test sends one small, billed request.
 2. Create a project. On **Setup**, write your false-positive definition, choose the champion and challenger, and add a repository.
 3. On **Findings**, choose **Import findings** → **Add one finding**, describe a finding in that repository, then **Adjudicate new**.
-4. Optionally, run the tests with `./scripts/test.sh`. All should pass: 69 backend and 5 dashboard. They use mock models and never spend credit.
+4. Optionally, run the tests with `./scripts/test.sh`. All should pass: 87 backend and 6 dashboard. They use mock models and never spend credit.
 
 ## 8. Bring your projects from the Mac (optional)
 

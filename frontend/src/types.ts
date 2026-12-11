@@ -18,6 +18,21 @@ export interface ModelOptions {
   project?: string
   resource?: string
   persona?: string
+  api_key_env?: string
+  api_style?: 'chat' | 'responses'
+  auth_header?: string
+  headers?: Record<string, string>
+  query?: Record<string, string>
+  vendor?: string
+  strict?: boolean
+}
+
+/** Where a model's key comes from. The key itself is never sent to the dashboard. */
+export interface KeyStatus {
+  uses_key: boolean
+  env?: string
+  own?: boolean
+  set?: boolean
 }
 
 export interface Model {
@@ -27,6 +42,8 @@ export interface Model {
   model: string
   options: ModelOptions
   family: string
+  key: KeyStatus
+  warnings: string[]
 }
 
 export interface Repo {
@@ -305,4 +322,13 @@ export interface ModelInput {
   project: string
   resource: string
   persona: string
+  api_key: string
+  api_key_env: string
+  clear_key: boolean
+  api_style: 'chat' | 'responses'
+  auth_header: string
+  headers: Record<string, string>
+  query: Record<string, string>
+  vendor: string
+  strict: boolean
 }

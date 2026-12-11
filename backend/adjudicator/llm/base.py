@@ -25,8 +25,21 @@ _SECRET_RE = re.compile(r"(sk-[A-Za-z0-9_*.\-]{6,}|sk-ant-[A-Za-z0-9_\-]+|AIza[0
                         r"gh[pousr]_[A-Za-z0-9]{20,}|github_pat_[A-Za-z0-9_]{20,}|AKIA[0-9A-Z]{16})")
 
 
+# Every key the app has loaded, so a key in any vendor's format is redacted, not only well-known shapes.
+_known_secrets: set[str] = set()
+
+
+def remember_secret(value: str) -> None:
+    if value and len(value) >= 8:
+        _known_secrets.add(value)
+
+
 def redact(text: object) -> str:
-    return _SECRET_RE.sub("[redacted]", str(text))
+    s = str(text)
+    for v in sorted(_known_secrets, key=len, reverse=True):
+        if v in s:
+            s = s.replace(v, "[redacted]")
+    return _SECRET_RE.sub("[redacted]", s)
 
 
 @dataclass
@@ -92,6 +105,21 @@ class Provider(ABC):
 
     @abstractmethod
     def conversation(self, system: str, user: str, tools: list[ToolSpec]) -> Conversation: ...
+
+    def key(self, settings, shared: str = "") -> str:
+        """The model's own key (the .env variable it names), else the provider's shared key from .env."""
+        name = self.options.get("api_key_env") or ""
+        if name:
+            key = settings.model_key(name)
+            if not key:
+                raise LLMError(f"No API key found in {name}. Add the key on the Models page (Edit), or set {name} "
+                               "in .env and restart.")
+            return key
+        return settings.secret(shared) if shared else ""
+
+    def http_extras(self) -> tuple[dict[str, str], dict[str, str]]:
+        """Extra request headers and query parameters for custom endpoints (checked when the model is saved)."""
+        return dict(self.options.get("headers") or {}), dict(self.options.get("query") or {})
 
 
 # ---------- schema checks (strict mode isn't available everywhere, e.g. local servers) ----------

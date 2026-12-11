@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import base64
 import binascii
+import contextlib
 import re
 from pathlib import Path
 
@@ -14,11 +15,11 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import importers, judge, llm, remediate, reports
+from . import importers, judge, keys, llm, modelcfg, remediate, reports
 from .config import Settings, load_settings
 from .llm import LLMError, family_of
 from .repos import Repo, RepoError, Workspace, check_ref, clone, parse_github_url, repo_dir
-from .store import Store, now
+from .store import Store, new_id, now
 
 MAX_BODY = 256 * 1024
 ID_RE = re.compile(r"^[0-9a-f]{12}$")
@@ -47,6 +48,17 @@ class ModelBody(BaseModel):
     project: str = Field(default="", max_length=200)
     resource: str = Field(default="", max_length=200)
     persona: str = Field(default="careful", max_length=20)
+    # Keys: write-only. api_key is saved to .env under api_key_env (or a name made from the model's id).
+    api_key: str = Field(default="", max_length=4000)
+    api_key_env: str = Field(default="", max_length=64)
+    clear_key: bool = False
+    # Custom endpoints (openai-compatible, anthropic-compatible)
+    api_style: str = Field(default="chat", pattern="^(chat|responses)$")
+    auth_header: str = Field(default="", max_length=64)
+    headers: dict[str, str] = Field(default_factory=dict)
+    query: dict[str, str] = Field(default_factory=dict)
+    vendor: str = Field(default="", max_length=40)
+    strict: bool = False
 
 
 class ProjectBody(BaseModel):
@@ -165,7 +177,17 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                           for r in store.repos(pid) if r["status"] == "ready"])
 
     def model_view(m: dict) -> dict:
-        return {**m, "family": family_of(m)}
+        return {**m, "family": family_of(m), "key": modelcfg.key_status(m, settings),
+                "warnings": modelcfg.warnings(m, settings)}
+
+    def forget_key(name: str) -> None:
+        """Removes a key the app made for a model from .env, once no model uses it."""
+        if not name or not keys.is_auto(name):
+            return
+        if any((x.get("options") or {}).get("api_key_env") == name for x in store.models()):
+            return
+        with contextlib.suppress(OSError, keys.KeyError_):  # a leftover key is harmless; the model is gone
+            settings.save_model_key(name, None)
 
     def project_view(p: dict) -> dict:
         champion = store.model(p["champion_id"]) if p.get("champion_id") else None
@@ -213,23 +235,66 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                 "remediating": [{"remediation_id": k, "progress": v} for k, v in rprogress.items()]}
 
     # ---------- models ----------
-    def model_doc(body: ModelBody, model_id: str | None = None) -> dict:
+    def model_doc(body: ModelBody, model_id: str, old: dict | None) -> tuple[dict, str | None]:
+        """The model to store, and the .env variable to write body.api_key to (if any)."""
         if body.provider not in llm.PROVIDERS or (body.provider == "mock" and not settings.enable_mock):
             raise HTTPException(400, "Unknown provider")
         if body.effort not in EFFORTS:
             raise HTTPException(400, "effort must be one of: " + ", ".join(sorted(EFFORTS - {""})) + ", or empty")
         options: dict = {"effort": body.effort, "tool_budget": body.tool_budget}
-        if body.provider == "openai-compatible":
-            if not re.match(r"^https?://[^\s/]+", body.base_url):
-                raise HTTPException(400, "Give the server's base URL, for example http://localhost:11434/v1")
-            options["base_url"] = body.base_url.rstrip("/")
+        try:
+            if body.provider in modelcfg.CUSTOM:
+                if not re.match(r"^https?://[^\s/]+", body.base_url):
+                    raise HTTPException(400, "Give the API's base URL, for example https://llm.example.com/v1 or "
+                                             "http://localhost:11434/v1")
+                options["base_url"] = body.base_url.rstrip("/")
+                auth = modelcfg.check_auth_header(body.auth_header)
+                for k, v in (("auth_header", auth), ("headers", modelcfg.check_headers(body.headers, auth)),
+                             ("query", modelcfg.check_query(body.query)), ("vendor", body.vendor.strip())):
+                    if v:
+                        options[k] = v
+                if body.provider == "openai-compatible":
+                    if body.api_style == "responses":
+                        options["api_style"] = "responses"
+                    if body.strict:
+                        options["strict"] = True
+            # The key's variable: the one given, else the model's current one, else (for a new key) one made up.
+            env_name = ""
+            to_write = None
+            if body.provider in modelcfg.SHARED_KEY and not body.clear_key:
+                old_name = ((old or {}).get("options") or {}).get("api_key_env", "")
+                env_name = keys.check_name(body.api_key_env) if body.api_key_env.strip() else old_name
+                if body.api_key.strip():
+                    value = keys.check_value(body.api_key)
+                    env_name = env_name or keys.auto_name(model_id)
+                    to_write = (env_name, value)
+            if env_name:
+                options["api_key_env"] = env_name
+        except (keys.KeyError_, modelcfg.ConfigError) as e:
+            raise HTTPException(400, str(e)) from None
         for key in ("region", "project", "resource"):
             if getattr(body, key):
                 options[key] = getattr(body, key)
         if body.provider == "mock":
             options["persona"] = body.persona if body.persona in ("careful", "skeptical") else "careful"
-        return {"id": model_id, "label": body.label.strip(), "provider": body.provider,
-                "model": body.model.strip(), "options": options}
+        doc = {"id": model_id, "label": body.label.strip(), "provider": body.provider,
+               "model": body.model.strip(), "options": options}
+        return doc, to_write
+
+    def save_model(body: ModelBody, model_id: str, old: dict | None) -> dict:
+        doc, to_write = model_doc(body, model_id, old)
+        if to_write:
+            try:
+                settings.save_model_key(*to_write)
+            except keys.KeyError_ as e:
+                raise HTTPException(400, str(e)) from None
+            except OSError:
+                raise HTTPException(500, "Couldn't save the key to .env. Check the file's permissions.") from None
+        saved = store.save_model(doc)
+        old_name = ((old or {}).get("options") or {}).get("api_key_env", "")
+        if old_name and old_name != doc["options"].get("api_key_env"):
+            forget_key(old_name)
+        return model_view(saved)
 
     @app.get("/api/models")
     def list_models():
@@ -237,19 +302,21 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
 
     @app.post("/api/models")
     def create_model(body: ModelBody):
-        return model_view(store.save_model(model_doc(body)))
+        return save_model(body, new_id(), None)
 
     @app.put("/api/models/{model_id}")
     def update_model(model_id: str, body: ModelBody):
-        get("Model", model_id, store.model)
-        return model_view(store.save_model(model_doc(body, model_id)))
+        old = get("Model", model_id, store.model)
+        return save_model(body, model_id, old)
 
     @app.delete("/api/models/{model_id}")
     def delete_model(model_id: str):
         get("Model", model_id, store.model)
         if store.model_in_use(model_id):
             raise HTTPException(409, "A project uses this model. Choose a different model there first.")
+        m = store.model(model_id) or {}
         store.delete_model(model_id)
+        forget_key((m.get("options") or {}).get("api_key_env", ""))
         return {"deleted": True}
 
     @app.post("/api/models/{model_id}/test")
