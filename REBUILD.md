@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit ec2e016. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit 728b3cb. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `ec2e016` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 78 (577,452 bytes)
+- Source commit: `728b3cb` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 78 (577,610 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `ec2e016`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `728b3cb`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -359,7 +359,7 @@ score. Here's how a run works:
 | `scripts/check.sh` | 877 | Code checks: ruff, bandit, pip-audit, npm audit. |
 | `scripts/dev.sh` | 443 | API with auto-reload plus Vite dev server on :5173. |
 | `scripts/install.sh` | 1,539 | Creates .venv, installs pinned packages, creates .env, installs and builds the dashboard. |
-| `scripts/make_rebuild.py` | 32,339 | Generates REBUILD.md (this document) from a clean commit. |
+| `scripts/make_rebuild.py` | 32,497 | Generates REBUILD.md (this document) from a clean commit. |
 | `scripts/start.sh` | 382 | Starts the app on http://localhost:5230. |
 | `scripts/test.sh` | 348 | Runs backend (pytest) and dashboard (vitest) tests. |
 
@@ -550,7 +550,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 73 | `scripts/check.sh` | 755 | 877 | `f076681c5a66e5ce6c19754b37bba3e9a7ae44cf4961f79e76407c10c12937d1` |
 | 74 | `scripts/dev.sh` | 755 | 443 | `99fbddb6463c7b0b0e8e6d9f9a4d7b84c7ccb5ad3ca6a7dae12d80832466a23f` |
 | 75 | `scripts/install.sh` | 755 | 1539 | `fdc58a8b4cf0aa22f994280e7d3b01c6d9786ab955475c2d89e178dd840ce41f` |
-| 76 | `scripts/make_rebuild.py` | 644 | 32339 | `0fcc20f38ad82e3a0d24d20b2516f1da3cac89774907495a24420885fd78cdea` |
+| 76 | `scripts/make_rebuild.py` | 644 | 32497 | `2c237c86d958326c743b0696b383c106e359adb01667d91eca0d3a47dc96e250` |
 | 77 | `scripts/start.sh` | 755 | 382 | `6d1ba49cf8d31184403c0663022a1cefbebcb5cd6aa870bc13d17c1e8c68624d` |
 | 78 | `scripts/test.sh` | 755 | 348 | `a67c06f84ffdbc7290c8442529689721f72b1d6869ea859624df6490ad9a42e0` |
 
@@ -13120,7 +13120,7 @@ echo "Installed. Add credentials to .env, then start AppSec Adjudicator with: ./
 
 #### `scripts/make_rebuild.py`
 
-<!-- FILE path="scripts/make_rebuild.py" bytes=32339 sha256=0fcc20f38ad82e3a0d24d20b2516f1da3cac89774907495a24420885fd78cdea mode=644 -->
+<!-- FILE path="scripts/make_rebuild.py" bytes=32497 sha256=2c237c86d958326c743b0696b383c106e359adb01667d91eca0d3a47dc96e250 mode=644 -->
 ````python
 """Builds REBUILD.md: a self-contained, agent-executable specification that recreates AppSec Adjudicator exactly.
 
@@ -13140,7 +13140,9 @@ ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).reso
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "REBUILD.md"
 SELF = "REBUILD.md"  # the generated document; never embedded in itself
 
-commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True).strip()
+# The last commit that changed an embedded file, so regenerating after committing REBUILD.md is a no-op.
+commit = subprocess.check_output(["git", "-C", str(ROOT), "log", "-1", "--format=%h", "--", ".", f":!{SELF}"],
+                                 text=True).strip()
 dirty = "\n".join(line for line in subprocess.check_output(
     ["git", "-C", str(ROOT), "status", "--porcelain"], text=True).splitlines() if line[3:] != SELF)
 if dirty:
