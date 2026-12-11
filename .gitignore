@@ -14,3 +14,6 @@ __pycache__/
 node_modules/
 frontend/dist/
 .DS_Store
+
+# Left behind by a rebuild from REBUILD.md
+/extract_rebuild.py

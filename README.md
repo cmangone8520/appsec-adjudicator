@@ -271,6 +271,17 @@ Run it before committing, and after updating dependencies.
 
 This runs the API with auto-reload and the dashboard with hot reload, at http://localhost:5173. After changing `frontend/`, run `./scripts/build.sh` so `start.sh` serves the new dashboard.
 
+## Rebuilding in another environment
+
+[REBUILD.md](REBUILD.md) recreates this application exactly, with no human help. It is written for a coding agent such as GitHub Copilot, Claude or Cursor. It contains every source file verbatim with its SHA-256 hash, an extractor that writes and verifies them, and the install and verification steps with their expected results. To rebuild, give an agent the document and ask it to follow it, or run the extractor yourself (REBUILD.md, Part 3).
+
+REBUILD.md is generated, so don't edit it by hand. After changing the code, commit, then regenerate it from the clean tree and commit it:
+
+```bash
+python3 scripts/make_rebuild.py
+git add REBUILD.md && git commit -m "Regenerate REBUILD.md"
+```
+
 ## Troubleshooting
 
 | Problem | Fix |
