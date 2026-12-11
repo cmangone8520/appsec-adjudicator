@@ -33,6 +33,8 @@ export interface KeyStatus {
   env?: string
   own?: boolean
   set?: boolean
+  /** The app made this variable for the model, so it removes it with the model. Names you chose stay. */
+  app_made?: boolean
 }
 
 export interface Model {

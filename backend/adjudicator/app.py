@@ -180,9 +180,10 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
         return {**m, "family": family_of(m), "key": modelcfg.key_status(m, settings),
                 "warnings": modelcfg.warnings(m, settings)}
 
-    def forget_key(name: str) -> None:
-        """Removes a key the app made for a model from .env, once no model uses it."""
-        if not name or not keys.is_auto(name):
+    def forget_key(name: str, model_id: str) -> None:
+        """Removes the key the app made for this model from .env, once no model uses it. Keys you named yourself
+        are never removed."""
+        if not keys.made_for(name, model_id):
             return
         if any((x.get("options") or {}).get("api_key_env") == name for x in store.models()):
             return
@@ -244,10 +245,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
         options: dict = {"effort": body.effort, "tool_budget": body.tool_budget}
         try:
             if body.provider in modelcfg.CUSTOM:
-                if not re.match(r"^https?://[^\s/]+", body.base_url):
-                    raise HTTPException(400, "Give the API's base URL, for example https://llm.example.com/v1 or "
-                                             "http://localhost:11434/v1")
-                options["base_url"] = body.base_url.rstrip("/")
+                options["base_url"] = modelcfg.check_base_url(body.base_url)
                 auth = modelcfg.check_auth_header(body.auth_header)
                 for k, v in (("auth_header", auth), ("headers", modelcfg.check_headers(body.headers, auth)),
                              ("query", modelcfg.check_query(body.query)), ("vendor", body.vendor.strip())):
@@ -293,7 +291,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
         saved = store.save_model(doc)
         old_name = ((old or {}).get("options") or {}).get("api_key_env", "")
         if old_name and old_name != doc["options"].get("api_key_env"):
-            forget_key(old_name)
+            forget_key(old_name, model_id)
         return model_view(saved)
 
     @app.get("/api/models")
@@ -316,7 +314,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
             raise HTTPException(409, "A project uses this model. Choose a different model there first.")
         m = store.model(model_id) or {}
         store.delete_model(model_id)
-        forget_key((m.get("options") or {}).get("api_key_env", ""))
+        forget_key((m.get("options") or {}).get("api_key_env", ""), model_id)
         return {"deleted": True}
 
     @app.post("/api/models/{model_id}/test")
