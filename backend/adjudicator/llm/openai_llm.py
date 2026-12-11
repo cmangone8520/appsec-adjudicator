@@ -34,7 +34,7 @@ class OpenAIProvider(Provider):
             self.responses = True
         else:
             base_url = (self.options.get("base_url") or "").strip()
-            if not base_url.startswith(("http://", "https://")):
+            if not base_url.lower().startswith(("http://", "https://")):
                 raise LLMError("This model needs a base URL, for example http://localhost:11434/v1")
             # Only this model's own key (or OPENAI_COMPATIBLE_API_KEY) is ever sent to this address.
             key = self.key(settings, "OPENAI_COMPATIBLE_API_KEY")

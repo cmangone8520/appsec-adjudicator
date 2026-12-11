@@ -70,7 +70,7 @@ To manage keys yourself, put the key in `.env` under a name of your choice and e
 
 A few rules keep keys where they belong:
 - **Per-model keys are read only from `.env`.** A variable that's only set in your shell or in the app's launch environment can't be named by a model, so a model can't be used to send an unrelated credential somewhere else.
-- **Deleting a model removes only the key the app made for it** (`MODEL_<its id>_API_KEY`), once no other model uses it. Keys you named yourself always stay.
+- **The app removes only keys it made** (`MODEL_<id>_API_KEY`), and only once no model uses them, whichever model is deleted last. Keys you named yourself always stay, even if their names look similar.
 - **A shared key set in the launch environment** (for example `OPENAI_COMPATIBLE_API_KEY` exported before starting the app) can't be changed from the dashboard, because the launch environment wins at every start. Change it where it's set, or give the model its own key.
 
 For the two compatible providers you also choose:
