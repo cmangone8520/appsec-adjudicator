@@ -174,6 +174,10 @@ def test_pull_request_text():
     assert pulls.pr_title({"title": "XSS via @admin"}) == "Fix: XSS via @​admin"
     assert pulls.branch_name("SQL injection in get_user()!", "abcdef1234567890") == \
         "adjudicator/fix-sql-injection-in-get-user-abcdef12"
+    # The same remote can be in a project twice (main and a release branch): each gets its own branch.
+    assert pulls.branch_name("SQLi", "abcdef1234567890", "shop-api") == "adjudicator/fix-sqli-shop-api-abcdef12"
+    assert pulls.branch_name("SQLi", "abcdef1234567890", "shop-api") != \
+        pulls.branch_name("SQLi", "abcdef1234567890", "shop-api (release)")
     assert pulls.api_base("github.example.com") == "https://github.example.com/api/v3"
 
 
@@ -191,9 +195,11 @@ def test_pull_request_api(client, origin, monkeypatch):
     from adjudicator.repos import Repo, Workspace, repo_dir
     ws = Workspace([Repo(r["name"], repo_dir(client.settings.data_dir, r["id"])) for r in store.repos(pid)])
     rid = store.start_remediation(fid)
-    store.update_remediation(rid, status="done", outcome="approved", data={
-        "fix": {"summary": "s", "root_cause": "r", "approach": "a", "tests": [], "risks": []},
-        "patches": {"shop-api": make_patch(ws)}, "files": [], "base_commits": {"shop-api": sha}})
+    shop = next(r for r in store.repos(pid) if r["name"] == "shop-api")
+    data = {"fix": {"summary": "s", "root_cause": "r", "approach": "a", "tests": [], "risks": []},
+            "patches": {"shop-api": make_patch(ws)}, "files": [],
+            "targets": {"shop-api": {"repo_id": shop["id"], "url": shop["url"], "ref": "", "commit": sha}}}
+    store.update_remediation(rid, status="done", outcome="approved", data=data)
     url = f"/api/remediations/{rid}/pull-request"
 
     r = client.post(url, json={"repo": "shop-api"})
@@ -215,3 +221,76 @@ def test_pull_request_api(client, origin, monkeypatch):
 
     post = next(c for c in gh.calls if c[0] == "POST")
     assert post[2]["title"] == "Fix: SQLi" and "written and reviewed by AI models" in post[2]["body"]
+    assert post[2]["head"] == f"adjudicator/fix-sqli-shop-api-{rid[:8]}"
+
+    # A fix made before targets were recorded still works for a repository that was already in the project.
+    legacy = store.start_remediation(fid)
+    store.update_remediation(legacy, status="done", outcome="approved",
+                             data={k: v for k, v in data.items() if k != "targets"})
+    assert client.post(f"/api/remediations/{legacy}/pull-request", json={"repo": "shop-api"}).status_code == 200
+
+    # The repository is removed and a fork with the same name added: the old fix isn't sent to the fork.
+    rid2 = store.start_remediation(fid)
+    store.update_remediation(rid2, status="done", outcome="approved", data=data)
+    store.delete_repo(shop["id"])
+    store.add_repo(pid, "shop-api", "https://github.com/someone-else/shop-api", "", "")
+    before = len(gh.calls)
+    r = client.post(f"/api/remediations/{rid2}/pull-request", json={"repo": "shop-api"})
+    assert r.status_code == 409 and "replaced" in r.json()["error"]
+    assert len(gh.calls) == before, "nothing was sent to GitHub"
+
+    # A fix made before targets were recorded is refused for a repository added after it.
+    rid3 = store.start_remediation(fid)
+    store.update_remediation(rid3, status="done", outcome="approved",
+                             data={k: v for k, v in data.items() if k != "targets"})
+    store._run("UPDATE remediations SET created_at = '2000-01-01T00:00:00Z' WHERE id = ?", rid3)
+    r = client.post(f"/api/remediations/{rid3}/pull-request", json={"repo": "shop-api"})
+    assert r.status_code == 409 and len(gh.calls) == before
+
+
+def test_tokens_are_never_on_a_git_command_line(workspace, origin, monkeypatch, tmp_path):
+    """Other users of the machine can read command lines in the process list, so tokens go in the environment."""
+    import asyncio as aio
+    from adjudicator import repos
+    seen = []
+    real = aio.create_subprocess_exec
+
+    async def spy(*args, **kw):
+        seen.append((args, kw.get("env") or {}))
+        return await real(*args, **kw)
+    monkeypatch.setattr(aio, "create_subprocess_exec", spy)
+    _bare, sha, src = origin
+    monkeypatch.setattr(pulls, "_request", FakeGitHub())
+    run_open(make_patch(workspace), sha)
+    with pytest.raises(repos.RepoError):
+        aio.run(repos.clone("https://github.com/example/nope", "", tmp_path / "c", token=TOKEN, host="127.0.0.1:9"))
+    assert len(seen) >= 7
+    for args, env in seen:
+        line = " ".join(map(str, args))
+        assert TOKEN not in line and "Authorization" not in line and "extraheader" not in line
+        assert "Authorization: Basic" in env["GIT_CONFIG_PARAMETERS"]
+
+    # git (2.20 and later) reads the header from there: the same setting `-c` would have given.
+    out = subprocess.run(["git", "config", "--get", "http.https://github.com/.extraheader"], cwd=src, check=True,
+                         capture_output=True, text=True, env={**ENV, **repos.auth_env(TOKEN, "github.com")}).stdout
+    import base64
+    assert out.strip() == "Authorization: Basic " + base64.b64encode(f"x-access-token:{TOKEN}".encode()).decode()
+    assert repos.auth_env("", "github.com") == {}
+
+
+@pytest.mark.skipif(not shutil.which("openssl"), reason="openssl isn't installed")
+def test_api_calls_trust_the_systems_certificate_authorities(tmp_path, monkeypatch):
+    """A company's own CA (in SSL_CERT_FILE or the system store, as git uses it) is trusted, as is certifi's
+    bundle; verification stays on."""
+    import ssl
+    import certifi
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
+                    "-subj", "/CN=Example Corp Root CA", "-keyout", str(tmp_path / "k.pem"),
+                    "-out", str(tmp_path / "ca.pem")], check=True, capture_output=True)
+    monkeypatch.setenv("SSL_CERT_FILE", str(tmp_path / "ca.pem"))
+    ctx = pulls._tls()
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+    names = [dict(x[0] for x in c["subject"]).get("commonName") for c in ctx.get_ca_certs()]
+    assert "Example Corp Root CA" in names, "the company CA"
+    bundled = ssl.create_default_context(cafile=certifi.where()).cert_store_stats()["x509_ca"]
+    assert ctx.cert_store_stats()["x509_ca"] > bundled, "and certifi's bundle"

@@ -218,7 +218,7 @@ If a path doesn't match exactly, the app finds the file by its path ending, even
   - symlinks checked out as plain files,
   - the `.git` folder removed after cloning.
 - **Tools are read-only.** They read only inside each repository, and nothing from a repository is ever run.
-- **The GitHub tokens** go in a request header for each clone, push or API call. They are never written into a URL or a file.
+- **The GitHub tokens** go in a request header for each clone, push or API call. They are never written into a URL or a file, and git gets them through its environment, not its command line, so other users of the computer can't see them in the process list. A custom model can never use them (or any other built-in credential) as its key.
 - **The app is local-only:**
   - it listens on 127.0.0.1 and accepts requests addressed to `localhost` only,
   - changes must come from its own pages as JSON, so other websites can't use it,

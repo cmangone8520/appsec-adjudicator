@@ -12,14 +12,14 @@ import tempfile
 import threading
 from pathlib import Path
 
-from .config import ENV_KEYS
+from .config import ENV_KEYS, SHARED_MODEL_KEYS
 
 NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]{1,63}$")
 # A key's variable name must say it's a secret, so a model can't be pointed at an unrelated setting such as PATH.
 # config.MODEL_KEY_RE loads the same names.
 SECRET_NAME_RE = re.compile(r"(KEY|TOKEN|SECRET|PASSWORD)")
 # Shared credentials of the built-in providers. OPENAI_COMPATIBLE_API_KEY stays usable: it exists for this purpose.
-RESERVED = frozenset(ENV_KEYS) - {"OPENAI_COMPATIBLE_API_KEY"}
+RESERVED = frozenset(ENV_KEYS) - SHARED_MODEL_KEYS
 AUTO_PREFIX = "MODEL_"
 # Printable ASCII without spaces or quotes: what API keys and tokens look like, and safe in a .env line.
 VALUE_RE = re.compile(r"^[!#-&(-~]{8,4000}$")

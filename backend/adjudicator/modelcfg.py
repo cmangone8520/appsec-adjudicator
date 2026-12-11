@@ -130,6 +130,10 @@ def warnings(m: dict, settings) -> list[str]:
     if m["provider"] in CUSTOM and url.scheme == "http" and status.get("set") and not _is_loopback(host):
         out.append(f"The key is sent over plain HTTP to {host}. Use https:// unless the network between "
                    "here and that server is trusted.")
-    if status.get("uses_key") and status.get("own") and not status.get("set"):
+    from .keys import RESERVED
+    if status.get("own") and status.get("env") in RESERVED:
+        out.append(f"{status['env']} is a built-in credential, so this model can't use it. Edit the model and "
+                   "choose another variable for its key.")
+    elif status.get("uses_key") and status.get("own") and not status.get("set"):
         out.append(f"No key found in {status['env']}. Edit the model to add it.")
     return out

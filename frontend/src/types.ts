@@ -290,7 +290,7 @@ export interface Remediation {
     revision?: { fix: Fix; patches: Record<string, string>; files: ChangedFile[]; review: FixReview; error?: string } | null
     guidance?: string
     outcome?: FixOutcome
-    base_commits?: Record<string, string>
+    targets?: Record<string, { repo_id: string; url: string; ref: string; commit: string }>
     pull_requests?: Record<string, PullRequest>
   }
 }

@@ -7,12 +7,12 @@ The app's clones have no history and are never written to, so this works in a fr
 4. open a draft pull request into the repository's configured branch (or its default branch).
 
 It uses its own token, GITHUB_PR_TOKEN, so the token that clones for the judges can stay read-only. The token is
-sent as an HTTP header for each git command and API call: never in a URL, a file or the clone's config.
+sent as an HTTP header for each git command (through its environment, not its command line) and API call: never
+in a URL, a file or the clone's config.
 Nothing here runs code from the repository: hooks are disabled and nothing is checked out but plain files.
 """
 
 import asyncio
-import base64
 import json
 import os
 import re
@@ -26,7 +26,7 @@ from pathlib import Path
 
 import certifi
 
-from .repos import check_ref, parse_github_url
+from .repos import auth_env, check_ref, parse_github_url
 
 AUTHOR = ("AppSec Adjudicator", "appsec-adjudicator@localhost")
 MAX_BODY = 60_000           # GitHub's limit is 65,536 characters
@@ -62,7 +62,7 @@ def _request(method: str, url: str, token: str, body: dict | None = None) -> tup
         "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "appsec-adjudicator",
         **({"Content-Type": "application/json"} if data else {})})
-    ctx = ssl.create_default_context(cafile=certifi.where())
+    ctx = _tls()
     try:
         # The scheme is checked above: only https.
         with urllib.request.urlopen(req, timeout=30, context=ctx) as r:  # noqa: S310  # nosec
@@ -75,6 +75,15 @@ def _request(method: str, url: str, token: str, body: dict | None = None) -> tup
         return e.code, payload if isinstance(payload, dict) else {}
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise PullError(f"Couldn't reach GitHub: {_scrub(str(e), token)[:200]}") from None
+
+
+def _tls() -> ssl.SSLContext:
+    """Certificates are always verified. Trusted: the system's certificate authorities (including SSL_CERT_FILE and
+    SSL_CERT_DIR, as git uses them, so a company's own CA works) plus certifi's bundle, for Pythons that have no
+    system store."""
+    ctx = ssl.create_default_context()
+    ctx.load_verify_locations(cafile=certifi.where())
+    return ctx
 
 
 def _message(payload: dict) -> str:
@@ -91,12 +100,10 @@ async def _api(method: str, path: str, token: str, host: str, body: dict | None 
 # ---------- git ----------
 
 async def _git(args: list[str], cwd: Path, token: str, host: str, time_limit: float = 300) -> str:
-    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
     cmd = ["git", *PROTOCOLS, "-c", "core.symlinks=false", "-c", "core.hooksPath=/dev/null",
-           "-c", "credential.helper=", "-c", f"http.https://{host}/.extraheader=Authorization: Basic {basic}",
-           "-c", f"user.name={AUTHOR[0]}", "-c", f"user.email={AUTHOR[1]}", *args]
+           "-c", "credential.helper=", "-c", f"user.name={AUTHOR[0]}", "-c", f"user.email={AUTHOR[1]}", *args]
     env = {"PATH": os.environ.get("PATH", ""), "HOME": str(cwd), "GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "",
-           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "LANG": "C"}
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "LANG": "C", **auth_env(token, host)}
     try:
         proc = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, stdout=asyncio.subprocess.PIPE,
                                                     stderr=asyncio.subprocess.PIPE)
@@ -115,9 +122,15 @@ async def _git(args: list[str], cwd: Path, token: str, host: str, time_limit: fl
 
 # ---------- the pull request ----------
 
-def branch_name(title: str, rem_id: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40].strip("-") or "finding"
-    return f"adjudicator/fix-{slug}-{rem_id[:8]}"
+def _slug(text: str, size: int) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")[:size].strip("-")
+
+
+def branch_name(title: str, rem_id: str, repo: str = "") -> str:
+    """One branch per fix and repository: the same remote can be in a project twice (at main and at a release
+    branch, say), and one fix can change both."""
+    parts = [_slug(title, 40) or "finding", _slug(repo, 24), rem_id[:8]]
+    return "adjudicator/fix-" + "-".join(x for x in parts if x)
 
 
 def _quiet(text: str) -> str:

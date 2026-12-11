@@ -74,8 +74,12 @@ class Settings:
     def model_key(self, name: str) -> str:
         """A key a model names: its own variable from .env, or a shared one such as OPENAI_COMPATIBLE_API_KEY
         (read from the same live place as models that use it implicitly)."""
-        if name in ENV_KEYS:
+        if name in SHARED_MODEL_KEYS:
             return self.secret(name)
+        if name in ENV_KEYS:
+            # Every other built-in credential goes only to its own service. A model saved before a name became
+            # built in (GITHUB_PR_TOKEN, say) gets nothing rather than that credential.
+            return ""
         return _secret(self.model_keys.get(name))
 
     def save_model_key(self, name: str, value: str | None) -> None:
@@ -107,6 +111,9 @@ ENV_KEYS = (
     "GITHUB_TOKEN", "GITHUB_HOST", "GITHUB_PR_TOKEN",
 )
 
+
+# The built-in credentials a custom model may name for its key: only the one that exists for that purpose.
+SHARED_MODEL_KEYS = frozenset({"OPENAI_COMPATIBLE_API_KEY"})
 
 # Same rule as keys.check_name: a variable a model may name for its key.
 MODEL_KEY_RE = re.compile(r"^(?=[A-Z][A-Z0-9_]{1,63}$).*(KEY|TOKEN|SECRET|PASSWORD)")

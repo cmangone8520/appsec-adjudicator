@@ -620,9 +620,11 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                     store.model(p["challenger_id"]) if p.get("challenger_id") else None])
                 data = await remediate.remediate(finding, p, store.latest_adjudication(fid), remediator, reviewer,
                                                  workspace(pid), settings, report)
-                # The commit each changed repository was at, so a pull request applies the patch to that code.
-                data["base_commits"] = {r["name"]: r["commit_sha"] for r in store.repos(pid)
-                                        if r["name"] in (data.get("patches") or {}) and r.get("commit_sha")}
+                # Which repository each patch was written for (its id, address and commit), so a pull request
+                # applies it to that code, in that repository: a name alone could later mean another one.
+                data["targets"] = {r["name"]: {"repo_id": r["id"], "url": r["url"], "ref": r["ref"],
+                                               "commit": r.get("commit_sha") or ""}
+                                   for r in store.repos(pid) if r["name"] in (data.get("patches") or {})}
                 store.update_remediation(rem_id, status="done", outcome=data["outcome"], data=data,
                                          error=(data.get("reviewer") or {}).get("error", ""), finished_at=now())
             except Exception as e:  # noqa: BLE001 - a background job: record the (redacted) error
@@ -708,6 +710,15 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
         repo = next((r for r in store.repos(finding.get("project_id", "")) if r["name"] == body.repo), None)
         if not repo:
             raise HTTPException(404, "That repository is no longer in this project")
+        target = (data.get("targets") or {}).get(body.repo)
+        if target:
+            same = repo["id"] == target.get("repo_id") and repo["url"] == target.get("url")
+        else:
+            # Fixes made before targets were recorded: the repository must have been in the project already.
+            same = repo.get("created_at", "") <= rem.get("created_at", "")
+        if not same:
+            raise HTTPException(409, f"The repository named {body.repo} was replaced after this fix was made, so "
+                                     "the fix may not be for it. Run the fix again to open a pull request.")
         key = f"{rem_id}:{body.repo}"
         if key in opening:
             raise HTTPException(409, "The pull request is already being opened")
@@ -715,9 +726,9 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
         try:
             pr = await pulls.open_pull_request(
                 url=repo["url"], ref=repo["ref"],
-                base_commit=(data.get("base_commits") or {}).get(body.repo) or repo.get("commit_sha", ""),
+                base_commit=(target or {}).get("commit") or repo.get("commit_sha", ""),
                 patch=patch, title=pulls.pr_title(finding), body=pulls.pr_body(finding, rem, body.repo),
-                branch=pulls.branch_name(finding.get("title", ""), rem_id), token=token,
+                branch=pulls.branch_name(finding.get("title", ""), rem_id, body.repo), token=token,
                 host=settings.get("GITHUB_HOST") or "github.com")
         except (pulls.PullError, RepoError) as e:
             raise HTTPException(502, llm.redact(e)[:500]) from None

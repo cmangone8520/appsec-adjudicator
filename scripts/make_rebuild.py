@@ -76,7 +76,8 @@ PURPOSE = {
     "backend/adjudicator/remediate.py": "Remediation: fix proposal, exact edit application, git-style patches, "
                                         "independent review and one revision.",
     "backend/adjudicator/pulls.py": "Pull requests for fixes: temporary checkout of the base commit, git apply, "
-                                    "push a new branch, open a draft pull request (GITHUB_PR_TOKEN).",
+                                    "push a new branch named for the fix and repository, open a draft pull request "
+                                    "(GITHUB_PR_TOKEN).",
     "backend/adjudicator/reports.py": "Markdown and JSON reports with escaping of model/scanner text.",
     "backend/adjudicator/repos.py": "GitHub URL parsing, hardened shallow clone, confined read-only Workspace "
                                     "(list, read, search, definitions).",
@@ -344,7 +345,7 @@ Run each command from the application directory. Every expected result must matc
 | # | Command | Expected result |
 |---|---|---|
 | 1 | `python3 extract_rebuild.py REBUILD.md .` | `OK: {TOTAL} files ... verified` (rerunning is safe; identical files are rewritten) |
-| 2 | `./scripts/test.sh` | Backend: `105 passed`. Dashboard: `Tests  9 passed (9)`. No failures or errors. |
+| 2 | `./scripts/test.sh` | Backend: `108 passed`. Dashboard: `Tests  9 passed (9)`. No failures or errors. |
 | 3 | `./scripts/check.sh` | Ends with `All checks passed.` (ruff, bandit, pip-audit, npm audit). pip-audit and npm audit need network; a newly published advisory is the only acceptable difference (see Part 8). |
 | 4 | `./scripts/start.sh &` then `curl -s http://localhost:5230/api/status` | JSON whose `providers` includes `anthropic`, `openai`, `openai-compatible`, `anthropic-compatible`, `gemini` and (with mock models on) `mock`. |
 | 5 | `curl -s -o /dev/null -w '%{{http_code}}' http://localhost:5230/` | `200` (the dashboard). |
@@ -485,7 +486,7 @@ Errors are JSON: `{"error": "..."}`.
 | GET | `/api/remediations/{rem_id}` | Fix details (edits, patches, review, revision) |
 | GET | `/api/remediations/{rem_id}/patch?repo=` | Download one repository's patch (text/x-diff attachment) |
 | PUT | `/api/remediations/{rem_id}/decision` | Accept or reject a fix |
-| POST | `/api/remediations/{rem_id}/pull-request` | Push one repository's patch to a new branch and open a draft pull request |
+| POST | `/api/remediations/{rem_id}/pull-request` | Push one repository's patch to a new branch and open a draft pull request; 409 if the repository was replaced since the fix (checked against the fix's recorded `targets`) |
 | GET | `/api/projects/{pid}/scoreboard` | Model accuracy against human reviews |
 | GET | `/api/projects/{pid}/report.md`, `/report.json` | Export reports |
 
@@ -510,10 +511,11 @@ Errors are JSON: `{"error": "..."}`.
   in the database, returned by the API or logged. Errors pass through `redact()`, which removes known key shapes
   and every loaded key value.
 - Per-model keys are read from `.env` only. A custom model can't use a built-in credential (`ENV_KEYS` except
-  `OPENAI_COMPATIBLE_API_KEY`) or `GITHUB_TOKEN`. A model's key goes only to its own base URL, in the chosen
+  `OPENAI_COMPATIBLE_API_KEY`), even one it named before that name became built in: `Settings.model_key` returns
+  nothing for it and the Models page warns. A model's key goes only to its own base URL, in the chosen
   header only.
-- Cloning allows HTTPS only, disables symlinks and hooks, and sends the token as a one-command HTTP header,
-  never in the URL. File access is confined to the clone by resolved path, and `.git` is blocked.
+- Cloning allows HTTPS only, disables symlinks and hooks, and sends the token as a one-command HTTP header
+  in git's environment (`GIT_CONFIG_PARAMETERS`, never argv), never in the URL. File access is confined to the clone by resolved path, and `.git` is blocked.
 - Repository content and findings are untrusted. Prompts say so, tool output is capped, and Markdown reports
   escape model and scanner text.
 - Fixes are proposals: edits are validated (exact, unique matches, limits, confinement). Patches are generated,

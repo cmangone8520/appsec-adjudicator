@@ -198,7 +198,10 @@ def test_remediation_api(client):
     assert rem["data"]["reviewer"]["model_label"] == "Skeptic", "the judge from a different family reviews the fix"
     assert rem["data"]["revision"]["review"]["verdict"] == "request_changes", "it asked for a test first"
     assert rem["data"]["guidance"].startswith("Use parameterised")
-    assert rem["data"]["base_commits"] == {"shop-api": "shop-api-commit"}, "only changed repositories, as cloned"
+    targets = rem["data"]["targets"]
+    assert list(targets) == ["shop-api"], "only changed repositories"
+    assert targets["shop-api"]["commit"] == "shop-api-commit", "the commit it was cloned at"
+    assert targets["shop-api"]["repo_id"] and targets["shop-api"]["url"]
     row = next(r for r in client.get(f"/api/projects/{pid}/findings").json()["findings"] if r["id"] == sqli["id"])
     assert row["remediation_outcome"] == "approved"
     assert post(f"/api/projects/{pid}/remediate", json={"scope": "true_positives"}).status_code == 400, \
