@@ -1,0 +1,95 @@
+import os
+
+import pytest
+
+from adjudicator.repos import RepoError, check_ref, parse_github_url
+
+
+def test_reads_with_line_numbers_and_caps(workspace):
+    out = workspace.read_file("shop-api", "app/users.py", 5, 9)
+    assert "shop-api:app/users.py lines 5-9" in out
+    assert "    8  " in out and "SELECT id, name, email" in out
+
+
+def test_paths_cannot_escape_the_repository(workspace, tmp_path):
+    (tmp_path / "secret.txt").write_text("TOP SECRET")
+    for bad in ("../secret.txt", "../../etc/passwd", "/etc/passwd", "app/../../secret.txt", ".git/config"):
+        with pytest.raises(RepoError):
+            workspace.read_file("shop-api", bad)
+    with pytest.raises(RepoError):
+        workspace.list_directory("shop-api", "..")
+
+
+def test_symlinks_are_not_followed(workspace, tmp_path):
+    (tmp_path / "outside.txt").write_text("TOP SECRET")
+    link = workspace.repo("shop-api").root / "app" / "leak.py"
+    os.symlink(tmp_path / "outside.txt", link)
+    with pytest.raises(RepoError):
+        workspace.read_file("shop-api", "app/leak.py")
+    workspace._files.clear()
+    assert "app/leak.py" not in workspace.files("shop-api")
+    assert "TOP SECRET" not in workspace.search_code("TOP SECRET")
+
+
+def test_search_and_definitions_span_repositories(workspace):
+    hits = workspace.search_code("shop-api")
+    assert "gateway:conf/routes.yaml" in hits
+    assert "shop-api" in workspace.search_code("get_connection", repo="shop-api", path_glob="app/*.py")
+    defs = workspace.find_definitions("require_admin")
+    assert "shop-api:app/auth.py:1" in defs
+    assert "No matches" in workspace.search_code("definitely-not-here-xyz")
+    with pytest.raises(RepoError):
+        workspace.search_code("(", regex=True)
+    with pytest.raises(RepoError):
+        workspace.find_definitions("not an identifier")
+    with pytest.raises(RepoError):
+        workspace.read_file("nope", "x")
+
+
+def test_locate_tolerates_wrong_repo_and_path_prefixes(workspace):
+    assert workspace.locate("shop-api", "app/users.py") == ("shop-api", "app/users.py")
+    assert workspace.locate("", "/src/shop/app/search.py") == ("shop-api", "app/search.py")
+    assert workspace.locate("unknown", "conf/routes.yaml") == ("gateway", "conf/routes.yaml")
+    assert workspace.locate("", "missing.py") is None
+
+
+def test_overview_detects_languages_and_frameworks(workspace):
+    shop = next(r for r in workspace.overview() if r["name"] == "shop-api")
+    assert "Python" in shop["languages"] and "flask" in shop["frameworks"]
+
+
+def test_only_https_github_urls_and_safe_refs():
+    assert parse_github_url("https://github.com/owner/repo") == ("https://github.com/owner/repo.git", "owner", "repo")
+    assert parse_github_url("https://github.com/owner/repo.git/tree/main")[2] == "repo"
+    for bad in ("http://github.com/o/r", "git@github.com:o/r.git", "https://evil.example/o/r", "file:///etc",
+                "https://github.com/o", "https://user:pw@github.com/o/r", "https://github.com:8443/o/r",
+                "https://github.com/../r", "ext::sh -c id"):
+        with pytest.raises(RepoError):
+            parse_github_url(bad)
+    assert check_ref("release/1.2") == "release/1.2"
+    for bad in ("--upload-pack=x", "a..b", "-b", "a b", "x.lock"):
+        with pytest.raises(RepoError):
+            check_ref(bad)
+
+
+@pytest.mark.parametrize("lines,want", [
+    (["def export_report(name):", "    # this function is safe", "    x()"], "export_report"),
+    (["async def handler(req):", "  y"], "handler"),
+    (["function login(req, res) {", "  q()"], "login"),
+    (["export async function getUser(id) {", " a"], "getUser"),
+    (["const save = async (req) => {", " a"], "save"),
+    (["func (s *Server) Handle(w http.ResponseWriter) {", " a"], "Handle"),
+    (["    public ResponseEntity<User> getUser(@PathVariable String id) {", "        a"], "getUser"),
+    (["pub fn parse<T>(x: T) {", " a"], "parse"),
+    (["  def show", "    a"], "show"),
+    (["class A:", "    def m(self):", "        a = 1", "", "        b()"], "m"),
+    (["function f() {", "  const g = (x) => x * 2;", "  return g(1);"], "f"),
+    (["def f(a,", "      b):", "    run(a)"], "f"),
+    # Comments and one-line helpers don't name the enclosing function.
+    (["// function evil is here", "x"], ""),
+    (["const $ = (sel) => document.querySelector(sel);", "const X = {", "  kev: 'a',"], ""),
+    (["def outer():", "    x = 1", "def helper(): return 2", "    y()"], "outer"),
+])
+def test_enclosing_symbol(lines, want):
+    from adjudicator.repos import Workspace
+    assert Workspace.enclosing_symbol(lines, len(lines)) == want

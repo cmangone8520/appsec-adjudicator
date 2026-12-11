@@ -1,0 +1,23 @@
+# Lint rules for the backend. Run from backend/: ruff check .   (all checks: scripts/check.sh)
+line-length = 120
+target-version = "py311"
+extend-exclude = ["tests/fixtures"]
+
+[lint]
+select = [
+  "E", "W", "F",   # pycodestyle, pyflakes
+  "B",             # bugbear
+  "UP",            # modern syntax
+  "C4",            # comprehensions
+  "SIM",           # simplifications
+  "RUF",           # ruff-specific
+  "ASYNC",         # async pitfalls
+  "S",             # security (bandit rules)
+  "BLE",           # blind except
+]
+ignore = [
+  "RUF001", "RUF002", "RUF003",  # typographic characters in user-facing text are intended
+]
+
+[lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S108", "S603", "S607"]  # asserts, fake secrets, git in tests
