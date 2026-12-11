@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit 728b3cb. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit 2f1be2d. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `728b3cb` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 78 (577,610 bytes)
+- Source commit: `2f1be2d` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 78 (578,286 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `728b3cb`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `2f1be2d`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -80,7 +80,7 @@ python3 - <<'PY'
 from pathlib import Path
 t = Path("REBUILD.md").read_text(encoding="utf-8")
 b, e = "<!-- EXTRACTOR:" + "BEGIN -->", "<!-- EXTRACTOR:" + "END -->"
-block = t[t.rindex(b) + len(b):t.rindex(e)]
+block = t[t.index(b) + len(b):t.index(e)]
 code = block.split("```python\n", 1)[1].rsplit("```", 1)[0]
 Path("extract_rebuild.py").write_text(code, encoding="utf-8")
 print("extract_rebuild.py written")
@@ -95,7 +95,8 @@ document was altered in transit: get a fresh copy. Don't edit hashes.
 ```python
 #!/usr/bin/env python3
 """Recreates AppSec Adjudicator from REBUILD.md: writes every embedded file byte-for-byte, sets its mode and
-verifies its size and SHA-256. Usage: python3 extract_rebuild.py REBUILD.md [target_dir] [--force]"""
+verifies its size and SHA-256. Every file is checked before any is written: if one fails, nothing is written,
+even with --force. Usage: python3 extract_rebuild.py REBUILD.md [target_dir] [--force]"""
 import hashlib
 import os
 import re
@@ -111,7 +112,7 @@ target = Path(args[1] if len(args) > 1 else ".").resolve()
 open_re = re.compile(r'^<!-- FILE path="([^"]+)" bytes=(\d+) sha256=([0-9a-f]{64}) mode=(644|755) -->$')
 total_re = re.compile(r'^<!-- FILES_TOTAL=(\d+) -->$', re.M)
 lines = doc.split("\n")
-written, problems, i = [], [], 0
+files, problems, i = [], [], 0
 while i < len(lines):
     m = open_re.match(lines[i])
     if not m:
@@ -132,21 +133,26 @@ while i < len(lines):
         sys.exit(f"refusing unsafe path {path}")
     if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
         problems.append(f"{path}: content doesn't match its recorded size/SHA-256 (document was altered)")
+    files.append((path, data, mode))
+    i = j + 2
+expected = total_re.search(doc)
+if not expected or int(expected.group(1)) != len(files):
+    problems.append(f"found {len(files)} files but the document lists {expected.group(1) if expected else '?'}")
+if problems:
+    print("\n".join(problems), file=sys.stderr)
+    sys.exit(f"FAILED: {len(problems)} problem(s); nothing was written")
+if not force:
+    for path, data, _ in files:
+        dest = target / path
+        if dest.exists() and dest.read_bytes() != data:
+            sys.exit(f"{dest} already exists with different content; nothing was written. "
+                     "Rerun with --force to overwrite")
+for path, data, mode in files:
     dest = target / path
-    if dest.exists() and dest.read_bytes() != data and not force:
-        sys.exit(f"{dest} already exists with different content; rerun with --force to overwrite")
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(data)
     os.chmod(dest, 0o755 if mode == "755" else 0o644)
-    written.append(path)
-    i = j + 2
-expected = total_re.search(doc)
-if not expected or int(expected.group(1)) != len(written):
-    problems.append(f"wrote {len(written)} files but the document lists {expected.group(1) if expected else '?'}")
-if problems:
-    print("\n".join(problems), file=sys.stderr)
-    sys.exit(f"FAILED: {len(problems)} problem(s)")
-print(f"OK: {len(written)} files written to {target} and verified (size + SHA-256)")
+print(f"OK: {len(files)} files written to {target} and verified (size + SHA-256)")
 ```
 <!-- EXTRACTOR:END -->
 
@@ -359,7 +365,7 @@ score. Here's how a run works:
 | `scripts/check.sh` | 877 | Code checks: ruff, bandit, pip-audit, npm audit. |
 | `scripts/dev.sh` | 443 | API with auto-reload plus Vite dev server on :5173. |
 | `scripts/install.sh` | 1,539 | Creates .venv, installs pinned packages, creates .env, installs and builds the dashboard. |
-| `scripts/make_rebuild.py` | 32,497 | Generates REBUILD.md (this document) from a clean commit. |
+| `scripts/make_rebuild.py` | 33,173 | Generates REBUILD.md (this document) from a clean commit. |
 | `scripts/start.sh` | 382 | Starts the app on http://localhost:5230. |
 | `scripts/test.sh` | 348 | Runs backend (pytest) and dashboard (vitest) tests. |
 
@@ -449,7 +455,7 @@ Errors are JSON: `{"error": "..."}`.
 
 | Symptom | Cause and fix |
 |---|---|
-| Extractor: "content doesn't match its recorded size/SHA-256" | The document was altered (line endings, an editor or a chat tool reflowing text). Get an unmodified copy. The extractor already accepts CRLF documents; other changes aren't recoverable. Don't edit hashes. |
+| Extractor: "content doesn't match its recorded size/SHA-256" | The document was altered (line endings, an editor or a chat tool reflowing text). Nothing was written. Get an unmodified copy. The extractor already accepts CRLF documents; other changes aren't recoverable. Don't edit hashes. |
 | Extractor: "already exists with different content" | The directory isn't empty. Use a fresh directory, or `--force` to overwrite. |
 | `Python 3.11 or later is required` | Install Python 3.11 or later, or run `PYTHON=/path/to/python3.12 ./scripts/install.sh`. |
 | `No module named venv` / `ensurepip is not available` | Debian/Ubuntu: `sudo apt install python3-venv` (or `python3.X-venv`). |
@@ -550,7 +556,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 73 | `scripts/check.sh` | 755 | 877 | `f076681c5a66e5ce6c19754b37bba3e9a7ae44cf4961f79e76407c10c12937d1` |
 | 74 | `scripts/dev.sh` | 755 | 443 | `99fbddb6463c7b0b0e8e6d9f9a4d7b84c7ccb5ad3ca6a7dae12d80832466a23f` |
 | 75 | `scripts/install.sh` | 755 | 1539 | `fdc58a8b4cf0aa22f994280e7d3b01c6d9786ab955475c2d89e178dd840ce41f` |
-| 76 | `scripts/make_rebuild.py` | 644 | 32497 | `2c237c86d958326c743b0696b383c106e359adb01667d91eca0d3a47dc96e250` |
+| 76 | `scripts/make_rebuild.py` | 644 | 33173 | `7fd8ec6b6a3443da89943a5c5a9c24928746234a5faaf1087c4325a2b26dcae8` |
 | 77 | `scripts/start.sh` | 755 | 382 | `6d1ba49cf8d31184403c0663022a1cefbebcb5cd6aa870bc13d17c1e8c68624d` |
 | 78 | `scripts/test.sh` | 755 | 348 | `a67c06f84ffdbc7290c8442529689721f72b1d6869ea859624df6490ad9a42e0` |
 
@@ -13120,7 +13126,7 @@ echo "Installed. Add credentials to .env, then start AppSec Adjudicator with: ./
 
 #### `scripts/make_rebuild.py`
 
-<!-- FILE path="scripts/make_rebuild.py" bytes=32497 sha256=2c237c86d958326c743b0696b383c106e359adb01667d91eca0d3a47dc96e250 mode=644 -->
+<!-- FILE path="scripts/make_rebuild.py" bytes=33173 sha256=7fd8ec6b6a3443da89943a5c5a9c24928746234a5faaf1087c4325a2b26dcae8 mode=644 -->
 ````python
 """Builds REBUILD.md: a self-contained, agent-executable specification that recreates AppSec Adjudicator exactly.
 
@@ -13268,7 +13274,8 @@ def fence_for(text):
 
 EXTRACTOR = r'''#!/usr/bin/env python3
 """Recreates AppSec Adjudicator from REBUILD.md: writes every embedded file byte-for-byte, sets its mode and
-verifies its size and SHA-256. Usage: python3 extract_rebuild.py REBUILD.md [target_dir] [--force]"""
+verifies its size and SHA-256. Every file is checked before any is written: if one fails, nothing is written,
+even with --force. Usage: python3 extract_rebuild.py REBUILD.md [target_dir] [--force]"""
 import hashlib
 import os
 import re
@@ -13284,7 +13291,7 @@ target = Path(args[1] if len(args) > 1 else ".").resolve()
 open_re = re.compile(r'^<!-- FILE path="([^"]+)" bytes=(\d+) sha256=([0-9a-f]{64}) mode=(644|755) -->$')
 total_re = re.compile(r'^<!-- FILES_TOTAL=(\d+) -->$', re.M)
 lines = doc.split("\n")
-written, problems, i = [], [], 0
+files, problems, i = [], [], 0
 while i < len(lines):
     m = open_re.match(lines[i])
     if not m:
@@ -13305,21 +13312,26 @@ while i < len(lines):
         sys.exit(f"refusing unsafe path {path}")
     if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
         problems.append(f"{path}: content doesn't match its recorded size/SHA-256 (document was altered)")
+    files.append((path, data, mode))
+    i = j + 2
+expected = total_re.search(doc)
+if not expected or int(expected.group(1)) != len(files):
+    problems.append(f"found {len(files)} files but the document lists {expected.group(1) if expected else '?'}")
+if problems:
+    print("\n".join(problems), file=sys.stderr)
+    sys.exit(f"FAILED: {len(problems)} problem(s); nothing was written")
+if not force:
+    for path, data, _ in files:
+        dest = target / path
+        if dest.exists() and dest.read_bytes() != data:
+            sys.exit(f"{dest} already exists with different content; nothing was written. "
+                     "Rerun with --force to overwrite")
+for path, data, mode in files:
     dest = target / path
-    if dest.exists() and dest.read_bytes() != data and not force:
-        sys.exit(f"{dest} already exists with different content; rerun with --force to overwrite")
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(data)
     os.chmod(dest, 0o755 if mode == "755" else 0o644)
-    written.append(path)
-    i = j + 2
-expected = total_re.search(doc)
-if not expected or int(expected.group(1)) != len(written):
-    problems.append(f"wrote {len(written)} files but the document lists {expected.group(1) if expected else '?'}")
-if problems:
-    print("\n".join(problems), file=sys.stderr)
-    sys.exit(f"FAILED: {len(problems)} problem(s)")
-print(f"OK: {len(written)} files written to {target} and verified (size + SHA-256)")
+print(f"OK: {len(files)} files written to {target} and verified (size + SHA-256)")
 '''
 
 # Self-check: the extractor must never treat its own text as a file marker.
@@ -13409,7 +13421,7 @@ python3 - <<'PY'
 from pathlib import Path
 t = Path("REBUILD.md").read_text(encoding="utf-8")
 b, e = "<!-- EXTRACTOR:" + "BEGIN -->", "<!-- EXTRACTOR:" + "END -->"
-block = t[t.rindex(b) + len(b):t.rindex(e)]
+block = t[t.index(b) + len(b):t.index(e)]
 code = block.split("```python\\n", 1)[1].rsplit("```", 1)[0]
 Path("extract_rebuild.py").write_text(code, encoding="utf-8")
 print("extract_rebuild.py written")
@@ -13649,7 +13661,7 @@ Errors are JSON: `{"error": "..."}`.
 
 | Symptom | Cause and fix |
 |---|---|
-| Extractor: "content doesn't match its recorded size/SHA-256" | The document was altered (line endings, an editor or a chat tool reflowing text). Get an unmodified copy. The extractor already accepts CRLF documents; other changes aren't recoverable. Don't edit hashes. |
+| Extractor: "content doesn't match its recorded size/SHA-256" | The document was altered (line endings, an editor or a chat tool reflowing text). Nothing was written. Get an unmodified copy. The extractor already accepts CRLF documents; other changes aren't recoverable. Don't edit hashes. |
 | Extractor: "already exists with different content" | The directory isn't empty. Use a fresh directory, or `--force` to overwrite. |
 | `Python 3.11 or later is required` | Install Python 3.11 or later, or run `PYTHON=/path/to/python3.12 ./scripts/install.sh`. |
 | `No module named venv` / `ensurepip is not available` | Debian/Ubuntu: `sudo apt install python3-venv` (or `python3.X-venv`). |
@@ -13688,6 +13700,11 @@ for f in files:
 w("\n---\n\nEnd of document.\n")
 
 doc = "".join(parts)
+# The bootstrap in Part 3 takes the first marker pair; it must hold the real extractor, not a quoted copy.
+_b, _e = "<!-- EXTRACTOR:" + "BEGIN -->", "<!-- EXTRACTOR:" + "END -->"
+_first = doc[doc.index(_b) + len(_b):doc.index(_e)]
+if _first.split("```python\n", 1)[1].rsplit("```", 1)[0] != EXTRACTOR:
+    raise SystemExit("the first EXTRACTOR block in the document is not the extractor")
 OUT.write_text(doc, encoding="utf-8")
 print(f"{OUT}: {len(doc):,} characters, {TOTAL} files, commit {commit}")
 ````
