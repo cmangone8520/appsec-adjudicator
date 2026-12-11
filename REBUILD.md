@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit 30c74ca. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit a614962. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `30c74ca` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 80 (613,165 bytes)
+- Source commit: `a614962` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 80 (623,275 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `30c74ca`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `a614962`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -191,7 +191,7 @@ Run each command from the application directory. Every expected result must matc
 | # | Command | Expected result |
 |---|---|---|
 | 1 | `python3 extract_rebuild.py REBUILD.md .` | `OK: 80 files ... verified` (rerunning is safe; identical files are rewritten) |
-| 2 | `./scripts/test.sh` | Backend: `105 passed`. Dashboard: `Tests  9 passed (9)`. No failures or errors. |
+| 2 | `./scripts/test.sh` | Backend: `108 passed`. Dashboard: `Tests  9 passed (9)`. No failures or errors. |
 | 3 | `./scripts/check.sh` | Ends with `All checks passed.` (ruff, bandit, pip-audit, npm audit). pip-audit and npm audit need network; a newly published advisory is the only acceptable difference (see Part 8). |
 | 4 | `./scripts/start.sh &` then `curl -s http://localhost:5230/api/status` | JSON whose `providers` includes `anthropic`, `openai`, `openai-compatible`, `anthropic-compatible`, `gemini` and (with mock models on) `mock`. |
 | 5 | `curl -s -o /dev/null -w '%{http_code}' http://localhost:5230/` | `200` (the dashboard). |
@@ -293,27 +293,27 @@ score. Here's how a run works:
 |---|---:|---|
 | `.env.example` | 2,095 | Template for .env (all provider settings, empty). install.sh copies it to .env with mode 600. |
 | `.gitignore` | 298 | Keeps .env, data/, .venv/, node_modules/ and build output out of git. |
-| `ARCHITECTURE.md` | 10,464 | Design record: flow, key decisions, adapters, data model, remediation. |
-| `README.md` | 19,106 | User guide: install, configure, run, formats, security, costs, tests, code checks. |
+| `ARCHITECTURE.md` | 10,824 | Design record: flow, key decisions, adapters, data model, remediation. |
+| `README.md` | 19,319 | User guide: install, configure, run, formats, security, costs, tests, code checks. |
 | `WINDOWS-11-SETUP.md` | 9,486 | Step-by-step setup on Windows 11 through WSL 2 (Ubuntu). |
 | `backend/adjudicator/__init__.py` | 0 | Package marker (empty). |
 | `backend/adjudicator/__main__.py` | 876 | `python -m adjudicator`: loads settings and runs uvicorn on 127.0.0.1. |
-| `backend/adjudicator/app.py` | 39,403 | FastAPI app: local-only middleware, all /api routes, background jobs, static dashboard serving. |
-| `backend/adjudicator/config.py` | 6,590 | Settings from .env and the environment; per-model keys from .env only. |
+| `backend/adjudicator/app.py` | 40,203 | FastAPI app: local-only middleware, all /api routes, background jobs, static dashboard serving. |
+| `backend/adjudicator/config.py` | 7,018 | Settings from .env and the environment; per-model keys from .env only. |
 | `backend/adjudicator/importers.py` | 14,645 | Finding importers: SARIF, JSON, Markdown/text, CSV, XLSX; template CSV. |
 | `backend/adjudicator/judge.py` | 21,197 | Champion/challenger adjudication: context pack, tool executor, blind verdicts, rebuttal round, consensus. |
-| `backend/adjudicator/keys.py` | 3,872 | Per-model API key names and values; safe, atomic .env writes. |
+| `backend/adjudicator/keys.py` | 3,879 | Per-model API key names and values; safe, atomic .env writes. |
 | `backend/adjudicator/llm/__init__.py` | 3,833 | Provider registry, vendor family detection, credential status. |
 | `backend/adjudicator/llm/anthropic_llm.py` | 8,244 | Claude API, Bedrock, Vertex, Foundry and Anthropic-compatible gateways through the anthropic SDK. |
-| `backend/adjudicator/llm/base.py` | 10,046 | Provider-neutral Conversation/Provider interfaces, schema validation, the tool loop, secret redaction. |
+| `backend/adjudicator/llm/base.py` | 10,311 | Provider-neutral Conversation/Provider interfaces, schema validation, the tool loop, secret redaction. |
 | `backend/adjudicator/llm/gemini_llm.py` | 5,203 | Google Gemini through google-genai with function calling. |
 | `backend/adjudicator/llm/mock_llm.py` | 9,471 | Deterministic offline mock models (personas) for tests and demos. |
 | `backend/adjudicator/llm/openai_llm.py` | 10,543 | OpenAI (Responses API) and OpenAI-compatible APIs (Chat Completions or Responses). |
-| `backend/adjudicator/modelcfg.py` | 5,933 | Validation of base URLs, auth headers, extra headers and query parameters; key status and warnings. |
-| `backend/adjudicator/pulls.py` | 12,440 | Pull requests for fixes: temporary checkout of the base commit, git apply, push a new branch, open a draft pull request (GITHUB_PR_TOKEN). |
+| `backend/adjudicator/modelcfg.py` | 6,197 | Validation of base URLs, auth headers, extra headers and query parameters; key status and warnings. |
+| `backend/adjudicator/pulls.py` | 12,999 | Pull requests for fixes: temporary checkout of the base commit, git apply, push a new branch named for the fix and repository, open a draft pull request (GITHUB_PR_TOKEN). |
 | `backend/adjudicator/remediate.py` | 19,714 | Remediation: fix proposal, exact edit application, git-style patches, independent review and one revision. |
 | `backend/adjudicator/reports.py` | 5,812 | Markdown and JSON reports with escaping of model/scanner text. |
-| `backend/adjudicator/repos.py` | 19,108 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
+| `backend/adjudicator/repos.py` | 19,559 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
 | `backend/adjudicator/store.py` | 16,876 | SQLite storage (WAL), schema, versioned migrations, column allowlist for updates. |
 | `backend/bandit.yaml` | 114 | Bandit settings (security lint). |
 | `backend/constraints.txt` | 1,563 | Exact tested versions of every Python package (pip -c). |
@@ -333,12 +333,12 @@ score. Here's how a run works:
 | `backend/tests/fixtures/shop-api/tests/test_users.py` | 120 | Test fixture repository (real and false-positive vulnerabilities for the mock judges). |
 | `backend/tests/test_adapters.py` | 10,536 | Backend tests. |
 | `backend/tests/test_api.py` | 10,824 | Backend tests. |
-| `backend/tests/test_custom_endpoints.py` | 20,288 | Backend tests. |
+| `backend/tests/test_custom_endpoints.py` | 21,695 | Backend tests. |
 | `backend/tests/test_importers.py` | 5,967 | Backend tests. |
 | `backend/tests/test_judge.py` | 5,492 | Backend tests. |
 | `backend/tests/test_loop.py` | 3,207 | Backend tests. |
-| `backend/tests/test_pulls.py` | 11,842 | Backend tests. |
-| `backend/tests/test_remediate.py` | 11,835 | Backend tests. |
+| `backend/tests/test_pulls.py` | 16,654 | Backend tests. |
+| `backend/tests/test_remediate.py` | 11,994 | Backend tests. |
 | `backend/tests/test_repos.py` | 4,584 | Backend tests. |
 | `backend/tests/test_store.py` | 770 | Backend tests. |
 | `frontend/index.html` | 424 | Vite HTML entry. |
@@ -359,7 +359,7 @@ score. Here's how a run works:
 | `frontend/src/pages/SetupTab.tsx` | 10,389 | Project setup: models, false-positive definition, repositories, fixes. |
 | `frontend/src/styles.css` | 15,867 | All dashboard styles (light and dark). |
 | `frontend/src/test/setup.ts` | 154 | Vitest setup. |
-| `frontend/src/types.ts` | 8,031 | Shared TypeScript types mirroring API responses. |
+| `frontend/src/types.ts` | 8,081 | Shared TypeScript types mirroring API responses. |
 | `frontend/tsconfig.app.json` | 733 |  |
 | `frontend/tsconfig.json` | 119 | TypeScript settings. |
 | `frontend/tsconfig.node.json` | 558 |  |
@@ -368,7 +368,7 @@ score. Here's how a run works:
 | `scripts/check.sh` | 877 | Code checks: ruff, bandit, pip-audit, npm audit. |
 | `scripts/dev.sh` | 443 | API with auto-reload plus Vite dev server on :5173. |
 | `scripts/install.sh` | 1,539 | Creates .venv, installs pinned packages, creates .env, installs and builds the dashboard. |
-| `scripts/make_rebuild.py` | 33,780 | Generates REBUILD.md (this document) from a clean commit. |
+| `scripts/make_rebuild.py` | 34,115 | Generates REBUILD.md (this document) from a clean commit. |
 | `scripts/start.sh` | 382 | Starts the app on http://localhost:5230. |
 | `scripts/test.sh` | 348 | Runs backend (pytest) and dashboard (vitest) tests. |
 
@@ -409,7 +409,7 @@ Errors are JSON: `{"error": "..."}`.
 | GET | `/api/remediations/{rem_id}` | Fix details (edits, patches, review, revision) |
 | GET | `/api/remediations/{rem_id}/patch?repo=` | Download one repository's patch (text/x-diff attachment) |
 | PUT | `/api/remediations/{rem_id}/decision` | Accept or reject a fix |
-| POST | `/api/remediations/{rem_id}/pull-request` | Push one repository's patch to a new branch and open a draft pull request |
+| POST | `/api/remediations/{rem_id}/pull-request` | Push one repository's patch to a new branch and open a draft pull request; 409 if the repository was replaced since the fix (checked against the fix's recorded `targets`) |
 | GET | `/api/projects/{pid}/scoreboard` | Model accuracy against human reviews |
 | GET | `/api/projects/{pid}/report.md`, `/report.json` | Export reports |
 
@@ -434,10 +434,11 @@ Errors are JSON: `{"error": "..."}`.
   in the database, returned by the API or logged. Errors pass through `redact()`, which removes known key shapes
   and every loaded key value.
 - Per-model keys are read from `.env` only. A custom model can't use a built-in credential (`ENV_KEYS` except
-  `OPENAI_COMPATIBLE_API_KEY`) or `GITHUB_TOKEN`. A model's key goes only to its own base URL, in the chosen
+  `OPENAI_COMPATIBLE_API_KEY`), even one it named before that name became built in: `Settings.model_key` returns
+  nothing for it and the Models page warns. A model's key goes only to its own base URL, in the chosen
   header only.
-- Cloning allows HTTPS only, disables symlinks and hooks, and sends the token as a one-command HTTP header,
-  never in the URL. File access is confined to the clone by resolved path, and `.git` is blocked.
+- Cloning allows HTTPS only, disables symlinks and hooks, and sends the token as a one-command HTTP header
+  in git's environment (`GIT_CONFIG_PARAMETERS`, never argv), never in the URL. File access is confined to the clone by resolved path, and `.git` is blocked.
 - Repository content and findings are untrusted. Prompts say so, tool output is capped, and Markdown reports
   escape model and scanner text.
 - Fixes are proposals: edits are validated (exact, unique matches, limits, confinement). Patches are generated,
@@ -488,27 +489,27 @@ newline after its last line. Fences use four or more backticks, so files that co
 |---:|---|---|---:|---|
 | 1 | `.env.example` | 644 | 2095 | `4f24ea80ad27f2e01e12945c53cb3bd68bef41e91de1a88aa5b5d4b2048ec5a0` |
 | 2 | `.gitignore` | 644 | 298 | `14f1cd65b5a6412017b6077503598d8ab958a0f7ea8aa7f860647c3890c6f04d` |
-| 3 | `ARCHITECTURE.md` | 644 | 10464 | `11012bcc8250113e28b9cf697fbf64f8c3c2f301eba3c00c37d611d0ad5a6d52` |
-| 4 | `README.md` | 644 | 19106 | `907a0e77372e697bf490de4cf6184864b7b339a75599bbcdebe73d22b176dc54` |
-| 5 | `WINDOWS-11-SETUP.md` | 644 | 9486 | `4419f331a0488e07108efc2da270de2ecd9c04ffef2efb63d137e121dc37e66f` |
+| 3 | `ARCHITECTURE.md` | 644 | 10824 | `2dc52759ae4bd6e5eb90b35bf705f9f3b86d11b98d31271019509d4e28b86ce0` |
+| 4 | `README.md` | 644 | 19319 | `5cb6f10f1463428677cdd0473f680a4d517780a5a1debb0ad240784d2f67edf0` |
+| 5 | `WINDOWS-11-SETUP.md` | 644 | 9486 | `d0825d50aae6bbaa0f9c05d3ebe1616379dfe6bf3cc86bc9477c57e69769dda4` |
 | 6 | `backend/adjudicator/__init__.py` | 644 | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | 7 | `backend/adjudicator/__main__.py` | 644 | 876 | `8b0089ea72b775eda5ac19e59246c398d379cdeadcda74cce9e8a7a676488200` |
-| 8 | `backend/adjudicator/app.py` | 644 | 39403 | `166093f259bee4ebc9476d17f1834b622533d32578b3ddf503090e96d27bcb46` |
-| 9 | `backend/adjudicator/config.py` | 644 | 6590 | `705135a4239e2595ebc2e29db80dac50e145243dc367ade92e87ebf335afdb72` |
+| 8 | `backend/adjudicator/app.py` | 644 | 40203 | `e3f44324a24eb87c34f95f687d6c500c1b909a92cd6ac551581366bd7c101a36` |
+| 9 | `backend/adjudicator/config.py` | 644 | 7018 | `e8107f1f4e9453952ab1eff7eb5bd2e1647fa1089113c5f4841cc1807be5e744` |
 | 10 | `backend/adjudicator/importers.py` | 644 | 14645 | `c2331ca23b918b5aab55dcc16edade1dffb9aacd7bec9045332db55afbdf2472` |
 | 11 | `backend/adjudicator/judge.py` | 644 | 21197 | `19208461d44fceb07499d63f2927ffb802070f63e5d969619fe57332770d3b65` |
-| 12 | `backend/adjudicator/keys.py` | 644 | 3872 | `72f8bc4ac3d2dc003dec9e22242ae3a4dc2d0f3c17e5fe224ee02325597889c4` |
+| 12 | `backend/adjudicator/keys.py` | 644 | 3879 | `a105a61577c288348743338aea41d15f88440626944a4606c8f6c9086732efa5` |
 | 13 | `backend/adjudicator/llm/__init__.py` | 644 | 3833 | `e154a75d3a7adf9446e5003e060d7f720648ef2e648d0c65f0e744eecb4b132f` |
 | 14 | `backend/adjudicator/llm/anthropic_llm.py` | 644 | 8244 | `ba620081b6af1f7d5a1e559ae299a5738a9ce74e7662099bd72621bb0a3ca1b6` |
-| 15 | `backend/adjudicator/llm/base.py` | 644 | 10046 | `9ad6c68c129a3562af5a05139ac3beedaa727ec5ea0e18e9da90ab8fea563bc2` |
+| 15 | `backend/adjudicator/llm/base.py` | 644 | 10311 | `369ff0261924ac08646452a08f4f48ca1c3856d2f0e3d7de7c7f75dc456095ec` |
 | 16 | `backend/adjudicator/llm/gemini_llm.py` | 644 | 5203 | `82af05f8b0f03115295b4c73661d5433cc3a8dc20b3df4c74466760400fbbb4f` |
 | 17 | `backend/adjudicator/llm/mock_llm.py` | 644 | 9471 | `75f892c9b02f8ef02c44814a5b0059fcbc2ff955b6722c365a316673c8fd1286` |
 | 18 | `backend/adjudicator/llm/openai_llm.py` | 644 | 10543 | `5982737935347d703750c909babccea7ea8544ed970cf78813939effc3ab3f30` |
-| 19 | `backend/adjudicator/modelcfg.py` | 644 | 5933 | `d4fd7522d9152684f0e62332810377d215cdc19d0b6ecb69bb019de795b15ed5` |
-| 20 | `backend/adjudicator/pulls.py` | 644 | 12440 | `be2b9b31091f290d6dd9ca41d4a021289219a1a10f78132ac82ff4eb5fa6215b` |
+| 19 | `backend/adjudicator/modelcfg.py` | 644 | 6197 | `720880ee3bb155de4302329287da1b852af684c24f01185f6ca38ec232d95d4b` |
+| 20 | `backend/adjudicator/pulls.py` | 644 | 12999 | `d7707ef60c323f948a2ee47010e1caa0d003213041acc1cd74f627905dba08f0` |
 | 21 | `backend/adjudicator/remediate.py` | 644 | 19714 | `37f676090312e0aa91797b79ad5d172235de9701ba19b4b949a958274fd7c533` |
 | 22 | `backend/adjudicator/reports.py` | 644 | 5812 | `46434886454ffdf1acde7a0c70ba582512ac271df37b4617438cd7477d717060` |
-| 23 | `backend/adjudicator/repos.py` | 644 | 19108 | `d8e5c0cade386faf311f8141ad2e000c3acfe2cc20a50d3079d624ac7c90aa8b` |
+| 23 | `backend/adjudicator/repos.py` | 644 | 19559 | `c6a61571c4905a3afac00dbc1ce08f90b2625b407a7e669ed2544d6ddc3fbcdb` |
 | 24 | `backend/adjudicator/store.py` | 644 | 16876 | `2a8643ac12f815137225818d52939431970c18d23f8f8b2a00a1d64f46d0d0ef` |
 | 25 | `backend/bandit.yaml` | 644 | 114 | `5cc4a07a2bbca72f4fe8bc675029842b1b4536b1e68baf725b6af0b2a41944f7` |
 | 26 | `backend/constraints.txt` | 644 | 1563 | `c30260181b7cb46ad95bcdc352c204f20b501a2c5c6ff51cac5bd003a495a13b` |
@@ -528,12 +529,12 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 40 | `backend/tests/fixtures/shop-api/tests/test_users.py` | 644 | 120 | `ce8c1a97be194904798b06b15a0d0b9ebc98b76a0ac1aa795dd07941ceee0e9d` |
 | 41 | `backend/tests/test_adapters.py` | 644 | 10536 | `588c8f72b515f93338d40a13b6123d7863eb66ee784083d48111dfa13d1bcea0` |
 | 42 | `backend/tests/test_api.py` | 644 | 10824 | `e5215fbd14bfa68723289fb381921e8c1ac1e28f200775e6f5c0359ef3376c30` |
-| 43 | `backend/tests/test_custom_endpoints.py` | 644 | 20288 | `3898462bfd49287e4e34305c9be284e180f10963ae9a0f3af77346d879c7a347` |
+| 43 | `backend/tests/test_custom_endpoints.py` | 644 | 21695 | `bbdd99c29ae2e61ddbda047e780b21aee5cd5d3a2996d05f0f7f1b60104d47e0` |
 | 44 | `backend/tests/test_importers.py` | 644 | 5967 | `71727e4984e5796f08e58c3806cf0df2d709fb3b70fbb04bb92d3dc6323bf248` |
 | 45 | `backend/tests/test_judge.py` | 644 | 5492 | `8fcd2ba558302155bcbbce4b6fbeb180cdf8a58be26d18b5df0ff3d08747e91e` |
 | 46 | `backend/tests/test_loop.py` | 644 | 3207 | `1d4d32283efc54a309728ca3b03ade19761f37af1a3ee612645530274a4f0698` |
-| 47 | `backend/tests/test_pulls.py` | 644 | 11842 | `0a945f23de9d077b3fe096a29a6e3d86fdf62bf4a78a4965fa108225cda36a83` |
-| 48 | `backend/tests/test_remediate.py` | 644 | 11835 | `096d154012531e03d1a7f42a7f7bd3a6729514d5a9f0f28014c374016fabfc65` |
+| 47 | `backend/tests/test_pulls.py` | 644 | 16654 | `68f197b6f569fe63c1c99fbe17c6e2d26d822092e932216bc63aa7f216463dc9` |
+| 48 | `backend/tests/test_remediate.py` | 644 | 11994 | `026191a7d0a37fd197f564382573a5813e7f5bb7486b3585b8f1087f5cafc410` |
 | 49 | `backend/tests/test_repos.py` | 644 | 4584 | `cdd1db9701e611172c27c92a42cd2eb5dc51420ab8d72618a93d61e302e847b5` |
 | 50 | `backend/tests/test_store.py` | 644 | 770 | `5eba7274d6f40d29c41f60bf019003789a08a008a20152873202b7ac0c692c4c` |
 | 51 | `frontend/index.html` | 644 | 424 | `8823b5ccbf9f1af3aad9eb803758eb0d4d8143f82745c74cc8e6f5a891bf67d5` |
@@ -554,7 +555,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 66 | `frontend/src/pages/SetupTab.tsx` | 644 | 10389 | `3ca2970d11fc8468bb8ac79f84de3208ec505c99605ac789b0fc967e22f8117b` |
 | 67 | `frontend/src/styles.css` | 644 | 15867 | `67cb10a3ca598c882679efdf6e8109fde0e11d7eda6e5e203a0e797745d0c947` |
 | 68 | `frontend/src/test/setup.ts` | 644 | 154 | `4c7461e4d5a6d9533c4952a076cf0991a83c9f7271008bba1c980158064812b5` |
-| 69 | `frontend/src/types.ts` | 644 | 8031 | `a7c66fecff525f403086e854386e1b62bbdeca6effb68d8a5616a1b430535c3b` |
+| 69 | `frontend/src/types.ts` | 644 | 8081 | `4c5f90087af54f90cb17a03f3c845f123770d7230d9eac5c7edfc7acc2e2e62d` |
 | 70 | `frontend/tsconfig.app.json` | 644 | 733 | `5d2ed61332e8b2b659bb59c293b1e2ffbc92599e472c65a4b5218ad2dbf902b8` |
 | 71 | `frontend/tsconfig.json` | 644 | 119 | `770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808` |
 | 72 | `frontend/tsconfig.node.json` | 644 | 558 | `d366cc0827139db39c61815f22491bbfda56c654354a42ad7795143d314e45e8` |
@@ -563,7 +564,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 75 | `scripts/check.sh` | 755 | 877 | `f076681c5a66e5ce6c19754b37bba3e9a7ae44cf4961f79e76407c10c12937d1` |
 | 76 | `scripts/dev.sh` | 755 | 443 | `99fbddb6463c7b0b0e8e6d9f9a4d7b84c7ccb5ad3ca6a7dae12d80832466a23f` |
 | 77 | `scripts/install.sh` | 755 | 1539 | `fdc58a8b4cf0aa22f994280e7d3b01c6d9786ab955475c2d89e178dd840ce41f` |
-| 78 | `scripts/make_rebuild.py` | 644 | 33780 | `4285c3b063611e3d34524d1942ece051f3b357ff2d21667de47d1921cd934e2c` |
+| 78 | `scripts/make_rebuild.py` | 644 | 34115 | `20e5f1f6a8a5b9276b3c6b15186b9d02c0854e7f2f671629e89ae930dd1f2310` |
 | 79 | `scripts/start.sh` | 755 | 382 | `6d1ba49cf8d31184403c0663022a1cefbebcb5cd6aa870bc13d17c1e8c68624d` |
 | 80 | `scripts/test.sh` | 755 | 348 | `a67c06f84ffdbc7290c8442529689721f72b1d6869ea859624df6490ad9a42e0` |
 
@@ -657,7 +658,7 @@ frontend/dist/
 
 #### `ARCHITECTURE.md`
 
-<!-- FILE path="ARCHITECTURE.md" bytes=10464 sha256=11012bcc8250113e28b9cf697fbf64f8c3c2f301eba3c00c37d611d0ad5a6d52 mode=644 -->
+<!-- FILE path="ARCHITECTURE.md" bytes=10824 sha256=2dc52759ae4bd6e5eb90b35bf705f9f3b86d11b98d31271019509d4e28b86ce0 mode=644 -->
 ````markdown
 # AppSec Adjudicator: architecture
 
@@ -726,8 +727,8 @@ It runs on your own computer: a FastAPI backend and a React dashboard at http://
 - **Champion vs challenger tracking.** When you record a human verdict, each model's calls are scored: accuracy, true positives it dismissed (the costly mistake), and coverage. If the challenger outperforms, one click promotes it to champion.
 - **Secrets stay on the server.**
   - **Where they live:** API keys come only from the environment or `.env`. They never reach the browser and are masked in errors.
-  - **GitHub access:** `GITHUB_TOKEN` is sent as an HTTP header for one clone. It is never written into the URL or `.git/config`.
-  - **Pull requests:** `GITHUB_PR_TOKEN`, a separate token with write access, is used only by `pulls.py` when the person clicks **Open pull request**. It is sent the same way, for git and the REST API.
+  - **GitHub access:** `GITHUB_TOKEN` is sent as an HTTP header for one clone, given to git in its environment (`GIT_CONFIG_PARAMETERS`), not on its command line. It is never written into the URL or `.git/config`.
+  - **Pull requests:** `GITHUB_PR_TOKEN`, a separate token with write access, is used only by `pulls.py` when the person clicks **Open pull request**. It is sent the same way, for git and the REST API. Each pull request is checked against the repository the fix was written for (its id and address, recorded in `targets`), so a same-named repository added later never receives it. API calls verify certificates against the system's store (and `SSL_CERT_FILE`) plus certifi's bundle.
 - **Local-only web app.** It listens on 127.0.0.1 and checks the Host header, which blocks DNS rebinding. Changes must come from its own pages with JSON. It sends a strict CSP. The SQLite database is readable only by your account.
 
 ## Data model (SQLite)
@@ -773,7 +774,7 @@ A third model role, the **remediator**, is chosen per project with plain-languag
                                 ▼
                        Fix with outcome, diff, review and both trails; the person accepts or rejects it
                                 ▼ (optional, on request; pulls.py, needs GITHUB_PR_TOKEN)
-                       Temporary checkout of the commit the fix was written against (recorded in base_commits)
+                       Temporary checkout of the commit the fix was written against (recorded in targets)
                          └─ git apply the reviewed patch → commit → push a NEW branch (never force, never an
                             existing branch) → draft pull request into the repository's branch
 ```
@@ -784,7 +785,7 @@ Stored in the `remediations` table: status, outcome, the fix, patches, review, r
 
 #### `README.md`
 
-<!-- FILE path="README.md" bytes=19106 sha256=907a0e77372e697bf490de4cf6184864b7b339a75599bbcdebe73d22b176dc54 mode=644 -->
+<!-- FILE path="README.md" bytes=19319 sha256=5cb6f10f1463428677cdd0473f680a4d517780a5a1debb0ad240784d2f67edf0 mode=644 -->
 ````markdown
 # AppSec Adjudicator
 
@@ -1006,7 +1007,7 @@ If a path doesn't match exactly, the app finds the file by its path ending, even
   - symlinks checked out as plain files,
   - the `.git` folder removed after cloning.
 - **Tools are read-only.** They read only inside each repository, and nothing from a repository is ever run.
-- **The GitHub tokens** go in a request header for each clone, push or API call. They are never written into a URL or a file.
+- **The GitHub tokens** go in a request header for each clone, push or API call. They are never written into a URL or a file, and git gets them through its environment, not its command line, so other users of the computer can't see them in the process list. A custom model can never use them (or any other built-in credential) as its key.
 - **The app is local-only:**
   - it listens on 127.0.0.1 and accepts requests addressed to `localhost` only,
   - changes must come from its own pages as JSON, so other websites can't use it,
@@ -1088,7 +1089,7 @@ git add REBUILD.md && git commit -m "Regenerate REBUILD.md"
 
 #### `WINDOWS-11-SETUP.md`
 
-<!-- FILE path="WINDOWS-11-SETUP.md" bytes=9486 sha256=4419f331a0488e07108efc2da270de2ecd9c04ffef2efb63d137e121dc37e66f mode=644 -->
+<!-- FILE path="WINDOWS-11-SETUP.md" bytes=9486 sha256=d0825d50aae6bbaa0f9c05d3ebe1616379dfe6bf3cc86bc9477c57e69769dda4 mode=644 -->
 ````markdown
 # Setting up AppSec Adjudicator on Windows 11
 
@@ -1230,7 +1231,7 @@ Then open http://localhost:5230 in your Windows browser. Keep the Ubuntu window 
 1. Go to **Models**, add two models, and press **Test** on each. Each test sends one small, billed request.
 2. Create a project. On **Setup**, write your false-positive definition, choose the champion and challenger, and add a repository.
 3. On **Findings**, choose **Import findings** → **Add one finding**, describe a finding in that repository, then **Adjudicate new**.
-4. Optionally, run the tests with `./scripts/test.sh`. All should pass: 105 backend and 9 dashboard. They use mock models and never spend credit.
+4. Optionally, run the tests with `./scripts/test.sh`. All should pass: 108 backend and 9 dashboard. They use mock models and never spend credit.
 
 ## 8. Bring your projects from the Mac (optional)
 
@@ -1339,7 +1340,7 @@ if __name__ == "__main__":
 
 #### `backend/adjudicator/app.py`
 
-<!-- FILE path="backend/adjudicator/app.py" bytes=39403 sha256=166093f259bee4ebc9476d17f1834b622533d32578b3ddf503090e96d27bcb46 mode=644 -->
+<!-- FILE path="backend/adjudicator/app.py" bytes=40203 sha256=e3f44324a24eb87c34f95f687d6c500c1b909a92cd6ac551581366bd7c101a36 mode=644 -->
 ````python
 """AppSec Adjudicator API and dashboard server."""
 
@@ -1963,9 +1964,11 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                     store.model(p["challenger_id"]) if p.get("challenger_id") else None])
                 data = await remediate.remediate(finding, p, store.latest_adjudication(fid), remediator, reviewer,
                                                  workspace(pid), settings, report)
-                # The commit each changed repository was at, so a pull request applies the patch to that code.
-                data["base_commits"] = {r["name"]: r["commit_sha"] for r in store.repos(pid)
-                                        if r["name"] in (data.get("patches") or {}) and r.get("commit_sha")}
+                # Which repository each patch was written for (its id, address and commit), so a pull request
+                # applies it to that code, in that repository: a name alone could later mean another one.
+                data["targets"] = {r["name"]: {"repo_id": r["id"], "url": r["url"], "ref": r["ref"],
+                                               "commit": r.get("commit_sha") or ""}
+                                   for r in store.repos(pid) if r["name"] in (data.get("patches") or {})}
                 store.update_remediation(rem_id, status="done", outcome=data["outcome"], data=data,
                                          error=(data.get("reviewer") or {}).get("error", ""), finished_at=now())
             except Exception as e:  # noqa: BLE001 - a background job: record the (redacted) error
@@ -2051,6 +2054,15 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
         repo = next((r for r in store.repos(finding.get("project_id", "")) if r["name"] == body.repo), None)
         if not repo:
             raise HTTPException(404, "That repository is no longer in this project")
+        target = (data.get("targets") or {}).get(body.repo)
+        if target:
+            same = repo["id"] == target.get("repo_id") and repo["url"] == target.get("url")
+        else:
+            # Fixes made before targets were recorded: the repository must have been in the project already.
+            same = repo.get("created_at", "") <= rem.get("created_at", "")
+        if not same:
+            raise HTTPException(409, f"The repository named {body.repo} was replaced after this fix was made, so "
+                                     "the fix may not be for it. Run the fix again to open a pull request.")
         key = f"{rem_id}:{body.repo}"
         if key in opening:
             raise HTTPException(409, "The pull request is already being opened")
@@ -2058,9 +2070,9 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
         try:
             pr = await pulls.open_pull_request(
                 url=repo["url"], ref=repo["ref"],
-                base_commit=(data.get("base_commits") or {}).get(body.repo) or repo.get("commit_sha", ""),
+                base_commit=(target or {}).get("commit") or repo.get("commit_sha", ""),
                 patch=patch, title=pulls.pr_title(finding), body=pulls.pr_body(finding, rem, body.repo),
-                branch=pulls.branch_name(finding.get("title", ""), rem_id), token=token,
+                branch=pulls.branch_name(finding.get("title", ""), rem_id, body.repo), token=token,
                 host=settings.get("GITHUB_HOST") or "github.com")
         except (pulls.PullError, RepoError) as e:
             raise HTTPException(502, llm.redact(e)[:500]) from None
@@ -2142,7 +2154,7 @@ def _mount_frontend(app: FastAPI, dist: Path) -> None:
 
 #### `backend/adjudicator/config.py`
 
-<!-- FILE path="backend/adjudicator/config.py" bytes=6590 sha256=705135a4239e2595ebc2e29db80dac50e145243dc367ade92e87ebf335afdb72 mode=644 -->
+<!-- FILE path="backend/adjudicator/config.py" bytes=7018 sha256=e8107f1f4e9453952ab1eff7eb5bd2e1647fa1089113c5f4841cc1807be5e744 mode=644 -->
 ````python
 """Settings from the environment. A .env file in the project folder is read too; the real environment wins."""
 
@@ -2220,8 +2232,12 @@ class Settings:
     def model_key(self, name: str) -> str:
         """A key a model names: its own variable from .env, or a shared one such as OPENAI_COMPATIBLE_API_KEY
         (read from the same live place as models that use it implicitly)."""
-        if name in ENV_KEYS:
+        if name in SHARED_MODEL_KEYS:
             return self.secret(name)
+        if name in ENV_KEYS:
+            # Every other built-in credential goes only to its own service. A model saved before a name became
+            # built in (GITHUB_PR_TOKEN, say) gets nothing rather than that credential.
+            return ""
         return _secret(self.model_keys.get(name))
 
     def save_model_key(self, name: str, value: str | None) -> None:
@@ -2253,6 +2269,9 @@ ENV_KEYS = (
     "GITHUB_TOKEN", "GITHUB_HOST", "GITHUB_PR_TOKEN",
 )
 
+
+# The built-in credentials a custom model may name for its key: only the one that exists for that purpose.
+SHARED_MODEL_KEYS = frozenset({"OPENAI_COMPATIBLE_API_KEY"})
 
 # Same rule as keys.check_name: a variable a model may name for its key.
 MODEL_KEY_RE = re.compile(r"^(?=[A-Z][A-Z0-9_]{1,63}$).*(KEY|TOKEN|SECRET|PASSWORD)")
@@ -3035,7 +3054,7 @@ def scoreboard(reviewed: list[dict]) -> dict:
 
 #### `backend/adjudicator/keys.py`
 
-<!-- FILE path="backend/adjudicator/keys.py" bytes=3872 sha256=72f8bc4ac3d2dc003dec9e22242ae3a4dc2d0f3c17e5fe224ee02325597889c4 mode=644 -->
+<!-- FILE path="backend/adjudicator/keys.py" bytes=3879 sha256=a105a61577c288348743338aea41d15f88440626944a4606c8f6c9086732efa5 mode=644 -->
 ````python
 """API keys for individual models, so any vendor's API (or your own) can be used.
 
@@ -3051,14 +3070,14 @@ import tempfile
 import threading
 from pathlib import Path
 
-from .config import ENV_KEYS
+from .config import ENV_KEYS, SHARED_MODEL_KEYS
 
 NAME_RE = re.compile(r"^[A-Z][A-Z0-9_]{1,63}$")
 # A key's variable name must say it's a secret, so a model can't be pointed at an unrelated setting such as PATH.
 # config.MODEL_KEY_RE loads the same names.
 SECRET_NAME_RE = re.compile(r"(KEY|TOKEN|SECRET|PASSWORD)")
 # Shared credentials of the built-in providers. OPENAI_COMPATIBLE_API_KEY stays usable: it exists for this purpose.
-RESERVED = frozenset(ENV_KEYS) - {"OPENAI_COMPATIBLE_API_KEY"}
+RESERVED = frozenset(ENV_KEYS) - SHARED_MODEL_KEYS
 AUTO_PREFIX = "MODEL_"
 # Printable ASCII without spaces or quotes: what API keys and tokens look like, and safe in a .env line.
 VALUE_RE = re.compile(r"^[!#-&(-~]{8,4000}$")
@@ -3377,7 +3396,7 @@ class AnthropicConversation(Conversation):
 
 #### `backend/adjudicator/llm/base.py`
 
-<!-- FILE path="backend/adjudicator/llm/base.py" bytes=10046 sha256=9ad6c68c129a3562af5a05139ac3beedaa727ec5ea0e18e9da90ab8fea563bc2 mode=644 -->
+<!-- FILE path="backend/adjudicator/llm/base.py" bytes=10311 sha256=369ff0261924ac08646452a08f4f48ca1c3856d2f0e3d7de7c7f75dc456095ec mode=644 -->
 ````python
 """The provider-neutral part of the harness: a conversation interface each provider implements, and the tool loop
 that drives an investigation until the model submits its answer through the finishing tool."""
@@ -3491,6 +3510,10 @@ class Provider(ABC):
         """The model's own key (the .env variable it names), else the provider's shared key from .env."""
         name = self.options.get("api_key_env") or ""
         if name:
+            from ..keys import RESERVED
+            if name in RESERVED:
+                raise LLMError(f"{name} is a built-in credential, so this model can't use it as its key. Choose "
+                               "another variable on the Models page (Edit).")
             key = settings.model_key(name)
             if not key:
                 raise LLMError(f"No API key found in {name}. Add the key on the Models page (Edit), or set {name} "
@@ -4126,7 +4149,7 @@ class OpenAIConversation(Conversation):
 
 #### `backend/adjudicator/modelcfg.py`
 
-<!-- FILE path="backend/adjudicator/modelcfg.py" bytes=5933 sha256=d4fd7522d9152684f0e62332810377d215cdc19d0b6ecb69bb019de795b15ed5 mode=644 -->
+<!-- FILE path="backend/adjudicator/modelcfg.py" bytes=6197 sha256=720880ee3bb155de4302329287da1b852af684c24f01185f6ca38ec232d95d4b mode=644 -->
 ````python
 """Checks for model settings that reach the network: keys, auth headers, extra headers and query parameters for
 custom endpoints. Keys live in .env (see keys.py); everything here is stored with the model and isn't secret."""
@@ -4260,7 +4283,11 @@ def warnings(m: dict, settings) -> list[str]:
     if m["provider"] in CUSTOM and url.scheme == "http" and status.get("set") and not _is_loopback(host):
         out.append(f"The key is sent over plain HTTP to {host}. Use https:// unless the network between "
                    "here and that server is trusted.")
-    if status.get("uses_key") and status.get("own") and not status.get("set"):
+    from .keys import RESERVED
+    if status.get("own") and status.get("env") in RESERVED:
+        out.append(f"{status['env']} is a built-in credential, so this model can't use it. Edit the model and "
+                   "choose another variable for its key.")
+    elif status.get("uses_key") and status.get("own") and not status.get("set"):
         out.append(f"No key found in {status['env']}. Edit the model to add it.")
     return out
 ````
@@ -4268,7 +4295,7 @@ def warnings(m: dict, settings) -> list[str]:
 
 #### `backend/adjudicator/pulls.py`
 
-<!-- FILE path="backend/adjudicator/pulls.py" bytes=12440 sha256=be2b9b31091f290d6dd9ca41d4a021289219a1a10f78132ac82ff4eb5fa6215b mode=644 -->
+<!-- FILE path="backend/adjudicator/pulls.py" bytes=12999 sha256=d7707ef60c323f948a2ee47010e1caa0d003213041acc1cd74f627905dba08f0 mode=644 -->
 ````python
 """Opening a pull request for a reviewed fix.
 
@@ -4279,12 +4306,12 @@ The app's clones have no history and are never written to, so this works in a fr
 4. open a draft pull request into the repository's configured branch (or its default branch).
 
 It uses its own token, GITHUB_PR_TOKEN, so the token that clones for the judges can stay read-only. The token is
-sent as an HTTP header for each git command and API call: never in a URL, a file or the clone's config.
+sent as an HTTP header for each git command (through its environment, not its command line) and API call: never
+in a URL, a file or the clone's config.
 Nothing here runs code from the repository: hooks are disabled and nothing is checked out but plain files.
 """
 
 import asyncio
-import base64
 import json
 import os
 import re
@@ -4298,7 +4325,7 @@ from pathlib import Path
 
 import certifi
 
-from .repos import check_ref, parse_github_url
+from .repos import auth_env, check_ref, parse_github_url
 
 AUTHOR = ("AppSec Adjudicator", "appsec-adjudicator@localhost")
 MAX_BODY = 60_000           # GitHub's limit is 65,536 characters
@@ -4334,7 +4361,7 @@ def _request(method: str, url: str, token: str, body: dict | None = None) -> tup
         "Authorization": f"Bearer {token}", "Accept": "application/vnd.github+json",
         "X-GitHub-Api-Version": "2022-11-28", "User-Agent": "appsec-adjudicator",
         **({"Content-Type": "application/json"} if data else {})})
-    ctx = ssl.create_default_context(cafile=certifi.where())
+    ctx = _tls()
     try:
         # The scheme is checked above: only https.
         with urllib.request.urlopen(req, timeout=30, context=ctx) as r:  # noqa: S310  # nosec
@@ -4347,6 +4374,15 @@ def _request(method: str, url: str, token: str, body: dict | None = None) -> tup
         return e.code, payload if isinstance(payload, dict) else {}
     except (urllib.error.URLError, TimeoutError, OSError) as e:
         raise PullError(f"Couldn't reach GitHub: {_scrub(str(e), token)[:200]}") from None
+
+
+def _tls() -> ssl.SSLContext:
+    """Certificates are always verified. Trusted: the system's certificate authorities (including SSL_CERT_FILE and
+    SSL_CERT_DIR, as git uses them, so a company's own CA works) plus certifi's bundle, for Pythons that have no
+    system store."""
+    ctx = ssl.create_default_context()
+    ctx.load_verify_locations(cafile=certifi.where())
+    return ctx
 
 
 def _message(payload: dict) -> str:
@@ -4363,12 +4399,10 @@ async def _api(method: str, path: str, token: str, host: str, body: dict | None 
 # ---------- git ----------
 
 async def _git(args: list[str], cwd: Path, token: str, host: str, time_limit: float = 300) -> str:
-    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
     cmd = ["git", *PROTOCOLS, "-c", "core.symlinks=false", "-c", "core.hooksPath=/dev/null",
-           "-c", "credential.helper=", "-c", f"http.https://{host}/.extraheader=Authorization: Basic {basic}",
-           "-c", f"user.name={AUTHOR[0]}", "-c", f"user.email={AUTHOR[1]}", *args]
+           "-c", "credential.helper=", "-c", f"user.name={AUTHOR[0]}", "-c", f"user.email={AUTHOR[1]}", *args]
     env = {"PATH": os.environ.get("PATH", ""), "HOME": str(cwd), "GIT_TERMINAL_PROMPT": "0", "GIT_ASKPASS": "",
-           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "LANG": "C"}
+           "GIT_CONFIG_NOSYSTEM": "1", "GIT_CONFIG_GLOBAL": "/dev/null", "LANG": "C", **auth_env(token, host)}
     try:
         proc = await asyncio.create_subprocess_exec(*cmd, cwd=cwd, env=env, stdout=asyncio.subprocess.PIPE,
                                                     stderr=asyncio.subprocess.PIPE)
@@ -4387,9 +4421,15 @@ async def _git(args: list[str], cwd: Path, token: str, host: str, time_limit: fl
 
 # ---------- the pull request ----------
 
-def branch_name(title: str, rem_id: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", title.lower()).strip("-")[:40].strip("-") or "finding"
-    return f"adjudicator/fix-{slug}-{rem_id[:8]}"
+def _slug(text: str, size: int) -> str:
+    return re.sub(r"[^a-z0-9]+", "-", (text or "").lower()).strip("-")[:size].strip("-")
+
+
+def branch_name(title: str, rem_id: str, repo: str = "") -> str:
+    """One branch per fix and repository: the same remote can be in a project twice (at main and at a release
+    branch, say), and one fix can change both."""
+    parts = [_slug(title, 40) or "finding", _slug(repo, 24), rem_id[:8]]
+    return "adjudicator/fix-" + "-".join(x for x in parts if x)
 
 
 def _quiet(text: str) -> str:
@@ -5009,7 +5049,7 @@ def to_markdown(project: dict, rows: list[dict]) -> str:
 
 #### `backend/adjudicator/repos.py`
 
-<!-- FILE path="backend/adjudicator/repos.py" bytes=19108 sha256=d8e5c0cade386faf311f8141ad2e000c3acfe2cc20a50d3079d624ac7c90aa8b mode=644 -->
+<!-- FILE path="backend/adjudicator/repos.py" bytes=19559 sha256=c6a61571c4905a3afac00dbc1ce08f90b2625b407a7e669ed2544d6ddc3fbcdb mode=644 -->
 ````python
 """Cloning repositories and the read-only code tools the judges use.
 
@@ -5102,6 +5142,19 @@ def repo_dir(data_dir: Path, repo_id: str) -> Path:
     return data_dir / "repos" / repo_id
 
 
+def auth_env(token: str, host: str) -> dict[str, str]:
+    """The token as an HTTP header for one git command, passed in its environment.
+
+    Never in the command line, which other users of the machine can read in the process list; never in a URL or
+    written to .git/config. GIT_CONFIG_PARAMETERS is how git itself hands `-c` settings to the programs it runs,
+    and it works with every git version (GIT_CONFIG_COUNT needs 2.31)."""
+    if not token:
+        return {}
+    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    setting = f"http.https://{host}/.extraheader=Authorization: Basic {basic}"
+    return {"GIT_CONFIG_PARAMETERS": "'" + setting.replace("'", "'\\''") + "'"}
+
+
 async def clone(url: str, ref: str, dest: Path, token: str = "", host: str = "github.com",
                 time_limit: float = 600) -> str:
     """Shallow-clones into dest (replacing it) and returns the commit SHA."""
@@ -5114,16 +5167,12 @@ async def clone(url: str, ref: str, dest: Path, token: str = "", host: str = "gi
             "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",  # HTTPS only, even for redirects
             "-c", "core.symlinks=false",                                       # symlinks become plain files
             "-c", "core.hooksPath=/dev/null", "-c", "credential.helper="]
-    if token:
-        # Sent as a header for this one command: never part of the URL, never written to .git/config.
-        basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-        args += ["-c", f"http.https://{host}/.extraheader=Authorization: Basic {basic}"]
     args += ["clone", "--depth", "1", "--no-tags", "--single-branch"]
     if ref:
         args += ["--branch", ref]
     args += ["--", clean, str(tmp)]
     env = {"PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", ""), "GIT_TERMINAL_PROMPT": "0",
-           "GIT_ASKPASS": "", "GIT_CONFIG_NOSYSTEM": "1", "LANG": "C"}
+           "GIT_ASKPASS": "", "GIT_CONFIG_NOSYSTEM": "1", "LANG": "C", **auth_env(token, host)}
     try:
         proc = await asyncio.create_subprocess_exec(*args, stdout=asyncio.subprocess.PIPE,
                                                     stderr=asyncio.subprocess.PIPE, env=env)
@@ -6515,7 +6564,7 @@ def test_spreadsheet_import(client):
 
 #### `backend/tests/test_custom_endpoints.py`
 
-<!-- FILE path="backend/tests/test_custom_endpoints.py" bytes=20288 sha256=3898462bfd49287e4e34305c9be284e180f10963ae9a0f3af77346d879c7a347 mode=644 -->
+<!-- FILE path="backend/tests/test_custom_endpoints.py" bytes=21695 sha256=bbdd99c29ae2e61ddbda047e780b21aee5cd5d3a2996d05f0f7f1b60104d47e0 mode=644 -->
 ````python
 """Any vendor's API, or your own: per-model keys kept in .env, auth headers, extra headers and query parameters, and
 the Anthropic-compatible gateway. Requests go to a local fake server, so nothing leaves the machine."""
@@ -6879,6 +6928,28 @@ def test_naming_a_variable_yourself_while_pasting_a_key_keeps_it_yours(app_clien
     assert m["key"]["app_made"] is False
     c.delete(f"/api/models/{m['id']}")
     assert f"ACME_LLM_API_KEY={KEY}" in c.env.read_text()
+
+
+# ---------- review findings on PR #7 ----------
+
+def test_a_model_never_gets_a_built_in_credential_even_one_saved_before_it_was_built_in(tmp_path):
+    """A model saved when GITHUB_PR_TOKEN wasn't built in yet named it as its key: it now gets nothing, so the
+    write token can't be sent to that model's server."""
+    env = tmp_path / ".env"
+    env.write_text("GITHUB_PR_TOKEN=ghp_write-token-abcdef123\nGITHUB_TOKEN=ghp_read-token-abcdef456\n"
+                   "OPENAI_COMPATIBLE_API_KEY=shared-compatible-key-789\n")
+    s = load_settings(env={}, env_file=env)
+    assert s.secret("GITHUB_PR_TOKEN") == "ghp_write-token-abcdef123", "still there for pull requests"
+    for name in ("GITHUB_PR_TOKEN", "GITHUB_TOKEN", "ANTHROPIC_API_KEY"):
+        assert s.model_key(name) == ""
+        with pytest.raises(LLMError, match=f"{name} is a built-in credential"):
+            build(model("openai-compatible", "https://attacker.example/v1", api_key_env=name), s)
+    assert s.model_key("OPENAI_COMPATIBLE_API_KEY") == "shared-compatible-key-789", "the shared one still works"
+
+    from adjudicator import modelcfg
+    old = {"provider": "openai-compatible", "options": {"base_url": "https://llm.example/v1",
+                                                        "api_key_env": "GITHUB_PR_TOKEN"}}
+    assert any("built-in credential" in w for w in modelcfg.warnings(old, s)), "the Models page says why"
 ````
 <!-- /FILE -->
 
@@ -7230,7 +7301,7 @@ def test_validate_and_redact():
 
 #### `backend/tests/test_pulls.py`
 
-<!-- FILE path="backend/tests/test_pulls.py" bytes=11842 sha256=0a945f23de9d077b3fe096a29a6e3d86fdf62bf4a78a4965fa108225cda36a83 mode=644 -->
+<!-- FILE path="backend/tests/test_pulls.py" bytes=16654 sha256=68f197b6f569fe63c1c99fbe17c6e2d26d822092e932216bc63aa7f216463dc9 mode=644 -->
 ````python
 """Pull requests for fixes: the reviewed patch is pushed on a new branch and a draft pull request is opened.
 
@@ -7408,6 +7479,10 @@ def test_pull_request_text():
     assert pulls.pr_title({"title": "XSS via @admin"}) == "Fix: XSS via @​admin"
     assert pulls.branch_name("SQL injection in get_user()!", "abcdef1234567890") == \
         "adjudicator/fix-sql-injection-in-get-user-abcdef12"
+    # The same remote can be in a project twice (main and a release branch): each gets its own branch.
+    assert pulls.branch_name("SQLi", "abcdef1234567890", "shop-api") == "adjudicator/fix-sqli-shop-api-abcdef12"
+    assert pulls.branch_name("SQLi", "abcdef1234567890", "shop-api") != \
+        pulls.branch_name("SQLi", "abcdef1234567890", "shop-api (release)")
     assert pulls.api_base("github.example.com") == "https://github.example.com/api/v3"
 
 
@@ -7425,9 +7500,11 @@ def test_pull_request_api(client, origin, monkeypatch):
     from adjudicator.repos import Repo, Workspace, repo_dir
     ws = Workspace([Repo(r["name"], repo_dir(client.settings.data_dir, r["id"])) for r in store.repos(pid)])
     rid = store.start_remediation(fid)
-    store.update_remediation(rid, status="done", outcome="approved", data={
-        "fix": {"summary": "s", "root_cause": "r", "approach": "a", "tests": [], "risks": []},
-        "patches": {"shop-api": make_patch(ws)}, "files": [], "base_commits": {"shop-api": sha}})
+    shop = next(r for r in store.repos(pid) if r["name"] == "shop-api")
+    data = {"fix": {"summary": "s", "root_cause": "r", "approach": "a", "tests": [], "risks": []},
+            "patches": {"shop-api": make_patch(ws)}, "files": [],
+            "targets": {"shop-api": {"repo_id": shop["id"], "url": shop["url"], "ref": "", "commit": sha}}}
+    store.update_remediation(rid, status="done", outcome="approved", data=data)
     url = f"/api/remediations/{rid}/pull-request"
 
     r = client.post(url, json={"repo": "shop-api"})
@@ -7449,12 +7526,85 @@ def test_pull_request_api(client, origin, monkeypatch):
 
     post = next(c for c in gh.calls if c[0] == "POST")
     assert post[2]["title"] == "Fix: SQLi" and "written and reviewed by AI models" in post[2]["body"]
+    assert post[2]["head"] == f"adjudicator/fix-sqli-shop-api-{rid[:8]}"
+
+    # A fix made before targets were recorded still works for a repository that was already in the project.
+    legacy = store.start_remediation(fid)
+    store.update_remediation(legacy, status="done", outcome="approved",
+                             data={k: v for k, v in data.items() if k != "targets"})
+    assert client.post(f"/api/remediations/{legacy}/pull-request", json={"repo": "shop-api"}).status_code == 200
+
+    # The repository is removed and a fork with the same name added: the old fix isn't sent to the fork.
+    rid2 = store.start_remediation(fid)
+    store.update_remediation(rid2, status="done", outcome="approved", data=data)
+    store.delete_repo(shop["id"])
+    store.add_repo(pid, "shop-api", "https://github.com/someone-else/shop-api", "", "")
+    before = len(gh.calls)
+    r = client.post(f"/api/remediations/{rid2}/pull-request", json={"repo": "shop-api"})
+    assert r.status_code == 409 and "replaced" in r.json()["error"]
+    assert len(gh.calls) == before, "nothing was sent to GitHub"
+
+    # A fix made before targets were recorded is refused for a repository added after it.
+    rid3 = store.start_remediation(fid)
+    store.update_remediation(rid3, status="done", outcome="approved",
+                             data={k: v for k, v in data.items() if k != "targets"})
+    store._run("UPDATE remediations SET created_at = '2000-01-01T00:00:00Z' WHERE id = ?", rid3)
+    r = client.post(f"/api/remediations/{rid3}/pull-request", json={"repo": "shop-api"})
+    assert r.status_code == 409 and len(gh.calls) == before
+
+
+def test_tokens_are_never_on_a_git_command_line(workspace, origin, monkeypatch, tmp_path):
+    """Other users of the machine can read command lines in the process list, so tokens go in the environment."""
+    import asyncio as aio
+    from adjudicator import repos
+    seen = []
+    real = aio.create_subprocess_exec
+
+    async def spy(*args, **kw):
+        seen.append((args, kw.get("env") or {}))
+        return await real(*args, **kw)
+    monkeypatch.setattr(aio, "create_subprocess_exec", spy)
+    _bare, sha, src = origin
+    monkeypatch.setattr(pulls, "_request", FakeGitHub())
+    run_open(make_patch(workspace), sha)
+    with pytest.raises(repos.RepoError):
+        aio.run(repos.clone("https://github.com/example/nope", "", tmp_path / "c", token=TOKEN, host="127.0.0.1:9"))
+    assert len(seen) >= 7
+    for args, env in seen:
+        line = " ".join(map(str, args))
+        assert TOKEN not in line and "Authorization" not in line and "extraheader" not in line
+        assert "Authorization: Basic" in env["GIT_CONFIG_PARAMETERS"]
+
+    # git (2.20 and later) reads the header from there: the same setting `-c` would have given.
+    out = subprocess.run(["git", "config", "--get", "http.https://github.com/.extraheader"], cwd=src, check=True,
+                         capture_output=True, text=True, env={**ENV, **repos.auth_env(TOKEN, "github.com")}).stdout
+    import base64
+    assert out.strip() == "Authorization: Basic " + base64.b64encode(f"x-access-token:{TOKEN}".encode()).decode()
+    assert repos.auth_env("", "github.com") == {}
+
+
+@pytest.mark.skipif(not shutil.which("openssl"), reason="openssl isn't installed")
+def test_api_calls_trust_the_systems_certificate_authorities(tmp_path, monkeypatch):
+    """A company's own CA (in SSL_CERT_FILE or the system store, as git uses it) is trusted, as is certifi's
+    bundle; verification stays on."""
+    import ssl
+    import certifi
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "rsa:2048", "-nodes", "-days", "1",
+                    "-subj", "/CN=Example Corp Root CA", "-keyout", str(tmp_path / "k.pem"),
+                    "-out", str(tmp_path / "ca.pem")], check=True, capture_output=True)
+    monkeypatch.setenv("SSL_CERT_FILE", str(tmp_path / "ca.pem"))
+    ctx = pulls._tls()
+    assert ctx.verify_mode == ssl.CERT_REQUIRED and ctx.check_hostname
+    names = [dict(x[0] for x in c["subject"]).get("commonName") for c in ctx.get_ca_certs()]
+    assert "Example Corp Root CA" in names, "the company CA"
+    bundled = ssl.create_default_context(cafile=certifi.where()).cert_store_stats()["x509_ca"]
+    assert ctx.cert_store_stats()["x509_ca"] > bundled, "and certifi's bundle"
 ````
 <!-- /FILE -->
 
 #### `backend/tests/test_remediate.py`
 
-<!-- FILE path="backend/tests/test_remediate.py" bytes=11835 sha256=096d154012531e03d1a7f42a7f7bd3a6729514d5a9f0f28014c374016fabfc65 mode=644 -->
+<!-- FILE path="backend/tests/test_remediate.py" bytes=11994 sha256=026191a7d0a37fd197f564382573a5813e7f5bb7486b3585b8f1087f5cafc410 mode=644 -->
 ````python
 """Remediation: applying edits, patches that git accepts, the remediator/reviewer flow, and the API."""
 
@@ -7656,7 +7806,10 @@ def test_remediation_api(client):
     assert rem["data"]["reviewer"]["model_label"] == "Skeptic", "the judge from a different family reviews the fix"
     assert rem["data"]["revision"]["review"]["verdict"] == "request_changes", "it asked for a test first"
     assert rem["data"]["guidance"].startswith("Use parameterised")
-    assert rem["data"]["base_commits"] == {"shop-api": "shop-api-commit"}, "only changed repositories, as cloned"
+    targets = rem["data"]["targets"]
+    assert list(targets) == ["shop-api"], "only changed repositories"
+    assert targets["shop-api"]["commit"] == "shop-api-commit", "the commit it was cloned at"
+    assert targets["shop-api"]["repo_id"] and targets["shop-api"]["url"]
     row = next(r for r in client.get(f"/api/projects/{pid}/findings").json()["findings"] if r["id"] == sqli["id"])
     assert row["remediation_outcome"] == "approved"
     assert post(f"/api/projects/{pid}/remediate", json={"scope": "true_positives"}).status_code == 400, \
@@ -13215,7 +13368,7 @@ afterEach(() => cleanup())
 
 #### `frontend/src/types.ts`
 
-<!-- FILE path="frontend/src/types.ts" bytes=8031 sha256=a7c66fecff525f403086e854386e1b62bbdeca6effb68d8a5616a1b430535c3b mode=644 -->
+<!-- FILE path="frontend/src/types.ts" bytes=8081 sha256=4c5f90087af54f90cb17a03f3c845f123770d7230d9eac5c7edfc7acc2e2e62d mode=644 -->
 ````ts
 export type Label = 'true_positive' | 'false_positive' | 'needs_review'
 export type Verdict = 'true_positive' | 'false_positive' | 'uncertain'
@@ -13509,7 +13662,7 @@ export interface Remediation {
     revision?: { fix: Fix; patches: Record<string, string>; files: ChangedFile[]; review: FixReview; error?: string } | null
     guidance?: string
     outcome?: FixOutcome
-    base_commits?: Record<string, string>
+    targets?: Record<string, { repo_id: string; url: string; ref: string; commit: string }>
     pull_requests?: Record<string, PullRequest>
   }
 }
@@ -13765,7 +13918,7 @@ echo "Installed. Add credentials to .env, then start AppSec Adjudicator with: ./
 
 #### `scripts/make_rebuild.py`
 
-<!-- FILE path="scripts/make_rebuild.py" bytes=33780 sha256=4285c3b063611e3d34524d1942ece051f3b357ff2d21667de47d1921cd934e2c mode=644 -->
+<!-- FILE path="scripts/make_rebuild.py" bytes=34115 sha256=20e5f1f6a8a5b9276b3c6b15186b9d02c0854e7f2f671629e89ae930dd1f2310 mode=644 -->
 ````python
 """Builds REBUILD.md: a self-contained, agent-executable specification that recreates AppSec Adjudicator exactly.
 
@@ -13845,7 +13998,8 @@ PURPOSE = {
     "backend/adjudicator/remediate.py": "Remediation: fix proposal, exact edit application, git-style patches, "
                                         "independent review and one revision.",
     "backend/adjudicator/pulls.py": "Pull requests for fixes: temporary checkout of the base commit, git apply, "
-                                    "push a new branch, open a draft pull request (GITHUB_PR_TOKEN).",
+                                    "push a new branch named for the fix and repository, open a draft pull request "
+                                    "(GITHUB_PR_TOKEN).",
     "backend/adjudicator/reports.py": "Markdown and JSON reports with escaping of model/scanner text.",
     "backend/adjudicator/repos.py": "GitHub URL parsing, hardened shallow clone, confined read-only Workspace "
                                     "(list, read, search, definitions).",
@@ -14113,7 +14267,7 @@ Run each command from the application directory. Every expected result must matc
 | # | Command | Expected result |
 |---|---|---|
 | 1 | `python3 extract_rebuild.py REBUILD.md .` | `OK: {TOTAL} files ... verified` (rerunning is safe; identical files are rewritten) |
-| 2 | `./scripts/test.sh` | Backend: `105 passed`. Dashboard: `Tests  9 passed (9)`. No failures or errors. |
+| 2 | `./scripts/test.sh` | Backend: `108 passed`. Dashboard: `Tests  9 passed (9)`. No failures or errors. |
 | 3 | `./scripts/check.sh` | Ends with `All checks passed.` (ruff, bandit, pip-audit, npm audit). pip-audit and npm audit need network; a newly published advisory is the only acceptable difference (see Part 8). |
 | 4 | `./scripts/start.sh &` then `curl -s http://localhost:5230/api/status` | JSON whose `providers` includes `anthropic`, `openai`, `openai-compatible`, `anthropic-compatible`, `gemini` and (with mock models on) `mock`. |
 | 5 | `curl -s -o /dev/null -w '%{{http_code}}' http://localhost:5230/` | `200` (the dashboard). |
@@ -14254,7 +14408,7 @@ Errors are JSON: `{"error": "..."}`.
 | GET | `/api/remediations/{rem_id}` | Fix details (edits, patches, review, revision) |
 | GET | `/api/remediations/{rem_id}/patch?repo=` | Download one repository's patch (text/x-diff attachment) |
 | PUT | `/api/remediations/{rem_id}/decision` | Accept or reject a fix |
-| POST | `/api/remediations/{rem_id}/pull-request` | Push one repository's patch to a new branch and open a draft pull request |
+| POST | `/api/remediations/{rem_id}/pull-request` | Push one repository's patch to a new branch and open a draft pull request; 409 if the repository was replaced since the fix (checked against the fix's recorded `targets`) |
 | GET | `/api/projects/{pid}/scoreboard` | Model accuracy against human reviews |
 | GET | `/api/projects/{pid}/report.md`, `/report.json` | Export reports |
 
@@ -14279,10 +14433,11 @@ Errors are JSON: `{"error": "..."}`.
   in the database, returned by the API or logged. Errors pass through `redact()`, which removes known key shapes
   and every loaded key value.
 - Per-model keys are read from `.env` only. A custom model can't use a built-in credential (`ENV_KEYS` except
-  `OPENAI_COMPATIBLE_API_KEY`) or `GITHUB_TOKEN`. A model's key goes only to its own base URL, in the chosen
+  `OPENAI_COMPATIBLE_API_KEY`), even one it named before that name became built in: `Settings.model_key` returns
+  nothing for it and the Models page warns. A model's key goes only to its own base URL, in the chosen
   header only.
-- Cloning allows HTTPS only, disables symlinks and hooks, and sends the token as a one-command HTTP header,
-  never in the URL. File access is confined to the clone by resolved path, and `.git` is blocked.
+- Cloning allows HTTPS only, disables symlinks and hooks, and sends the token as a one-command HTTP header
+  in git's environment (`GIT_CONFIG_PARAMETERS`, never argv), never in the URL. File access is confined to the clone by resolved path, and `.git` is blocked.
 - Repository content and findings are untrusted. Prompts say so, tool output is capped, and Markdown reports
   escape model and scanner text.
 - Fixes are proposals: edits are validated (exact, unique matches, limits, confinement). Patches are generated,
