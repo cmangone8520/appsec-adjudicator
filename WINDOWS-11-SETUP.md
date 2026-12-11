@@ -110,6 +110,7 @@ Fill in the providers you'll use. You need at least two models, ideally from dif
 | Google Gemini | `GEMINI_API_KEY` |
 | Any other vendor, a company gateway, your own API, or a local server | Nothing here: enter its base URL, and its key if it needs one, when you add the model in **Models**. The app saves the key to `.env` for you. |
 | Private GitHub repositories | `GITHUB_TOKEN`, and `GITHUB_HOST` for GitHub Enterprise Server |
+| Pull requests for fixes (optional) | `GITHUB_PR_TOKEN`, with Contents and Pull requests read and write access |
 
 To try the app before you have credentials, set `ENABLE_MOCK_MODELS=1`: it adds two offline mock models that cost nothing.
 
@@ -137,7 +138,7 @@ Then open http://localhost:5230 in your Windows browser. Keep the Ubuntu window 
 1. Go to **Models**, add two models, and press **Test** on each. Each test sends one small, billed request.
 2. Create a project. On **Setup**, write your false-positive definition, choose the champion and challenger, and add a repository.
 3. On **Findings**, choose **Import findings** → **Add one finding**, describe a finding in that repository, then **Adjudicate new**.
-4. Optionally, run the tests with `./scripts/test.sh`. All should pass: 98 backend and 7 dashboard. They use mock models and never spend credit.
+4. Optionally, run the tests with `./scripts/test.sh`. All should pass: 105 backend and 9 dashboard. They use mock models and never spend credit.
 
 ## 8. Bring your projects from the Mac (optional)
 

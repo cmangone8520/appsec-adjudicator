@@ -75,6 +75,8 @@ PURPOSE = {
                                        "key status and warnings.",
     "backend/adjudicator/remediate.py": "Remediation: fix proposal, exact edit application, git-style patches, "
                                         "independent review and one revision.",
+    "backend/adjudicator/pulls.py": "Pull requests for fixes: temporary checkout of the base commit, git apply, "
+                                    "push a new branch, open a draft pull request (GITHUB_PR_TOKEN).",
     "backend/adjudicator/reports.py": "Markdown and JSON reports with escaping of model/scanner text.",
     "backend/adjudicator/repos.py": "GitHub URL parsing, hardened shallow clone, confined read-only Workspace "
                                     "(list, read, search, definitions).",
@@ -342,7 +344,7 @@ Run each command from the application directory. Every expected result must matc
 | # | Command | Expected result |
 |---|---|---|
 | 1 | `python3 extract_rebuild.py REBUILD.md .` | `OK: {TOTAL} files ... verified` (rerunning is safe; identical files are rewritten) |
-| 2 | `./scripts/test.sh` | Backend: `98 passed`. Dashboard: `Tests  7 passed (7)`. No failures or errors. |
+| 2 | `./scripts/test.sh` | Backend: `105 passed`. Dashboard: `Tests  9 passed (9)`. No failures or errors. |
 | 3 | `./scripts/check.sh` | Ends with `All checks passed.` (ruff, bandit, pip-audit, npm audit). pip-audit and npm audit need network; a newly published advisory is the only acceptable difference (see Part 8). |
 | 4 | `./scripts/start.sh &` then `curl -s http://localhost:5230/api/status` | JSON whose `providers` includes `anthropic`, `openai`, `openai-compatible`, `anthropic-compatible`, `gemini` and (with mock models on) `mock`. |
 | 5 | `curl -s -o /dev/null -w '%{{http_code}}' http://localhost:5230/` | `200` (the dashboard). |
@@ -405,6 +407,7 @@ mode 600 and must never be committed. All values start empty.
 | `MODEL_<id>_API_KEY` | Written by the dashboard when a key is pasted for a model. |
 | any `NAME` containing KEY, TOKEN, SECRET or PASSWORD | A key you manage yourself and name on a model (read from `.env` only). |
 | `GITHUB_TOKEN`, `GITHUB_HOST` | Private repositories (fine-grained token, read-only Contents); GitHub Enterprise host. |
+| `GITHUB_PR_TOKEN` | Optional: open pull requests for fixes (Contents and Pull requests read and write). |
 | `PORT` (5230), `CONCURRENCY` (2, 1 to 8), `DATA_DIR` (`./data`) | Server port, parallel adjudications, data folder. |
 | `ENABLE_MOCK_MODELS` | `1` adds offline mock models. |
 
@@ -482,6 +485,7 @@ Errors are JSON: `{"error": "..."}`.
 | GET | `/api/remediations/{rem_id}` | Fix details (edits, patches, review, revision) |
 | GET | `/api/remediations/{rem_id}/patch?repo=` | Download one repository's patch (text/x-diff attachment) |
 | PUT | `/api/remediations/{rem_id}/decision` | Accept or reject a fix |
+| POST | `/api/remediations/{rem_id}/pull-request` | Push one repository's patch to a new branch and open a draft pull request |
 | GET | `/api/projects/{pid}/scoreboard` | Model accuracy against human reviews |
 | GET | `/api/projects/{pid}/report.md`, `/report.json` | Export reports |
 
@@ -513,7 +517,8 @@ Errors are JSON: `{"error": "..."}`.
 - Repository content and findings are untrusted. Prompts say so, tool output is capped, and Markdown reports
   escape model and scanner text.
 - Fixes are proposals: edits are validated (exact, unique matches, limits, confinement). Patches are generated,
-  and the clone is never written.
+  and the clone is never written. Pushing happens only on request with `GITHUB_PR_TOKEN`: a new branch (never
+  force, never an existing branch) and a draft pull request; never a merge.
 - SQL is parameterised, and UPDATE column names come from an allowlist (`store.UPDATABLE`).
 
 ---

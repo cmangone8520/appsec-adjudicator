@@ -163,6 +163,42 @@ describe('fixes', () => {
   })
 })
 
+describe('pull requests', () => {
+  it('is off until GITHUB_PR_TOKEN is set', async () => {
+    window.location.hash = `#/f/${finding.id}`
+    mockApi({ '/api/status': { ...status, pull_requests: false }, '/api/projects': { projects: [project] },
+      [`/api/findings/${finding.id}`]: finding })
+    render(<App />)
+    const card = await screen.findByRole('region', { name: 'Fix' })
+    const button = within(card).getByRole('button', { name: 'Open pull request' })
+    expect(button).toBeDisabled()
+    expect(button).toHaveAttribute('title', expect.stringContaining('GITHUB_PR_TOKEN'))
+  })
+
+  it('opens one after confirmation, then links to it', async () => {
+    window.location.hash = `#/f/${finding.id}`
+    const pr = { url: 'https://github.com/example/shop-api/pull/7', number: 7, branch: 'b', base: 'main', draft: true }
+    const rem = { ...finding.remediations[0], data: { ...finding.remediations[0].data, pull_requests: { 'shop-api': pr } } }
+    const routes: Record<string, unknown> = {
+      '/api/status': { ...status, pull_requests: true }, '/api/projects': { projects: [project] },
+      [`/api/findings/${finding.id}`]: finding, 'POST /api/remediations/r1/pull-request': rem,
+    }
+    const calls = mockApi(routes)
+    const confirm = vi.fn(() => true)
+    vi.stubGlobal('confirm', confirm)
+    render(<App />)
+    const card = await screen.findByRole('region', { name: 'Fix' })
+    const button = await within(card).findByRole('button', { name: 'Open pull request' })
+    await waitFor(() => expect(button).toBeEnabled())
+    routes[`/api/findings/${finding.id}`] = { ...finding, remediations: [rem] }
+    await userEvent.click(button)
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('open a draft pull request'))
+    const post = calls.find((c) => c.url === '/api/remediations/r1/pull-request')
+    expect(JSON.parse(String(post?.init?.body))).toEqual({ repo: 'shop-api' })
+    expect(await within(card).findByRole('link', { name: /Draft pull request #7/ })).toHaveAttribute('href', pr.url)
+  })
+})
+
 describe('bulk import', () => {
   it('sends an Excel file base64-encoded and reports skipped rows', async () => {
     window.location.hash = `#/p/${project.id}`

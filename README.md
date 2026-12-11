@@ -43,9 +43,10 @@ It runs on your own computer: a local web app at http://localhost:5230.
    **Promote challenger** swaps the two models.
 7. **Fix.** A third model, the project's **remediator**, writes a fix for each confirmed finding:
    - It reads the code with the same read-only tools and follows your plain-language remediation guidance, for example "use our escape helper; no new dependencies".
-   - The app checks every edit applies to the cloned code and turns the change into a patch per repository that `git apply` accepts. Nothing is pushed or committed anywhere.
+   - The app checks every edit applies to the cloned code and turns the change into a patch per repository that `git apply` accepts. Nothing is pushed unless you ask.
    - One of the judges reviews the fix, preferring one from a different vendor than the remediator. If it asks for changes, the remediator revises once and the reviewer looks again.
    - You see the change as a diff, the review, and both models' investigation trails, then download the patch and mark the fix accepted or rejected.
+   - Optionally, **Open pull request** pushes the change to a new branch and opens a draft pull request against the repository, for your normal code review and CI. It needs `GITHUB_PR_TOKEN` (see [Configure](#configure)).
 
 More detail is in [ARCHITECTURE.md](ARCHITECTURE.md).
 
@@ -119,7 +120,8 @@ On Windows 11, follow [WINDOWS-11-SETUP.md](WINDOWS-11-SETUP.md).
    ```
 
 2. **Private repositories:** set `GITHUB_TOKEN` to a fine-grained token with read-only **Contents** permission on those repositories. Public repositories need no token. For GitHub Enterprise Server, also set `GITHUB_HOST`.
-3. **Optional:** `ENABLE_MOCK_MODELS=1` adds offline mock models, to try the app without credentials or cost.
+3. **Optional, pull requests for fixes:** set `GITHUB_PR_TOKEN` to a fine-grained token with **Contents: Read and write** and **Pull requests: Read and write** on the repositories you want fixes proposed to. It's separate from `GITHUB_TOKEN`, so the token the judges clone with can stay read-only. Without it, the **Open pull request** button is off.
+4. **Optional:** `ENABLE_MOCK_MODELS=1` adds offline mock models, to try the app without credentials or cost.
 
 | Setting | Default | Meaning |
 |---|---|---|
@@ -205,7 +207,8 @@ If a path doesn't match exactly, the app finds the file by its path ending, even
 
 ## Security and privacy
 
-- **Fixes are proposals.** The app never writes to the cloned code, commits or pushes. Review every patch and run the repository's tests before merging it.
+- **Fixes are proposals.** The app never writes to the cloned code. It pushes only when you click **Open pull request** and confirm, and then only to a new branch, through a draft pull request that nobody has merged. It never force-pushes, never pushes to an existing branch and never merges. Review every change and run the repository's tests before merging it.
+- **Pull requests apply exactly what you reviewed.** The app fetches the commit the fix was written against into a temporary folder, applies the patch shown on the page with `git apply` (refusing if it no longer fits), commits it and pushes the branch. Hooks are disabled, and the folder is deleted afterwards. Model-written text in the pull request can't notify people: `@` mentions are neutralised.
 - **Your code goes to the model provider.** The judges and the remediator send the code they read to the provider you chose. Use providers your organisation approves for source code. A model on your own network, such as an in-house API, Ollama or vLLM, keeps code there.
 - **Keys stay in `.env`.** Keys typed into the dashboard are written to `.env` (mode 600), never to the database, and never returned by the API. Each model's key is sent only to that model's address, and a custom model can't use the built-in providers' keys or `GITHUB_TOKEN`. Errors are scrubbed of every loaded key, whatever its format.
 - **OpenAI keeps no conversation state.** Requests to OpenAI use `store=False`. Reasoning travels between turns in encrypted form.
@@ -215,7 +218,7 @@ If a path doesn't match exactly, the app finds the file by its path ending, even
   - symlinks checked out as plain files,
   - the `.git` folder removed after cloning.
 - **Tools are read-only.** They read only inside each repository, and nothing from a repository is ever run.
-- **The GitHub token** goes in a request header for each clone. It is never written into a URL or a file.
+- **The GitHub tokens** go in a request header for each clone, push or API call. They are never written into a URL or a file.
 - **The app is local-only:**
   - it listens on 127.0.0.1 and accepts requests addressed to `localhost` only,
   - changes must come from its own pages as JSON, so other websites can't use it,
