@@ -16,7 +16,9 @@ ROOT = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else Path(__file__).reso
 OUT = Path(sys.argv[2]) if len(sys.argv) > 2 else ROOT / "REBUILD.md"
 SELF = "REBUILD.md"  # the generated document; never embedded in itself
 
-commit = subprocess.check_output(["git", "-C", str(ROOT), "rev-parse", "--short", "HEAD"], text=True).strip()
+# The last commit that changed an embedded file, so regenerating after committing REBUILD.md is a no-op.
+commit = subprocess.check_output(["git", "-C", str(ROOT), "log", "-1", "--format=%h", "--", ".", f":!{SELF}"],
+                                 text=True).strip()
 dirty = "\n".join(line for line in subprocess.check_output(
     ["git", "-C", str(ROOT), "status", "--porcelain"], text=True).splitlines() if line[3:] != SELF)
 if dirty:
