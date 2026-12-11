@@ -35,10 +35,8 @@ def auto_name(model_id: str) -> str:
     return f"{AUTO_PREFIX}{re.sub(r'[^A-Z0-9]', '_', model_id.upper())}_API_KEY"
 
 
-def made_for(name: str, model_id: str) -> bool:
-    """Whether the app made this variable for this model. Only then may the app delete it: a look-alike name you
-    chose yourself (MODEL_ACME_API_KEY, say) is yours, and stays."""
-    return bool(name) and name == auto_name(model_id)
+# Which variables the app made is recorded in the database (Store.app_keys) when it makes them, not guessed from
+# the name: only those are ever deleted, so a look-alike you chose yourself (MODEL_ACME_API_KEY, say) stays.
 
 
 def check_name(name: str) -> str:

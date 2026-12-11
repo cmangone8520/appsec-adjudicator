@@ -177,18 +177,19 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                           for r in store.repos(pid) if r["status"] == "ready"])
 
     def model_view(m: dict) -> dict:
-        return {**m, "family": family_of(m), "key": modelcfg.key_status(m, settings),
+        return {**m, "family": family_of(m), "key": modelcfg.key_status(m, settings, store.app_keys()),
                 "warnings": modelcfg.warnings(m, settings)}
 
-    def forget_key(name: str, model_id: str) -> None:
-        """Removes the key the app made for this model from .env, once no model uses it. Keys you named yourself
-        are never removed."""
-        if not keys.made_for(name, model_id):
+    def forget_key(name: str) -> None:
+        """Removes a key the app made from .env once no model uses it, whichever model let go of it last. Keys you
+        named yourself are never removed."""
+        if not name or name not in store.app_keys():
             return
         if any((x.get("options") or {}).get("api_key_env") == name for x in store.models()):
             return
         with contextlib.suppress(OSError, keys.KeyError_):  # a leftover key is harmless; the model is gone
             settings.save_model_key(name, None)
+            store.unmark_app_key(name)
 
     def project_view(p: dict) -> dict:
         champion = store.model(p["champion_id"]) if p.get("champion_id") else None
@@ -288,10 +289,12 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                 raise HTTPException(400, str(e)) from None
             except OSError:
                 raise HTTPException(500, "Couldn't save the key to .env. Check the file's permissions.") from None
+            if to_write[0] == keys.auto_name(model_id):  # a name the app made up, so the app may remove it later
+                store.mark_app_key(to_write[0])
         saved = store.save_model(doc)
         old_name = ((old or {}).get("options") or {}).get("api_key_env", "")
         if old_name and old_name != doc["options"].get("api_key_env"):
-            forget_key(old_name, model_id)
+            forget_key(old_name)
         return model_view(saved)
 
     @app.get("/api/models")
@@ -314,7 +317,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
             raise HTTPException(409, "A project uses this model. Choose a different model there first.")
         m = store.model(model_id) or {}
         store.delete_model(model_id)
-        forget_key((m.get("options") or {}).get("api_key_env", ""), model_id)
+        forget_key((m.get("options") or {}).get("api_key_env", ""))
         return {"deleted": True}
 
     @app.post("/api/models/{model_id}/test")

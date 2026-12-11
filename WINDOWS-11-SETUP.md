@@ -137,7 +137,7 @@ Then open http://localhost:5230 in your Windows browser. Keep the Ubuntu window 
 1. Go to **Models**, add two models, and press **Test** on each. Each test sends one small, billed request.
 2. Create a project. On **Setup**, write your false-positive definition, choose the champion and challenger, and add a repository.
 3. On **Findings**, choose **Import findings** → **Add one finding**, describe a finding in that repository, then **Adjudicate new**.
-4. Optionally, run the tests with `./scripts/test.sh`. All should pass: 92 backend and 7 dashboard. They use mock models and never spend credit.
+4. Optionally, run the tests with `./scripts/test.sh`. All should pass: 96 backend and 7 dashboard. They use mock models and never spend credit.
 
 ## 8. Bring your projects from the Mac (optional)
 

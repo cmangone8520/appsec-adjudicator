@@ -269,3 +269,47 @@ def test_keys_set_by_the_launch_environment_cant_be_changed_from_the_dashboard(t
                                         "api_key_env": "OPENAI_COMPATIBLE_API_KEY", "api_key": "rotated-key-0002"})
     assert r.status_code == 400 and "environment the app was started with" in r.json()["error"]
     assert "rotated-key-0002" not in env.read_text()
+
+
+# ---------- review findings on PR #3 ----------
+
+def test_uppercase_schemes_are_stored_in_lower_case_and_old_ones_still_work(app_client):
+    c = app_client
+    body = {"label": "Acme", "provider": "openai-compatible", "model": "m", "effort": "",
+            "base_url": "HTTPS://LLM.Acme.Internal/V1"}
+    m = c.post("/api/models", json=body).json()
+    assert m["options"]["base_url"] == "https://LLM.Acme.Internal/V1", "only the scheme changes"
+    assert str(build(m, c.settings).client.base_url).startswith("https://")
+    # Saved before this check, with the scheme as typed: still usable, for both compatible adapters.
+    for provider in ("openai-compatible", "anthropic-compatible"):
+        build(model(provider, "HTTP://localhost:11434/v1", effort=""), Settings())
+
+
+@pytest.mark.parametrize("first", ["maker", "borrower"])
+def test_an_app_made_key_shared_by_two_models_goes_when_the_last_one_does(app_client, first):
+    c = app_client
+    body = {"label": "A", "provider": "openai-compatible", "model": "m", "effort": "",
+            "base_url": "https://llm.acme.internal/v1"}
+    maker = c.post("/api/models", json={**body, "api_key": KEY}).json()
+    name = maker["options"]["api_key_env"]
+    borrower = c.post("/api/models", json={**body, "label": "B", "api_key_env": name}).json()
+    assert borrower["key"] == {"uses_key": True, "env": name, "own": True, "set": True, "app_made": True}
+    order = [maker, borrower] if first == "maker" else [borrower, maker]
+    c.delete(f"/api/models/{order[0]['id']}")
+    assert f"{name}={KEY}" in c.env.read_text(), "kept while another model still uses it"
+    c.delete(f"/api/models/{order[1]['id']}")
+    assert name not in c.env.read_text(), "removed once the last model using it is gone"
+    assert name not in c.store.app_keys()
+
+
+def test_keys_made_before_tracking_are_recognised(tmp_path):
+    from adjudicator.keys import auto_name
+    s = Store(tmp_path)
+    m = s.save_model({"label": "Old", "provider": "openai-compatible", "model": "m",
+                      "options": {"base_url": "https://x.example/v1"}})
+    s.save_model({**m, "options": {**m["options"], "api_key_env": auto_name(m["id"])}})
+    s.save_model({"label": "Mine", "provider": "openai-compatible", "model": "m",
+                  "options": {"base_url": "https://x.example/v1", "api_key_env": "MODEL_ACME_API_KEY"}})
+    s.db.execute("DELETE FROM app_keys")   # as if the database predates the app_keys table
+    s.close()
+    assert Store(tmp_path).app_keys() == {auto_name(m["id"])}, "only the name made for its own model"

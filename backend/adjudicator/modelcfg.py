@@ -7,7 +7,6 @@ import ipaddress
 import re
 from urllib.parse import urlparse
 
-from . import keys
 from .llm import credentials_status
 from .llm.base import redact
 
@@ -46,7 +45,7 @@ def check_base_url(url: str) -> str:
     if not ok or any(c.isspace() for c in url):
         raise ConfigError("Give the API's base URL, for example https://llm.example.com/v1 or "
                           "http://localhost:11434/v1")
-    return url
+    return u.scheme + url[url.index(":"):]  # the scheme in lower case (HTTPS:// -> https://), the rest as typed
 
 
 def check_auth_header(name: str) -> str:
@@ -105,7 +104,7 @@ def _is_loopback(host: str) -> bool:
         return False
 
 
-def key_status(m: dict, settings) -> dict:
+def key_status(m: dict, settings, app_keys: set[str] = frozenset()) -> dict:
     """Where the model's key comes from and whether it's set. Never the key itself."""
     p = m["provider"]
     if p not in SHARED_KEY:
@@ -113,7 +112,7 @@ def key_status(m: dict, settings) -> dict:
     own = (m.get("options") or {}).get("api_key_env") or ""
     if own:
         return {"uses_key": True, "env": own, "own": True, "set": bool(settings.model_key(own)),
-                "app_made": keys.made_for(own, m.get("id") or "")}
+                "app_made": own in app_keys}
     shared = SHARED_KEY[p]
     is_set = bool(settings.secret(shared)) if p in CUSTOM else bool(credentials_status(settings).get(p))
     return {"uses_key": True, "env": shared, "own": False, "set": is_set}

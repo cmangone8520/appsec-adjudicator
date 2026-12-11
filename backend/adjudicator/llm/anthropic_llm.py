@@ -45,7 +45,7 @@ class AnthropicProvider(Provider):
                                else anthropic.AsyncAnthropic(max_retries=3))
             elif platform == "anthropic-compatible":
                 base_url = (self.options.get("base_url") or "").strip()
-                if not base_url.startswith(("http://", "https://")):
+                if not base_url.lower().startswith(("http://", "https://")):
                     raise LLMError("This model needs a base URL, for example https://llm-gateway.example.com")
                 key = self.key(settings)
                 header = (self.options.get("auth_header") or "x-api-key").strip()

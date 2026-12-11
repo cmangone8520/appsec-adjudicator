@@ -45,6 +45,9 @@ CREATE TABLE IF NOT EXISTS remediations (
   decision TEXT, decision_note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL, finished_at TEXT
 );
 CREATE INDEX IF NOT EXISTS remediations_finding ON remediations(finding_id, created_at);
+-- Names (never values) of the .env variables the app created for model keys, so it can remove one once no
+-- model uses it, and leave alone variables you named yourself.
+CREATE TABLE IF NOT EXISTS app_keys (name TEXT PRIMARY KEY, created_at TEXT NOT NULL);
 CREATE TABLE IF NOT EXISTS reviews (
   finding_id TEXT PRIMARY KEY REFERENCES findings(id) ON DELETE CASCADE,
   label TEXT NOT NULL, note TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL
@@ -102,6 +105,12 @@ class Store:
             self.db.execute("ALTER TABLE projects ADD COLUMN remediator_id TEXT")
         if "remediation_guidance" not in cols:
             self.db.execute("ALTER TABLE projects ADD COLUMN remediation_guidance TEXT NOT NULL DEFAULT ''")
+        # Keys made before app_keys existed: the variable named after the model that uses it.
+        from .keys import auto_name
+        for r in self.db.execute("SELECT id, options FROM models").fetchall():
+            name = (json.loads(r["options"] or "{}") or {}).get("api_key_env", "")
+            if name and name == auto_name(r["id"]):
+                self.db.execute("INSERT OR IGNORE INTO app_keys (name, created_at) VALUES (?, ?)", (name, now()))
 
     def close(self) -> None:
         self.db.close()
@@ -144,6 +153,16 @@ class Store:
                 "model = excluded.model, options = excluded.options",
                 (mid, m["label"], m["provider"], m["model"], json.dumps(m.get("options") or {}), now()))
         return self.model(mid)  # type: ignore[return-value]
+
+    # ---------- key names the app created (see keys.py) ----------
+    def app_keys(self) -> set[str]:
+        return {r["name"] for r in self._all("SELECT name FROM app_keys")}
+
+    def mark_app_key(self, name: str) -> None:
+        self._run("INSERT OR IGNORE INTO app_keys (name, created_at) VALUES (?, ?)", name, now())
+
+    def unmark_app_key(self, name: str) -> None:
+        self._run("DELETE FROM app_keys WHERE name = ?", name)
 
     def delete_model(self, model_id: str) -> bool:
         return self._run("DELETE FROM models WHERE id = ?", model_id) > 0
