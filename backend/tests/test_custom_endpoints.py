@@ -311,5 +311,52 @@ def test_keys_made_before_tracking_are_recognised(tmp_path):
     s.save_model({"label": "Mine", "provider": "openai-compatible", "model": "m",
                   "options": {"base_url": "https://x.example/v1", "api_key_env": "MODEL_ACME_API_KEY"}})
     s.db.execute("DELETE FROM app_keys")   # as if the database predates the app_keys table
+    s.db.execute("PRAGMA user_version = 0")
     s.close()
-    assert Store(tmp_path).app_keys() == {auto_name(m["id"])}, "only the name made for its own model"
+    again = Store(tmp_path)
+    assert again.app_keys() == {auto_name(m["id"])}, "only the name made for its own model"
+    again.unmark_app_key(auto_name(m["id"]))
+    again.close()
+    assert Store(tmp_path).app_keys() == set(), "the backfill runs once, not at every start"
+
+
+# ---------- review finding on PR #4 ----------
+
+def test_a_key_you_take_over_under_an_old_app_made_name_survives_restart_and_deletion(tmp_path):
+    """Clear a model's app-made key, keep your own key under that name, point two models at it, restart, delete
+    both models: your key stays, because ownership is recorded when the app makes a name, not guessed from it."""
+    env = tmp_path / ".env"
+    env.write_text("PORT=5230\n")
+    data = tmp_path / "data"
+
+    def app():
+        settings = load_settings(env={}, env_file=env)
+        settings.data_dir, settings.static_dir = data, tmp_path / "no-dist"
+        return TestClient(create_app(settings, store=Store(data)), base_url="http://localhost:5230")
+
+    body = {"label": "A", "provider": "openai-compatible", "model": "m", "effort": "",
+            "base_url": "https://llm.acme.internal/v1"}
+    with app() as c:
+        a = c.post("/api/models", json={**body, "api_key": KEY}).json()
+        name = a["options"]["api_key_env"]
+        c.put(f"/api/models/{a['id']}", json={**body, "clear_key": True})            # the app's key is removed
+        assert name not in env.read_text()
+    keys.write(env, name, "my-own-replacement-key")                                     # now it's yours
+    with app() as c:
+        m = c.put(f"/api/models/{a['id']}", json={**body, "api_key_env": name}).json()
+        assert m["key"]["app_made"] is False and m["key"]["set"] is True
+        b = c.post("/api/models", json={**body, "label": "B", "api_key_env": name}).json()
+    with app() as c:                                                                    # restart
+        assert c.delete(f"/api/models/{a['id']}").status_code == 200
+        assert c.delete(f"/api/models/{b['id']}").status_code == 200
+    assert f"{name}=my-own-replacement-key" in env.read_text(), "a key you manage is never removed"
+
+
+def test_naming_a_variable_yourself_while_pasting_a_key_keeps_it_yours(app_client):
+    c = app_client
+    body = {"label": "A", "provider": "openai-compatible", "model": "m", "effort": "",
+            "base_url": "https://llm.acme.internal/v1"}
+    m = c.post("/api/models", json={**body, "api_key": KEY, "api_key_env": "ACME_LLM_API_KEY"}).json()
+    assert m["key"]["app_made"] is False
+    c.delete(f"/api/models/{m['id']}")
+    assert f"ACME_LLM_API_KEY={KEY}" in c.env.read_text()
