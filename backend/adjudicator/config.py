@@ -50,8 +50,11 @@ class Settings:
     max_import_bytes: int = 20 * 1024 * 1024
     enable_mock: bool = False          # the "mock" provider, for tests and demos
     env: dict[str, str] = field(default_factory=dict)  # provider credentials and options
-    model_keys: dict[str, str] = field(default_factory=dict)  # keys that models name, by variable name
+    model_keys: dict[str, str] = field(default_factory=dict)  # keys that models name, from .env only
     env_file: Path | None = None       # where keys typed into the dashboard are saved
+    # Names set in the environment the app was started with. Those win over .env at every start, so the
+    # dashboard refuses to change them (the change would be undone at the next restart).
+    launch_env: frozenset[str] = frozenset()
 
     # ---- request checks (see app.py) ----
     @property
@@ -69,9 +72,11 @@ class Settings:
         return _secret(self.env.get(name))
 
     def model_key(self, name: str) -> str:
-        """A key a model names: its own variable, or OPENAI_COMPATIBLE_API_KEY."""
-        shared = self.env.get(name) if name == "OPENAI_COMPATIBLE_API_KEY" else ""
-        return _secret(self.model_keys.get(name) or shared)
+        """A key a model names: its own variable from .env, or a shared one such as OPENAI_COMPATIBLE_API_KEY
+        (read from the same live place as models that use it implicitly)."""
+        if name in ENV_KEYS:
+            return self.secret(name)
+        return _secret(self.model_keys.get(name))
 
     def save_model_key(self, name: str, value: str | None) -> None:
         """Writes the key to .env (None removes it) and uses it straight away, without a restart."""
@@ -79,11 +84,15 @@ class Settings:
         from .llm.base import remember_secret
         if self.env_file is None:
             raise keys.KeyError_("Keys can't be saved here: the app isn't using a .env file")
+        if name in self.launch_env:
+            raise keys.KeyError_(f"{name} is set in the environment the app was started with, which overrides "
+                                 ".env at every start. Change it there, or choose another name for this key.")
         keys.write(self.env_file, name, value)
+        live = self.env if name in ENV_KEYS else self.model_keys  # shared keys live with the other credentials
         if value is None:
-            self.model_keys.pop(name, None)
+            live.pop(name, None)
         else:
-            self.model_keys[name] = value
+            live[name] = value
             remember_secret(value)
 
 
@@ -107,10 +116,13 @@ def load_settings(env: dict[str, str] | None = None, env_file: Path = ROOT / ".e
     process_env = dict(os.environ) if env is None else env
     # Development mode only from the real environment (scripts/dev.sh), never from .env.
     dev = process_env.get("ADJ_DEV") == "1"
-    merged = {**read_env_file(env_file), **process_env}
+    from_file = read_env_file(env_file)
+    merged = {**from_file, **process_env}
     provider_env = {k: merged[k] for k in ENV_KEYS if merged.get(k)}
-    # Keys for individual models: any variable whose name says it's a secret, except the built-in credentials.
-    model_keys = {k: v for k, v in merged.items()
+    # Keys for individual models: variables in .env whose names say they're secrets, except the built-in
+    # credentials. Only from .env, never the process environment, so a model can't be pointed at an unrelated
+    # credential the app happened to inherit (a shell's NPM_TOKEN, say) and send it elsewhere.
+    model_keys = {k: v for k, v in from_file.items()
                   if k not in ENV_KEYS and MODEL_KEY_RE.match(k) and _secret(v)}
     from .llm.base import remember_secret
     for v in [*provider_env.values(), *model_keys.values()]:
@@ -130,4 +142,5 @@ def load_settings(env: dict[str, str] | None = None, env_file: Path = ROOT / ".e
         env=provider_env,
         model_keys=model_keys,
         env_file=env_file,
+        launch_env=frozenset(k for k in process_env if k in ENV_KEYS),
     )

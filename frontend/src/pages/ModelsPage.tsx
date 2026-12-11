@@ -123,7 +123,7 @@ export default function ModelsPage({ status }: { status: Status | null }) {
   }
 
   async function remove(m: Model) {
-    const note = m.key?.own && m.key.env?.startsWith('MODEL_') ? ' Its key is removed from .env too.' : ''
+    const note = m.key?.app_made ? ' Its key is removed from .env too.' : ''
     if (!window.confirm(`Delete the model “${m.label}”?${note}`)) return
     try {
       await api.deleteModel(m.id)
@@ -145,7 +145,7 @@ export default function ModelsPage({ status }: { status: Status | null }) {
       </div>
       <ErrorBox error={error} />
       {editing && (
-        <ModelForm status={status} initial={editing.input} model={editing.model}
+        <ModelForm key={editing.model?.id ?? 'new'} status={status} initial={editing.input} model={editing.model}
           onCancel={() => setEditing(null)} onSaved={() => { setEditing(null); load() }} />
       )}
       <div className="card">
@@ -330,7 +330,7 @@ function ModelForm({ status, initial, model, onCancel, onSaved }: {
         {KEYED.has(p) && hasOwnKey && (
           <label className="row full small">
             <input type="checkbox" checked={m.clear_key} onChange={(e) => set('clear_key', e.target.checked)} />
-            Stop using this model’s own key{key?.env?.startsWith('MODEL_') ? ' and remove it from .env' : ''}
+            Stop using this model’s own key{key?.app_made ? ' and remove it from .env' : ''}
           </label>
         )}
 

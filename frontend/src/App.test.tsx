@@ -223,3 +223,30 @@ describe('models from any vendor', () => {
       query: { 'api-version': '7' }, vendor: 'acme' })
   })
 })
+
+describe('switching which model is edited', () => {
+  it('loads the newly chosen model instead of keeping the previous draft', async () => {
+    window.location.hash = '#/models'
+    const mk = (id: string, label: string, url: string) => ({
+      id, label, provider: 'openai-compatible', model: `${id}-model`, family: 'local', warnings: [],
+      options: { base_url: url, effort: '' }, key: { uses_key: true, env: 'OPENAI_COMPATIBLE_API_KEY', own: false, set: false },
+    })
+    const calls = mockApi({
+      '/api/status': { ...status, providers: { ...status.providers, 'openai-compatible': 'Any OpenAI-compatible API' } },
+      '/api/projects': { projects: [] },
+      '/api/models': { models: [mk('ma', 'Alpha', 'https://alpha.example/v1'), mk('mb', 'Beta', 'https://beta.example/v1')] },
+      'PUT /api/models/mb': mk('mb', 'Beta', 'https://beta.example/v1'),
+    })
+    render(<App />)
+    const [editA, editB] = await screen.findAllByRole('button', { name: 'Edit' })
+    await userEvent.click(editA)
+    await userEvent.type(screen.getByLabelText(/^API key/), 'alpha-secret-key-1')
+    await userEvent.click(editB)
+    expect(screen.getByLabelText(/^API base URL/)).toHaveValue('https://beta.example/v1')
+    expect(screen.getByLabelText(/^API key/)).toHaveValue('')
+    await userEvent.click(screen.getByRole('button', { name: 'Save model' }))
+    await waitFor(() => expect(calls.some((c) => c.init?.method === 'PUT')).toBe(true))
+    const body = JSON.parse(calls.find((c) => c.init?.method === 'PUT')!.init!.body as string)
+    expect(body).toMatchObject({ label: 'Beta', base_url: 'https://beta.example/v1', api_key: '' })
+  })
+})

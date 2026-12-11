@@ -7,6 +7,7 @@ import ipaddress
 import re
 from urllib.parse import urlparse
 
+from . import keys
 from .llm import credentials_status
 from .llm.base import redact
 
@@ -32,6 +33,20 @@ _FIXED_HEADERS = {"host", "content-length", "content-type", "transfer-encoding",
 
 class ConfigError(ValueError):
     pass
+
+
+def check_base_url(url: str) -> str:
+    """An http(s) address that parses completely (host, port), so it can be used and shown later."""
+    url = (url or "").strip().rstrip("/")
+    try:
+        u = urlparse(url)
+        ok = u.scheme in ("http", "https") and bool(u.hostname) and (u.port is None or u.port > 0)
+    except ValueError:
+        ok = False
+    if not ok or any(c.isspace() for c in url):
+        raise ConfigError("Give the API's base URL, for example https://llm.example.com/v1 or "
+                          "http://localhost:11434/v1")
+    return url
 
 
 def check_auth_header(name: str) -> str:
@@ -97,7 +112,8 @@ def key_status(m: dict, settings) -> dict:
         return {"uses_key": False}
     own = (m.get("options") or {}).get("api_key_env") or ""
     if own:
-        return {"uses_key": True, "env": own, "own": True, "set": bool(settings.model_key(own))}
+        return {"uses_key": True, "env": own, "own": True, "set": bool(settings.model_key(own)),
+                "app_made": keys.made_for(own, m.get("id") or "")}
     shared = SHARED_KEY[p]
     is_set = bool(settings.secret(shared)) if p in CUSTOM else bool(credentials_status(settings).get(p))
     return {"uses_key": True, "env": shared, "own": False, "set": is_set}
@@ -106,10 +122,14 @@ def key_status(m: dict, settings) -> dict:
 def warnings(m: dict, settings) -> list[str]:
     out = []
     o = m.get("options") or {}
-    url = urlparse(o.get("base_url") or "")
+    try:
+        url = urlparse(o.get("base_url") or "")
+        host = url.hostname or ""
+    except ValueError:  # saved before addresses were checked: say so, rather than break the Models page
+        return ["The base URL can't be read. Edit the model and correct it."]
     status = key_status(m, settings)
-    if m["provider"] in CUSTOM and url.scheme == "http" and status.get("set") and not _is_loopback(url.hostname or ""):
-        out.append(f"The key is sent over plain HTTP to {url.hostname}. Use https:// unless the network between "
+    if m["provider"] in CUSTOM and url.scheme == "http" and status.get("set") and not _is_loopback(host):
+        out.append(f"The key is sent over plain HTTP to {host}. Use https:// unless the network between "
                    "here and that server is trusted.")
     if status.get("uses_key") and status.get("own") and not status.get("set"):
         out.append(f"No key found in {status['env']}. Edit the model to add it.")
