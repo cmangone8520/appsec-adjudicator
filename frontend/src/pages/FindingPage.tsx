@@ -335,7 +335,7 @@ function FixCard({ finding, busy, onChanged, onError }: {
         <div>
           <h2>Fix</h2>
           <p className="muted small">The project’s remediator writes a change; a judge from a different model reviews it.
-            Nothing is pushed anywhere: download the patch and apply it in your own branch.</p>
+            Download the patch to apply it yourself, or open a draft pull request for it.</p>
         </div>
         <div className="row">
           {rems.length > 1 && (
@@ -356,6 +356,8 @@ function FixCard({ finding, busy, onChanged, onError }: {
 }
 
 function FixView({ rem, onChanged, onError }: { rem: Remediation; onChanged: () => void; onError: (e: string) => void }) {
+  const [canOpenPr, setCanOpenPr] = useState(false)
+  useEffect(() => { api.status().then((s) => setCanOpenPr(!!s.pull_requests), () => setCanOpenPr(false)) }, [])
   if (rem.status === 'queued' || rem.status === 'running') {
     return <p><Spinner label="Writing a fix" /> The remediator is writing a fix…</p>
   }
@@ -388,7 +390,8 @@ function FixView({ rem, onChanged, onError }: { rem: Remediation; onChanged: () 
         </details>
       )}
       <h3>Change</h3>
-      <Diffs patches={d.patches || {}} files={d.files || []} rid={rem.id} />
+      <Diffs patches={d.patches || {}} files={d.files || []} rem={rem} canOpenPr={canOpenPr}
+        onChanged={onChanged} onError={onError} />
       <details className="more">
         <summary>Remediator’s investigation ({d.remediator?.tool_calls || 0} code look-ups)</summary>
         <Trail entries={d.remediator?.transcript || []} />
@@ -423,7 +426,11 @@ function ReviewBox({ review }: { review: FixReview }) {
   )
 }
 
-function Diffs({ patches, files, rid }: { patches: Record<string, string>; files: ChangedFile[]; rid?: string }) {
+function Diffs({ patches, files, rem, canOpenPr, onChanged, onError }: {
+  patches: Record<string, string>; files: ChangedFile[]; rem?: Remediation; canOpenPr?: boolean
+  onChanged?: () => void; onError?: (e: string) => void
+}) {
+  const rid = rem?.id
   return (
     <>
       {Object.entries(patches).map(([repo, diff]) => (
@@ -433,6 +440,8 @@ function Diffs({ patches, files, rid }: { patches: Record<string, string>; files
             <span className="small muted">{files.filter((f) => f.repo === repo).map((f) =>
               `${f.path}${f.status === 'added' ? ' (new)' : ''} +${f.additions} −${f.deletions}`).join(' · ')}</span>
             <span className="spacer" />
+            {rem && <PullRequestButton rem={rem} repo={repo} enabled={!!canOpenPr} onChanged={onChanged}
+              onError={onError} />}
             {rid && <a className="button sm" href={api.patchUrl(rid, repo)}>Download patch</a>}
           </div>
           <pre className="code diff" aria-label={`Changes to ${repo}`}>
@@ -447,6 +456,41 @@ function Diffs({ patches, files, rid }: { patches: Record<string, string>; files
         </div>
       ))}
     </>
+  )
+}
+
+function PullRequestButton({ rem, repo, enabled, onChanged, onError }: {
+  rem: Remediation; repo: string; enabled: boolean; onChanged?: () => void; onError?: (e: string) => void
+}) {
+  const [busy, setBusy] = useState(false)
+  const pr = rem.data.pull_requests?.[repo]
+  if (pr) {
+    return <a className="button sm" href={pr.url} target="_blank" rel="noopener noreferrer">
+      {pr.draft ? 'Draft pull request' : 'Pull request'} #{pr.number} ↗</a>
+  }
+  const rejected = rem.decision === 'rejected'
+  const title = !enabled ? 'Set GITHUB_PR_TOKEN in .env and restart to open pull requests'
+    : rejected ? 'You rejected this fix' : `Push this change to a new branch of ${repo} and open a draft pull request`
+  async function open() {
+    const review = rem.data.review?.verdict
+    const caution = review === 'approve' ? '' : review ? `\n\nThe reviewer didn’t approve this fix (${REVIEW_TEXT[review]}).`
+      : '\n\nThis fix wasn’t reviewed by a second model.'
+    if (!window.confirm(`Push this change to a new branch of ${repo} on GitHub and open a draft pull request?` +
+      `\n\nNothing is merged: the pull request waits for your review.${caution}`)) return
+    setBusy(true)
+    try {
+      await api.openPullRequest(rem.id, repo)
+      onChanged?.()
+    } catch (e) {
+      onError?.((e as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <button className="sm" onClick={open} disabled={!enabled || rejected || busy} title={title}>
+      {busy ? <Spinner label="Opening pull request" /> : 'Open pull request'}
+    </button>
   )
 }
 

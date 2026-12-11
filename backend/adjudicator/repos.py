@@ -89,6 +89,19 @@ def repo_dir(data_dir: Path, repo_id: str) -> Path:
     return data_dir / "repos" / repo_id
 
 
+def auth_env(token: str, host: str) -> dict[str, str]:
+    """The token as an HTTP header for one git command, passed in its environment.
+
+    Never in the command line, which other users of the machine can read in the process list; never in a URL or
+    written to .git/config. GIT_CONFIG_PARAMETERS is how git itself hands `-c` settings to the programs it runs,
+    and it works with every git version (GIT_CONFIG_COUNT needs 2.31)."""
+    if not token:
+        return {}
+    basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
+    setting = f"http.https://{host}/.extraheader=Authorization: Basic {basic}"
+    return {"GIT_CONFIG_PARAMETERS": "'" + setting.replace("'", "'\\''") + "'"}
+
+
 async def clone(url: str, ref: str, dest: Path, token: str = "", host: str = "github.com",
                 time_limit: float = 600) -> str:
     """Shallow-clones into dest (replacing it) and returns the commit SHA."""
@@ -101,16 +114,12 @@ async def clone(url: str, ref: str, dest: Path, token: str = "", host: str = "gi
             "-c", "protocol.allow=never", "-c", "protocol.https.allow=always",  # HTTPS only, even for redirects
             "-c", "core.symlinks=false",                                       # symlinks become plain files
             "-c", "core.hooksPath=/dev/null", "-c", "credential.helper="]
-    if token:
-        # Sent as a header for this one command: never part of the URL, never written to .git/config.
-        basic = base64.b64encode(f"x-access-token:{token}".encode()).decode()
-        args += ["-c", f"http.https://{host}/.extraheader=Authorization: Basic {basic}"]
     args += ["clone", "--depth", "1", "--no-tags", "--single-branch"]
     if ref:
         args += ["--branch", ref]
     args += ["--", clean, str(tmp)]
     env = {"PATH": os.environ.get("PATH", ""), "HOME": os.environ.get("HOME", ""), "GIT_TERMINAL_PROMPT": "0",
-           "GIT_ASKPASS": "", "GIT_CONFIG_NOSYSTEM": "1", "LANG": "C"}
+           "GIT_ASKPASS": "", "GIT_CONFIG_NOSYSTEM": "1", "LANG": "C", **auth_env(token, host)}
     try:
         proc = await asyncio.create_subprocess_exec(*args, stdout=asyncio.subprocess.PIPE,
                                                     stderr=asyncio.subprocess.PIPE, env=env)

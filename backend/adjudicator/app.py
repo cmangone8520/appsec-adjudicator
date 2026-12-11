@@ -15,7 +15,7 @@ from fastapi.responses import FileResponse, HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import importers, judge, keys, llm, modelcfg, remediate, reports
+from . import importers, judge, keys, llm, modelcfg, pulls, remediate, reports
 from .config import Settings, load_settings
 from .llm import LLMError, family_of
 from .repos import Repo, RepoError, Workspace, check_ref, clone, parse_github_url, repo_dir
@@ -112,6 +112,10 @@ class DecisionBody(BaseModel):
     note: str = Field(default="", max_length=5000)
 
 
+class PullRequestBody(BaseModel):
+    repo: str = Field(min_length=1, max_length=200)
+
+
 class ReviewBody(BaseModel):
     label: str | None = Field(default=None, pattern="^(true_positive|false_positive)$")
     note: str = Field(default="", max_length=5000)
@@ -125,6 +129,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     rprogress: dict[str, str] = {}         # remediation id -> latest progress line
     tasks: set[asyncio.Task] = set()
     syncing: set[str] = set()
+    opening: set[str] = set()           # pull requests being opened (remediation id:repo)
     limiter = asyncio.Semaphore(settings.concurrency)
 
     app = FastAPI(title="AppSec Adjudicator", docs_url=None, redoc_url=None, openapi_url=None)
@@ -233,6 +238,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
         providers = {k: v for k, v in llm.PROVIDERS.items() if k != "mock" or settings.enable_mock}
         return {"providers": providers, "credentials": llm.credentials_status(settings),
                 "github_token": bool(settings.secret("GITHUB_TOKEN")),
+                "pull_requests": bool(settings.secret("GITHUB_PR_TOKEN")),
                 "running": [{"adjudication_id": k, "progress": v} for k, v in progress.items()],
                 "remediating": [{"remediation_id": k, "progress": v} for k, v in rprogress.items()]}
 
@@ -614,6 +620,11 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                     store.model(p["challenger_id"]) if p.get("challenger_id") else None])
                 data = await remediate.remediate(finding, p, store.latest_adjudication(fid), remediator, reviewer,
                                                  workspace(pid), settings, report)
+                # Which repository each patch was written for (its id, address and commit), so a pull request
+                # applies it to that code, in that repository: a name alone could later mean another one.
+                data["targets"] = {r["name"]: {"repo_id": r["id"], "url": r["url"], "ref": r["ref"],
+                                               "commit": r.get("commit_sha") or ""}
+                                   for r in store.repos(pid) if r["name"] in (data.get("patches") or {})}
                 store.update_remediation(rem_id, status="done", outcome=data["outcome"], data=data,
                                          error=(data.get("reviewer") or {}).get("error", ""), finished_at=now())
             except Exception as e:  # noqa: BLE001 - a background job: record the (redacted) error
@@ -675,6 +686,58 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     def decide(rem_id: str, body: DecisionBody):
         get("Remediation", rem_id, store.remediation)
         store.update_remediation(rem_id, decision=body.decision, decision_note=body.note.strip())
+        return store.remediation(rem_id)
+
+    @app.post("/api/remediations/{rem_id}/pull-request")
+    async def pull_request(rem_id: str, body: PullRequestBody):
+        """Pushes the reviewed patch for one repository to a new branch and opens a draft pull request."""
+        rem = get("Remediation", rem_id, store.remediation)
+        data = rem.get("data") or {}
+        if rem["status"] != "done" or not data.get("patches"):
+            raise HTTPException(400, "This fix isn't finished")
+        if rem.get("decision") == "rejected":
+            raise HTTPException(400, "You rejected this fix. Clear the decision to open a pull request for it.")
+        patch = data["patches"].get(body.repo)
+        if not patch:
+            raise HTTPException(404, "This fix doesn't change that repository")
+        if (data.get("pull_requests") or {}).get(body.repo):
+            raise HTTPException(409, "A pull request is already open for this fix: "
+                                     + data["pull_requests"][body.repo]["url"])
+        token = settings.secret("GITHUB_PR_TOKEN")
+        if not token:
+            raise HTTPException(400, "Set GITHUB_PR_TOKEN in .env to open pull requests (see the README)")
+        finding = store.finding(rem["finding_id"]) or {}
+        repo = next((r for r in store.repos(finding.get("project_id", "")) if r["name"] == body.repo), None)
+        if not repo:
+            raise HTTPException(404, "That repository is no longer in this project")
+        target = (data.get("targets") or {}).get(body.repo)
+        if target:
+            same = repo["id"] == target.get("repo_id") and repo["url"] == target.get("url")
+        else:
+            # Fixes made before targets were recorded: the repository must have been in the project already.
+            same = repo.get("created_at", "") <= rem.get("created_at", "")
+        if not same:
+            raise HTTPException(409, f"The repository named {body.repo} was replaced after this fix was made, so "
+                                     "the fix may not be for it. Run the fix again to open a pull request.")
+        key = f"{rem_id}:{body.repo}"
+        if key in opening:
+            raise HTTPException(409, "The pull request is already being opened")
+        opening.add(key)
+        try:
+            pr = await pulls.open_pull_request(
+                url=repo["url"], ref=repo["ref"],
+                base_commit=(target or {}).get("commit") or repo.get("commit_sha", ""),
+                patch=patch, title=pulls.pr_title(finding), body=pulls.pr_body(finding, rem, body.repo),
+                branch=pulls.branch_name(finding.get("title", ""), rem_id, body.repo), token=token,
+                host=settings.get("GITHUB_HOST") or "github.com")
+        except (pulls.PullError, RepoError) as e:
+            raise HTTPException(502, llm.redact(e)[:500]) from None
+        finally:
+            opening.discard(key)
+        latest = store.remediation(rem_id) or rem
+        fresh = latest.get("data") or data
+        fresh["pull_requests"] = {**(fresh.get("pull_requests") or {}), body.repo: pr}
+        store.update_remediation(rem_id, data=fresh)
         return store.remediation(rem_id)
 
     @app.get("/api/projects/{pid}/scoreboard")

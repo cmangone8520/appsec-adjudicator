@@ -6,6 +6,7 @@ export interface Status {
   providers: Record<string, string>
   credentials: Record<string, boolean>
   github_token: boolean
+  pull_requests: boolean
   running: { adjudication_id: string; progress: string }[]
   remediating: { remediation_id: string; progress: string }[]
 }
@@ -261,6 +262,14 @@ export interface ChangedFile {
   deletions: number
 }
 
+export interface PullRequest {
+  url: string
+  number: number
+  branch: string
+  base: string
+  draft: boolean
+}
+
 export interface Remediation {
   id: string
   finding_id: string
@@ -281,6 +290,8 @@ export interface Remediation {
     revision?: { fix: Fix; patches: Record<string, string>; files: ChangedFile[]; review: FixReview; error?: string } | null
     guidance?: string
     outcome?: FixOutcome
+    targets?: Record<string, { repo_id: string; url: string; ref: string; commit: string }>
+    pull_requests?: Record<string, PullRequest>
   }
 }
 

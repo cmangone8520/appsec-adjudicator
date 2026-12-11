@@ -173,6 +173,8 @@ def test_remediation_api(client):
     p = post("/api/projects", json={"name": "Shop", "champion_id": a["id"], "challenger_id": b["id"]}).json()
     pid = p["id"]
     install_fixture_repos(client.store, client.settings, pid)
+    for r in client.store.repos(pid):
+        client.store.update_repo(r["id"], commit_sha=f"{r['name']}-commit")
     sqli = post(f"/api/projects/{pid}/findings", json={"title": "SQLi", "repo": "shop-api", "path": "app/users.py",
                                                        "line": 8}).json()
     safe = post(f"/api/projects/{pid}/findings",
@@ -196,6 +198,10 @@ def test_remediation_api(client):
     assert rem["data"]["reviewer"]["model_label"] == "Skeptic", "the judge from a different family reviews the fix"
     assert rem["data"]["revision"]["review"]["verdict"] == "request_changes", "it asked for a test first"
     assert rem["data"]["guidance"].startswith("Use parameterised")
+    targets = rem["data"]["targets"]
+    assert list(targets) == ["shop-api"], "only changed repositories"
+    assert targets["shop-api"]["commit"] == "shop-api-commit", "the commit it was cloned at"
+    assert targets["shop-api"]["repo_id"] and targets["shop-api"]["url"]
     row = next(r for r in client.get(f"/api/projects/{pid}/findings").json()["findings"] if r["id"] == sqli["id"])
     assert row["remediation_outcome"] == "approved"
     assert post(f"/api/projects/{pid}/remediate", json={"scope": "true_positives"}).status_code == 400, \

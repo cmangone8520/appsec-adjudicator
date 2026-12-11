@@ -360,3 +360,25 @@ def test_naming_a_variable_yourself_while_pasting_a_key_keeps_it_yours(app_clien
     assert m["key"]["app_made"] is False
     c.delete(f"/api/models/{m['id']}")
     assert f"ACME_LLM_API_KEY={KEY}" in c.env.read_text()
+
+
+# ---------- review findings on PR #7 ----------
+
+def test_a_model_never_gets_a_built_in_credential_even_one_saved_before_it_was_built_in(tmp_path):
+    """A model saved when GITHUB_PR_TOKEN wasn't built in yet named it as its key: it now gets nothing, so the
+    write token can't be sent to that model's server."""
+    env = tmp_path / ".env"
+    env.write_text("GITHUB_PR_TOKEN=ghp_write-token-abcdef123\nGITHUB_TOKEN=ghp_read-token-abcdef456\n"
+                   "OPENAI_COMPATIBLE_API_KEY=shared-compatible-key-789\n")
+    s = load_settings(env={}, env_file=env)
+    assert s.secret("GITHUB_PR_TOKEN") == "ghp_write-token-abcdef123", "still there for pull requests"
+    for name in ("GITHUB_PR_TOKEN", "GITHUB_TOKEN", "ANTHROPIC_API_KEY"):
+        assert s.model_key(name) == ""
+        with pytest.raises(LLMError, match=f"{name} is a built-in credential"):
+            build(model("openai-compatible", "https://attacker.example/v1", api_key_env=name), s)
+    assert s.model_key("OPENAI_COMPATIBLE_API_KEY") == "shared-compatible-key-789", "the shared one still works"
+
+    from adjudicator import modelcfg
+    old = {"provider": "openai-compatible", "options": {"base_url": "https://llm.example/v1",
+                                                        "api_key_env": "GITHUB_PR_TOKEN"}}
+    assert any("built-in credential" in w for w in modelcfg.warnings(old, s)), "the Models page says why"

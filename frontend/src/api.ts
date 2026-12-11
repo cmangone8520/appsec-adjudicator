@@ -90,6 +90,8 @@ export const api = {
   remediateOne: (fid: string) => call<{ started: number }>(`/api/findings/${enc(fid)}/remediate`, 'POST'),
   decide: (rid: string, decision: 'accepted' | 'rejected' | null, note: string) =>
     call<Remediation>(`/api/remediations/${enc(rid)}/decision`, 'PUT', { decision, note }),
+  openPullRequest: (rid: string, repo: string) =>
+    call<Remediation>(`/api/remediations/${enc(rid)}/pull-request`, 'POST', { repo }),
   patchUrl: (rid: string, repo: string) => `/api/remediations/${enc(rid)}/patch?repo=${enc(repo)}`,
 
   scoreboard: (pid: string) => call<Scoreboard>(`/api/projects/${enc(pid)}/scoreboard`),

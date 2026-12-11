@@ -110,6 +110,10 @@ class Provider(ABC):
         """The model's own key (the .env variable it names), else the provider's shared key from .env."""
         name = self.options.get("api_key_env") or ""
         if name:
+            from ..keys import RESERVED
+            if name in RESERVED:
+                raise LLMError(f"{name} is a built-in credential, so this model can't use it as its key. Choose "
+                               "another variable on the Models page (Edit).")
             key = settings.model_key(name)
             if not key:
                 raise LLMError(f"No API key found in {name}. Add the key on the Models page (Edit), or set {name} "

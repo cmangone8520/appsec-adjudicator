@@ -65,7 +65,8 @@ It runs on your own computer: a FastAPI backend and a React dashboard at http://
 - **Champion vs challenger tracking.** When you record a human verdict, each model's calls are scored: accuracy, true positives it dismissed (the costly mistake), and coverage. If the challenger outperforms, one click promotes it to champion.
 - **Secrets stay on the server.**
   - **Where they live:** API keys come only from the environment or `.env`. They never reach the browser and are masked in errors.
-  - **GitHub access:** `GITHUB_TOKEN` is sent as an HTTP header for one clone. It is never written into the URL or `.git/config`.
+  - **GitHub access:** `GITHUB_TOKEN` is sent as an HTTP header for one clone, given to git in its environment (`GIT_CONFIG_PARAMETERS`), not on its command line. It is never written into the URL or `.git/config`.
+  - **Pull requests:** `GITHUB_PR_TOKEN`, a separate token with write access, is used only by `pulls.py` when the person clicks **Open pull request**. It is sent the same way, for git and the REST API. Each pull request is checked against the repository the fix was written for (its id and address, recorded in `targets`), so a same-named repository added later never receives it. API calls verify certificates against the system's store (and `SSL_CERT_FILE`) plus certifi's bundle.
 - **Local-only web app.** It listens on 127.0.0.1 and checks the Host header, which blocks DNS rebinding. Changes must come from its own pages with JSON. It sends a strict CSP. The SQLite database is readable only by your account.
 
 ## Data model (SQLite)
@@ -110,6 +111,10 @@ A third model role, the **remediator**, is chosen per project with plain-languag
                                 │ request_changes: one revision by the remediator, then a re-review
                                 ▼
                        Fix with outcome, diff, review and both trails; the person accepts or rejects it
+                                ▼ (optional, on request; pulls.py, needs GITHUB_PR_TOKEN)
+                       Temporary checkout of the commit the fix was written against (recorded in targets)
+                         └─ git apply the reviewed patch → commit → push a NEW branch (never force, never an
+                            existing branch) → draft pull request into the repository's branch
 ```
 
 Stored in the `remediations` table: status, outcome, the fix, patches, review, revision, trails, token usage, and the person's decision. Patches download from `/api/remediations/{id}/patch?repo=…` for `git apply`.
