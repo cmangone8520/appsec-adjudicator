@@ -1,0 +1,11 @@
+# API gateway in front of shop-api
+routes:
+  - path: /api/users/*
+    upstream: shop-api
+    auth: none
+  - path: /api/search
+    upstream: shop-api
+    auth: none
+  - path: /api/admin/*
+    upstream: shop-api
+    auth: sso-admins

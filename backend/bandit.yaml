@@ -1,0 +1,2 @@
+# Security lint for the app code. Run from backend/: bandit -c bandit.yaml -r adjudicator
+exclude_dirs: ["tests"]

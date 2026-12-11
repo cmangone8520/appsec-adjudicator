@@ -1,0 +1,5 @@
+-r requirements.txt
+pytest>=8
+ruff>=0.17
+bandit>=1.9
+pip-audit>=2.10
