@@ -1,5 +1,6 @@
-"""OpenAI through the Responses API, and any server with an OpenAI-compatible Chat Completions API (Ollama, vLLM,
-LM Studio, AI gateways).
+"""OpenAI through the Responses API, and any server with an OpenAI-compatible API: other vendors (Azure OpenAI,
+Mistral, Groq, DeepSeek, xAI, OpenRouter...), local servers (Ollama, vLLM, LM Studio), AI gateways and in-house
+endpoints. Those use Chat Completions, or the Responses API if the model's api_style says so.
 
 OpenAI's current reasoning models accept function tools with reasoning effort only on the Responses API. Requests
 use store=False, so OpenAI keeps no conversation state; reasoning is carried between turns in encrypted form."""
@@ -18,34 +19,53 @@ MAX_TOKENS = 16000
 class OpenAIProvider(Provider):
     def __init__(self, profile: dict, settings):
         super().__init__(profile)
+        headers: dict[str, str] = {}
+        query: dict[str, str] = {}
+        auth_header = ""
         if profile["provider"] == "openai":
             self.family = "openai"
-            key = settings.secret("OPENAI_API_KEY")
+            key = self.key(settings, "OPENAI_API_KEY")
             if not key:
-                raise LLMError("OpenAI isn't set up: add OPENAI_API_KEY to .env and restart")
+                raise LLMError("OpenAI isn't set up: add OPENAI_API_KEY to .env and restart, or give this model "
+                               "its own key")
             # The key only ever goes to OpenAI (or the OPENAI_BASE_URL you set), never to a per-model address.
             base_url = settings.get("OPENAI_BASE_URL") or None
             self.strict = True
+            self.responses = True
         else:
             base_url = (self.options.get("base_url") or "").strip()
             if not base_url.startswith(("http://", "https://")):
                 raise LLMError("This model needs a base URL, for example http://localhost:11434/v1")
-            key = settings.secret("OPENAI_COMPATIBLE_API_KEY") or "not-needed"
-            self.family = "local:" + self.model.split(":")[0].split("/")[-1].lower()
+            # Only this model's own key (or OPENAI_COMPATIBLE_API_KEY) is ever sent to this address.
+            key = self.key(settings, "OPENAI_COMPATIBLE_API_KEY")
+            self.family = ""  # set by family_of in the app; unused here
             self.strict = bool(self.options.get("strict", False))
-        self.client = openai.AsyncOpenAI(api_key=key, base_url=base_url, max_retries=3, timeout=600)
+            self.responses = self.options.get("api_style") == "responses"
+            headers, query = self.http_extras()
+            auth_header = (self.options.get("auth_header") or "").strip()
+        self.request_headers: dict = {}
+        common = {"base_url": base_url, "max_retries": 3, "timeout": 600,
+                  "default_headers": headers or None, "default_query": query or None}
+        if key and auth_header and auth_header.lower() != "authorization":
+            # The key goes in the server's own header (Azure's api-key, a gateway's X-API-Key), and the SDK's
+            # Authorization header is left out, so the key is sent once, where the server expects it.
+            common["default_headers"] = {**headers, auth_header: key}
+            self.client = openai.AsyncOpenAI(api_key="unused", **common)
+            self.request_headers = {"Authorization": openai.Omit()}
+        else:
+            self.client = openai.AsyncOpenAI(api_key=key or "not-needed", **common)
         self.effort = self.options.get("effort", "high" if profile["provider"] == "openai" else "")
 
     def conversation(self, system: str, user: str, tools: list[ToolSpec]) -> Conversation:
-        if self.profile["provider"] == "openai":
+        if self.responses:
             return ResponsesConversation(self, system, user, tools)
         return OpenAIConversation(self, system, user, tools)
 
 
 def _api_error(e: Exception, model: str) -> LLMError:
     if isinstance(e, openai.AuthenticationError):
-        return LLMError("The model server rejected the API key. Check OPENAI_API_KEY (or "
-                        "OPENAI_COMPATIBLE_API_KEY) in .env.")
+        return LLMError("The model server rejected the API key. Check the model's key on the Models page, or "
+                        "OPENAI_API_KEY / OPENAI_COMPATIBLE_API_KEY in .env.")
     if isinstance(e, openai.NotFoundError):
         return LLMError(f"The model server doesn't recognise the model '{model}'")
     if isinstance(e, openai.RateLimitError):
@@ -74,18 +94,18 @@ class ResponsesConversation(Conversation):
         self.p = provider
         self.system = system
         self.tools = [{"type": "function", "name": t.name, "description": t.description, "parameters": t.parameters,
-                       "strict": True} for t in tools]
+                       "strict": provider.strict} for t in tools]
         self.input: list[dict] = [{"role": "user", "content": user}]
 
     async def send(self) -> Reply:
         p = self.p
         kwargs: dict = {"model": p.model, "instructions": self.system, "input": self.input, "tools": self.tools,
-                            "max_output_tokens": MAX_TOKENS, "store": False}
+                        "max_output_tokens": MAX_TOKENS, "store": False}
         if p.effort:
             kwargs["reasoning"] = {"effort": p.effort}
             kwargs["include"] = ["reasoning.encrypted_content"]
         try:
-            resp = await p.client.responses.create(**kwargs)
+            resp = await p.client.responses.create(**kwargs, extra_headers=p.request_headers or None)
         except (openai.APIStatusError, openai.APIConnectionError) as e:
             raise _api_error(e, p.model) from None
         u = resp.usage
@@ -133,7 +153,7 @@ class OpenAIConversation(Conversation):
         if p.effort:
             kwargs["reasoning_effort"] = p.effort
         try:
-            resp = await p.client.chat.completions.create(**kwargs)
+            resp = await p.client.chat.completions.create(**kwargs, extra_headers=p.request_headers or None)
         except (openai.APIStatusError, openai.APIConnectionError) as e:
             raise _api_error(e, p.model) from None
         if not resp.choices:

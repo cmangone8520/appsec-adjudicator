@@ -42,12 +42,13 @@ It runs on your own computer: a FastAPI backend and a React dashboard at http://
 
 - **Your own definition of a false positive.** Each project has a plain-language false-positive definition, for example "anything only reachable by authenticated admins" or "code under `tests/`". It goes to both judges verbatim, and they must say which parts of it they applied.
 - **Genuinely different models.** The champion and challenger must be different models, and the app warns when both come from the same vendor family. Their first judgements are blind: neither sees the other's until the rebuttal round.
+- **Keys per model, kept in `.env`.** A model names the `.env` variable holding its key (`keys.py`); keys typed in the dashboard are written there (mode 600, atomically) and never returned. Names must look like secrets and can't be the built-in providers' credentials, so a custom endpoint can't be pointed at `OPENAI_API_KEY` or `GITHUB_TOKEN`. Header and query settings are checked in `modelcfg.py` (no line breaks, no overriding auth headers, nothing that looks like a key). `redact` scrubs every loaded key by value, not only well-known key shapes.
 - **Same harness for every provider.** One provider-neutral tool loop, with an adapter per API:
 
   | Adapter | Covers | How |
   |---|---|---|
-  | Anthropic | Claude API, Bedrock (Mantle), Vertex AI, Microsoft Foundry | Official `anthropic` SDK. Adaptive thinking, `effort`, strict tools, prompt caching, server-side refusal fallbacks on the Claude API. |
-  | OpenAI | OpenAI, and any OpenAI-compatible server (Ollama, vLLM, LM Studio, company gateways) | Official `openai` SDK. OpenAI itself through the Responses API, with `store=False` and encrypted reasoning passed between turns; OpenAI-compatible servers through Chat Completions. Both with function calling. |
+  | Anthropic | Claude API, Bedrock (Mantle), Vertex AI, Microsoft Foundry, and any Anthropic-compatible API | Official `anthropic` SDK. Adaptive thinking, `effort`, strict tools, prompt caching, server-side refusal fallbacks on the Claude API. Compatible APIs get only the model's own key, in the header chosen, never `ANTHROPIC_API_KEY`. |
+  | OpenAI | OpenAI, and any OpenAI-compatible API (other vendors, gateways, in-house and local servers) | Official `openai` SDK. OpenAI itself through the Responses API, with `store=False` and encrypted reasoning passed between turns; compatible APIs through Chat Completions, or the Responses API if the model says so. Both with function calling. |
   | Gemini | Google Gemini | Official `google-genai` SDK, function calling, thought signatures preserved. |
   | Mock | Tests and demos | Built-in, no network. |
 
@@ -71,7 +72,7 @@ It runs on your own computer: a FastAPI backend and a React dashboard at http://
 
 | Table | Holds |
 |---|---|
-| `models` | Model profiles: provider, model ID, label, effort, base URL (OpenAI-compatible only), tool-call budget. |
+| `models` | Model profiles: provider, model ID, label, effort, tool-call budget; for compatible APIs, base URL, auth header, extra headers and query parameters, API style and vendor; and the **name** of the `.env` variable holding the model's key (never the key). |
 | `projects` | Name, false-positive definition, champion and challenger model IDs. |
 | `repos` | Per project: GitHub URL, branch, role ("API gateway in front of the service"), clone status. |
 | `findings` | Imported findings: title, severity, CWE, repo, path, line, description, raw source. |

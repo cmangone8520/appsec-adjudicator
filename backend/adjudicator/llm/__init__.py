@@ -10,14 +10,33 @@ PROVIDERS = {
     "anthropic-vertex": "Claude on Google Vertex AI",
     "anthropic-foundry": "Claude on Microsoft Foundry",
     "openai": "OpenAI",
-    "openai-compatible": "OpenAI-compatible server (Ollama, vLLM, LM Studio, gateway)",
+    "openai-compatible": "Any OpenAI-compatible API (other vendors, gateways, local or in-house servers)",
+    "anthropic-compatible": "Any Anthropic-compatible API (gateways, proxies, in-house services)",
     "gemini": "Google Gemini",
     "mock": "Mock model (tests and demos)",
 }
 
 
+# Who made a model, guessed from its name, for endpoints that serve other vendors' models (gateways, OpenRouter).
+_MAKERS = (("claude", "anthropic"), ("gpt-", "openai"), ("o1", "openai"), ("o3", "openai"), ("o4", "openai"),
+           ("gemini", "google"), ("gemma", "google"), ("llama", "meta"), ("mistral", "mistral"),
+           ("mixtral", "mistral"), ("codestral", "mistral"), ("devstral", "mistral"), ("qwen", "alibaba"),
+           ("deepseek", "deepseek"), ("grok", "xai"), ("command", "cohere"), ("phi-", "microsoft"),
+           ("kimi", "moonshot"), ("glm", "zhipu"))
+
+
 def family_of(profile: dict) -> str:
+    """The vendor family, so the app can warn when champion and challenger may share blind spots."""
     p = profile["provider"]
+    if p in ("openai-compatible", "anthropic-compatible"):
+        vendor = ((profile.get("options") or {}).get("vendor") or "").strip().lower()
+        if vendor:
+            return vendor
+        name = profile["model"].lower().split("/")[-1]
+        for prefix, maker in _MAKERS:
+            if name.startswith(prefix):
+                return maker
+        return "local:" + name.split(":")[0]
     if p.startswith("anthropic"):
         return "anthropic"
     if p == "openai":
@@ -61,6 +80,7 @@ def credentials_status(settings) -> dict[str, bool]:
         "anthropic-foundry": bool(settings.secret("ANTHROPIC_FOUNDRY_API_KEY")),
         "openai": bool(settings.secret("OPENAI_API_KEY")),
         "openai-compatible": True,
+        "anthropic-compatible": True,
         "gemini": bool(settings.secret("GEMINI_API_KEY")),
         "mock": settings.enable_mock,
     }

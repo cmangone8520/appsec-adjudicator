@@ -50,6 +50,8 @@ class Settings:
     max_import_bytes: int = 20 * 1024 * 1024
     enable_mock: bool = False          # the "mock" provider, for tests and demos
     env: dict[str, str] = field(default_factory=dict)  # provider credentials and options
+    model_keys: dict[str, str] = field(default_factory=dict)  # keys that models name, by variable name
+    env_file: Path | None = None       # where keys typed into the dashboard are saved
 
     # ---- request checks (see app.py) ----
     @property
@@ -66,6 +68,24 @@ class Settings:
     def secret(self, name: str) -> str:
         return _secret(self.env.get(name))
 
+    def model_key(self, name: str) -> str:
+        """A key a model names: its own variable, or OPENAI_COMPATIBLE_API_KEY."""
+        shared = self.env.get(name) if name == "OPENAI_COMPATIBLE_API_KEY" else ""
+        return _secret(self.model_keys.get(name) or shared)
+
+    def save_model_key(self, name: str, value: str | None) -> None:
+        """Writes the key to .env (None removes it) and uses it straight away, without a restart."""
+        from . import keys
+        from .llm.base import remember_secret
+        if self.env_file is None:
+            raise keys.KeyError_("Keys can't be saved here: the app isn't using a .env file")
+        keys.write(self.env_file, name, value)
+        if value is None:
+            self.model_keys.pop(name, None)
+        else:
+            self.model_keys[name] = value
+            remember_secret(value)
+
 
 # Credentials and provider options that may come from .env. Nothing else from the environment is used.
 ENV_KEYS = (
@@ -79,12 +99,23 @@ ENV_KEYS = (
 )
 
 
+# Same rule as keys.check_name: a variable a model may name for its key.
+MODEL_KEY_RE = re.compile(r"^(?=[A-Z][A-Z0-9_]{1,63}$).*(KEY|TOKEN|SECRET|PASSWORD)")
+
+
 def load_settings(env: dict[str, str] | None = None, env_file: Path = ROOT / ".env") -> Settings:
     process_env = dict(os.environ) if env is None else env
     # Development mode only from the real environment (scripts/dev.sh), never from .env.
     dev = process_env.get("ADJ_DEV") == "1"
     merged = {**read_env_file(env_file), **process_env}
     provider_env = {k: merged[k] for k in ENV_KEYS if merged.get(k)}
+    # Keys for individual models: any variable whose name says it's a secret, except the built-in credentials.
+    model_keys = {k: v for k, v in merged.items()
+                  if k not in ENV_KEYS and MODEL_KEY_RE.match(k) and _secret(v)}
+    from .llm.base import remember_secret
+    for v in [*provider_env.values(), *model_keys.values()]:
+        if _secret(v):
+            remember_secret(_secret(v))
     # The SDKs read some of these from the process environment themselves (for example `ant auth login`
     # profiles and AWS credentials), so values from .env are exported for them.
     for k, v in provider_env.items():
@@ -97,4 +128,6 @@ def load_settings(env: dict[str, str] | None = None, env_file: Path = ROOT / ".e
         concurrency=_int(merged.get("CONCURRENCY"), 2, 1, 8),
         enable_mock=merged.get("ENABLE_MOCK_MODELS") == "1",
         env=provider_env,
+        model_keys=model_keys,
+        env_file=env_file,
     )
