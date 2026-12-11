@@ -105,12 +105,17 @@ class Store:
             self.db.execute("ALTER TABLE projects ADD COLUMN remediator_id TEXT")
         if "remediation_guidance" not in cols:
             self.db.execute("ALTER TABLE projects ADD COLUMN remediation_guidance TEXT NOT NULL DEFAULT ''")
-        # Keys made before app_keys existed: the variable named after the model that uses it.
-        from .keys import auto_name
-        for r in self.db.execute("SELECT id, options FROM models").fetchall():
-            name = (json.loads(r["options"] or "{}") or {}).get("api_key_env", "")
-            if name and name == auto_name(r["id"]):
-                self.db.execute("INSERT OR IGNORE INTO app_keys (name, created_at) VALUES (?, ?)", (name, now()))
+        version = self.db.execute("PRAGMA user_version").fetchone()[0]
+        if version < 1:
+            # One time only: keys made before app_keys existed are the variables named after the model using them.
+            # Afterwards the app records a name when it makes one, and never guesses from a name again, so a key
+            # you later manage yourself under a similar name is never taken for the app's.
+            from .keys import auto_name
+            for r in self.db.execute("SELECT id, options FROM models").fetchall():
+                name = (json.loads(r["options"] or "{}") or {}).get("api_key_env", "")
+                if name and name == auto_name(r["id"]):
+                    self.db.execute("INSERT OR IGNORE INTO app_keys (name, created_at) VALUES (?, ?)", (name, now()))
+            self.db.execute("PRAGMA user_version = 1")
 
     def close(self) -> None:
         self.db.close()

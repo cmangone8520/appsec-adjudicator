@@ -237,8 +237,9 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                 "remediating": [{"remediation_id": k, "progress": v} for k, v in rprogress.items()]}
 
     # ---------- models ----------
-    def model_doc(body: ModelBody, model_id: str, old: dict | None) -> tuple[dict, str | None]:
-        """The model to store, and the .env variable to write body.api_key to (if any)."""
+    def model_doc(body: ModelBody, model_id: str, old: dict | None) -> tuple[dict, tuple[str, str, bool] | None]:
+        """The model to store, and what to write to .env (if any): the variable, body.api_key, and whether the app
+        made the variable's name up (only then may the app remove it later)."""
         if body.provider not in llm.PROVIDERS or (body.provider == "mock" and not settings.enable_mock):
             raise HTTPException(400, "Unknown provider")
         if body.effort not in EFFORTS:
@@ -265,8 +266,9 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                 env_name = keys.check_name(body.api_key_env) if body.api_key_env.strip() else old_name
                 if body.api_key.strip():
                     value = keys.check_value(body.api_key)
+                    made_up = not env_name
                     env_name = env_name or keys.auto_name(model_id)
-                    to_write = (env_name, value)
+                    to_write = (env_name, value, made_up)
             if env_name:
                 options["api_key_env"] = env_name
         except (keys.KeyError_, modelcfg.ConfigError) as e:
@@ -283,14 +285,15 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     def save_model(body: ModelBody, model_id: str, old: dict | None) -> dict:
         doc, to_write = model_doc(body, model_id, old)
         if to_write:
+            name, value, made_up = to_write
             try:
-                settings.save_model_key(*to_write)
+                settings.save_model_key(name, value)
             except keys.KeyError_ as e:
                 raise HTTPException(400, str(e)) from None
             except OSError:
                 raise HTTPException(500, "Couldn't save the key to .env. Check the file's permissions.") from None
-            if to_write[0] == keys.auto_name(model_id):  # a name the app made up, so the app may remove it later
-                store.mark_app_key(to_write[0])
+            if made_up:  # recorded when made, never inferred from the name
+                store.mark_app_key(name)
         saved = store.save_model(doc)
         old_name = ((old or {}).get("options") or {}).get("api_key_env", "")
         if old_name and old_name != doc["options"].get("api_key_env"):
