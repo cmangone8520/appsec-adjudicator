@@ -144,7 +144,8 @@ def fence_for(text):
 
 EXTRACTOR = r'''#!/usr/bin/env python3
 """Recreates AppSec Adjudicator from REBUILD.md: writes every embedded file byte-for-byte, sets its mode and
-verifies its size and SHA-256. Usage: python3 extract_rebuild.py REBUILD.md [target_dir] [--force]"""
+verifies its size and SHA-256. Every file is checked before any is written: if one fails, nothing is written,
+even with --force. Usage: python3 extract_rebuild.py REBUILD.md [target_dir] [--force]"""
 import hashlib
 import os
 import re
@@ -160,7 +161,7 @@ target = Path(args[1] if len(args) > 1 else ".").resolve()
 open_re = re.compile(r'^<!-- FILE path="([^"]+)" bytes=(\d+) sha256=([0-9a-f]{64}) mode=(644|755) -->$')
 total_re = re.compile(r'^<!-- FILES_TOTAL=(\d+) -->$', re.M)
 lines = doc.split("\n")
-written, problems, i = [], [], 0
+files, problems, i = [], [], 0
 while i < len(lines):
     m = open_re.match(lines[i])
     if not m:
@@ -181,21 +182,26 @@ while i < len(lines):
         sys.exit(f"refusing unsafe path {path}")
     if len(data) != size or hashlib.sha256(data).hexdigest() != digest:
         problems.append(f"{path}: content doesn't match its recorded size/SHA-256 (document was altered)")
+    files.append((path, data, mode))
+    i = j + 2
+expected = total_re.search(doc)
+if not expected or int(expected.group(1)) != len(files):
+    problems.append(f"found {len(files)} files but the document lists {expected.group(1) if expected else '?'}")
+if problems:
+    print("\n".join(problems), file=sys.stderr)
+    sys.exit(f"FAILED: {len(problems)} problem(s); nothing was written")
+if not force:
+    for path, data, _ in files:
+        dest = target / path
+        if dest.exists() and dest.read_bytes() != data:
+            sys.exit(f"{dest} already exists with different content; nothing was written. "
+                     "Rerun with --force to overwrite")
+for path, data, mode in files:
     dest = target / path
-    if dest.exists() and dest.read_bytes() != data and not force:
-        sys.exit(f"{dest} already exists with different content; rerun with --force to overwrite")
     dest.parent.mkdir(parents=True, exist_ok=True)
     dest.write_bytes(data)
     os.chmod(dest, 0o755 if mode == "755" else 0o644)
-    written.append(path)
-    i = j + 2
-expected = total_re.search(doc)
-if not expected or int(expected.group(1)) != len(written):
-    problems.append(f"wrote {len(written)} files but the document lists {expected.group(1) if expected else '?'}")
-if problems:
-    print("\n".join(problems), file=sys.stderr)
-    sys.exit(f"FAILED: {len(problems)} problem(s)")
-print(f"OK: {len(written)} files written to {target} and verified (size + SHA-256)")
+print(f"OK: {len(files)} files written to {target} and verified (size + SHA-256)")
 '''
 
 # Self-check: the extractor must never treat its own text as a file marker.
@@ -285,7 +291,7 @@ python3 - <<'PY'
 from pathlib import Path
 t = Path("REBUILD.md").read_text(encoding="utf-8")
 b, e = "<!-- EXTRACTOR:" + "BEGIN -->", "<!-- EXTRACTOR:" + "END -->"
-block = t[t.rindex(b) + len(b):t.rindex(e)]
+block = t[t.index(b) + len(b):t.index(e)]
 code = block.split("```python\\n", 1)[1].rsplit("```", 1)[0]
 Path("extract_rebuild.py").write_text(code, encoding="utf-8")
 print("extract_rebuild.py written")
@@ -525,7 +531,7 @@ Errors are JSON: `{"error": "..."}`.
 
 | Symptom | Cause and fix |
 |---|---|
-| Extractor: "content doesn't match its recorded size/SHA-256" | The document was altered (line endings, an editor or a chat tool reflowing text). Get an unmodified copy. The extractor already accepts CRLF documents; other changes aren't recoverable. Don't edit hashes. |
+| Extractor: "content doesn't match its recorded size/SHA-256" | The document was altered (line endings, an editor or a chat tool reflowing text). Nothing was written. Get an unmodified copy. The extractor already accepts CRLF documents; other changes aren't recoverable. Don't edit hashes. |
 | Extractor: "already exists with different content" | The directory isn't empty. Use a fresh directory, or `--force` to overwrite. |
 | `Python 3.11 or later is required` | Install Python 3.11 or later, or run `PYTHON=/path/to/python3.12 ./scripts/install.sh`. |
 | `No module named venv` / `ensurepip is not available` | Debian/Ubuntu: `sudo apt install python3-venv` (or `python3.X-venv`). |
@@ -564,5 +570,10 @@ for f in files:
 w("\n---\n\nEnd of document.\n")
 
 doc = "".join(parts)
+# The bootstrap in Part 3 takes the first marker pair; it must hold the real extractor, not a quoted copy.
+_b, _e = "<!-- EXTRACTOR:" + "BEGIN -->", "<!-- EXTRACTOR:" + "END -->"
+_first = doc[doc.index(_b) + len(_b):doc.index(_e)]
+if _first.split("```python\n", 1)[1].rsplit("```", 1)[0] != EXTRACTOR:
+    raise SystemExit("the first EXTRACTOR block in the document is not the extractor")
 OUT.write_text(doc, encoding="utf-8")
 print(f"{OUT}: {len(doc):,} characters, {TOTAL} files, commit {commit}")
