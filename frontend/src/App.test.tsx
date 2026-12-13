@@ -2,7 +2,7 @@ import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App, { parseRoute } from './App'
-import type { Finding, FindingRow, JudgeVerdict, Project } from './types'
+import type { Finding, FindingRow, JudgeVerdict, ModelScore, Project, Repo, Scoreboard } from './types'
 
 const verdict = (v: JudgeVerdict['verdict'], p: number): JudgeVerdict => ({
   verdict: v, tp_probability: p, summary: `${v} summary`,
@@ -74,6 +74,7 @@ function mockApi(routes: Record<string, unknown>) {
     calls.push({ url, init })
     const path = url.split('?')[0]
     const body = routes[`${init?.method || 'GET'} ${path}`] ?? routes[path]
+    if (body instanceof Response) return body.clone()
     if (body === undefined) return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 })
     return new Response(JSON.stringify(body), { status: 200 })
   }))
@@ -84,6 +85,86 @@ const status = { providers: { anthropic: 'Claude API (Anthropic)', openai: 'Open
   credentials: { anthropic: true, openai: false }, github_token: false, running: [] }
 
 afterEach(() => { vi.unstubAllGlobals(); window.location.hash = '' })
+
+describe('project controls and trustworthy scoring', () => {
+  it('Given Setup, when rules and a repository are saved, then it refreshes the repository and reports a failed update', async () => {
+    window.location.hash = `#/p/${project.id}/setup`
+    const url = `/api/projects/${project.id}`
+    const gateway: Repo = { id: 'gateway', name: 'gateway', url: 'https://github.com/example/gateway',
+      ref: 'main', role: 'Routes requests', status: 'ready', detail: '1 files', commit_sha: 'abcdef1234', synced_at: null }
+    const updated = { ...project, champion_id: 'm2', challenger_id: 'm1', champion: project.challenger,
+      challenger: project.champion, fp_definition: 'Ignore synthetic samples' }
+    const routes = {
+      '/api/status': status, '/api/projects': { projects: [project] }, [url]: project,
+      '/api/models': { models: [project.champion, project.challenger] },
+      [`PUT ${url}`]: updated, [`POST ${url}/repos`]: gateway,
+      [`POST /api/repos/${gateway.id}/sync`]: new Response(JSON.stringify({ error: 'Sync unavailable' }), { status: 502 }),
+    }
+    const calls = mockApi(routes)
+    const user = userEvent.setup()
+    render(<App />)
+    const champion = await screen.findByRole('combobox', { name: /^Champion/ })
+    await within(champion).findByRole('option', { name: /GPT/ })
+    await user.selectOptions(champion, 'm2')
+    await user.selectOptions(screen.getByRole('combobox', { name: /^Challenger/ }), 'm1')
+    const definition = screen.getByRole('textbox', { name: /What counts as a false positive/ })
+    await user.clear(definition)
+    await user.type(definition, updated.fp_definition)
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText(/Saved\. New adjudications/)).toBeInTheDocument()
+    const save = calls.find((c) => c.url === url && c.init?.method === 'PUT')!
+    expect(JSON.parse(String(save.init?.body))).toMatchObject({
+      champion_id: 'm2', challenger_id: 'm1', fp_definition: updated.fp_definition,
+    })
+
+    routes[url] = { ...updated, repos: [gateway] }
+    await user.type(screen.getByRole('textbox', { name: 'GitHub URL' }), gateway.url)
+    await user.type(screen.getByRole('textbox', { name: /Branch, tag/ }), gateway.ref)
+    await user.type(screen.getByRole('textbox', { name: 'Role (optional)' }), gateway.role)
+    await user.click(screen.getByRole('button', { name: 'Add repository' }))
+    const repository = await screen.findByRole('row', { name: /gateway.*Ready/ })
+    const add = calls.find((c) => c.url === `${url}/repos` && c.init?.method === 'POST')!
+    expect(JSON.parse(String(add.init?.body))).toEqual({ url: gateway.url, ref: gateway.ref, role: gateway.role })
+    await user.click(within(repository).getByRole('button', { name: 'Update' }))
+    expect(await screen.findByText('Sync unavailable')).toBeInTheDocument()
+    expect(repository).toBeInTheDocument()
+  })
+
+  it('Given a stronger challenger, when ten reviews qualify it, then suggests promotion and shows swapped roles', async () => {
+    window.location.hash = `#/p/${project.id}/scoreboard`
+    const url = `/api/projects/${project.id}`
+    const score: ModelScore = { model_id: 'm1', label: 'Opus', reviewed: 10, correct: 5, uncertain: 0,
+      dismissed_true_positives: 1, false_alarms: 4, as_champion: 10, as_challenger: 0, accuracy: 50, coverage: 100 }
+    const challenger: ModelScore = { ...score, model_id: 'm2', label: 'GPT', reviewed: 9, correct: 8,
+      false_alarms: 0, as_champion: 0, as_challenger: 9, accuracy: 89 }
+    const board: Scoreboard = { models: [score, challenger], champion_id: 'm1', challenger_id: 'm2',
+      consensus: { reviewed: 10, correct: 5, needs_review: 0, dismissed_true_positives: 1,
+        false_alarms: 4, accuracy: 50, coverage: 100 } }
+    const swapped = { ...project, champion_id: 'm2', challenger_id: 'm1', champion: project.challenger,
+      challenger: project.champion }
+    const calls = mockApi({
+      '/api/status': status, '/api/projects': { projects: [project] }, [url]: project,
+      [`${url}/scoreboard`]: board, [`POST ${url}/promote`]: swapped,
+    })
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    try {
+      const initial = render(<App />)
+      await screen.findByRole('row', { name: /GPT Challenger/ })
+      expect(screen.queryByText(/Consider promoting it/)).not.toBeInTheDocument()
+      initial.unmount()
+
+      board.models[1] = { ...challenger, reviewed: 10, correct: 9, as_challenger: 10, accuracy: 90 }
+      render(<App />)
+      expect(await screen.findByText(/more accurate over 10 reviewed findings/)).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Promote challenger' }))
+      expect(await screen.findByRole('row', { name: /GPT Champion/ })).toBeInTheDocument()
+      expect(screen.getByRole('row', { name: /Opus Challenger/ })).toBeInTheDocument()
+      expect(calls.some((c) => c.url === `${url}/promote` && c.init?.method === 'POST')).toBe(true)
+    } finally {
+      confirm.mockRestore()
+    }
+  })
+})
 
 describe('routing', () => {
   it('parses hashes', () => {
