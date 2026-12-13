@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit 239d96c. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit a2fe897. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `239d96c` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 80 (629,670 bytes)
+- Source commit: `a2fe897` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 80 (630,090 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `239d96c`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `a2fe897`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -313,7 +313,7 @@ score. Here's how a run works:
 | `backend/adjudicator/pulls.py` | 12,999 | Pull requests for fixes: temporary checkout of the base commit, git apply, push a new branch named for the fix and repository, open a draft pull request (GITHUB_PR_TOKEN). |
 | `backend/adjudicator/remediate.py` | 19,714 | Remediation: fix proposal, exact edit application, git-style patches, independent review and one revision. |
 | `backend/adjudicator/reports.py` | 5,812 | Markdown and JSON reports with escaping of model/scanner text. |
-| `backend/adjudicator/repos.py` | 21,749 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
+| `backend/adjudicator/repos.py` | 21,704 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
 | `backend/adjudicator/store.py` | 18,064 | SQLite storage (WAL), schema, versioned migrations, column allowlist for updates. |
 | `backend/bandit.yaml` | 114 | Bandit settings (security lint). |
 | `backend/constraints.txt` | 1,563 | Exact tested versions of every Python package (pip -c). |
@@ -339,7 +339,7 @@ score. Here's how a run works:
 | `backend/tests/test_loop.py` | 3,207 | Backend tests. |
 | `backend/tests/test_pulls.py` | 16,654 | Backend tests. |
 | `backend/tests/test_remediate.py` | 11,994 | Backend tests. |
-| `backend/tests/test_repos.py` | 6,689 | Backend tests. |
+| `backend/tests/test_repos.py` | 7,154 | Backend tests. |
 | `backend/tests/test_store.py` | 1,955 | Backend tests. |
 | `frontend/index.html` | 424 | Vite HTML entry. |
 | `frontend/package-lock.json` | 82,646 | Exact dashboard dependency tree (npm ci). |
@@ -509,7 +509,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 20 | `backend/adjudicator/pulls.py` | 644 | 12999 | `d7707ef60c323f948a2ee47010e1caa0d003213041acc1cd74f627905dba08f0` |
 | 21 | `backend/adjudicator/remediate.py` | 644 | 19714 | `37f676090312e0aa91797b79ad5d172235de9701ba19b4b949a958274fd7c533` |
 | 22 | `backend/adjudicator/reports.py` | 644 | 5812 | `46434886454ffdf1acde7a0c70ba582512ac271df37b4617438cd7477d717060` |
-| 23 | `backend/adjudicator/repos.py` | 644 | 21749 | `b69414c95ba47404cef5cedfa4bb6809ff9a662a3794c332c593204a6dd6b241` |
+| 23 | `backend/adjudicator/repos.py` | 644 | 21704 | `cd9cfaf8a159f96899201f3d929ebfaed2fbd7f07b8a2cb6e562cbd630fadcd7` |
 | 24 | `backend/adjudicator/store.py` | 644 | 18064 | `a1c672fdeba0c69adb1079686652884c6cd1474e36f1b0236ea56e31f7e3f0f5` |
 | 25 | `backend/bandit.yaml` | 644 | 114 | `5cc4a07a2bbca72f4fe8bc675029842b1b4536b1e68baf725b6af0b2a41944f7` |
 | 26 | `backend/constraints.txt` | 644 | 1563 | `aa20fc6e94acc6b7c9db2dac087d989c22e72c79324d82a67d01e610653c83a5` |
@@ -535,7 +535,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 46 | `backend/tests/test_loop.py` | 644 | 3207 | `1d4d32283efc54a309728ca3b03ade19761f37af1a3ee612645530274a4f0698` |
 | 47 | `backend/tests/test_pulls.py` | 644 | 16654 | `68f197b6f569fe63c1c99fbe17c6e2d26d822092e932216bc63aa7f216463dc9` |
 | 48 | `backend/tests/test_remediate.py` | 644 | 11994 | `026191a7d0a37fd197f564382573a5813e7f5bb7486b3585b8f1087f5cafc410` |
-| 49 | `backend/tests/test_repos.py` | 644 | 6689 | `a62653b9f103704ee6478c9cd56ca99752d1fcb983c810ed122897a968e9a102` |
+| 49 | `backend/tests/test_repos.py` | 644 | 7154 | `5ef0b0506a6a5b8fee2a4c182214b4a5af94450b705815e0a67e8c421878aa66` |
 | 50 | `backend/tests/test_store.py` | 644 | 1955 | `d3a60963da4ae4c4efe8281f4ef9ca26f754a9b243c4fa8891a9b43b0e801d20` |
 | 51 | `frontend/index.html` | 644 | 424 | `8823b5ccbf9f1af3aad9eb803758eb0d4d8143f82745c74cc8e6f5a891bf67d5` |
 | 52 | `frontend/package-lock.json` | 644 | 82646 | `4fea7718812358b0da3bde987ae25243974988d5b9db0cad483c21b0fb0e1d44` |
@@ -5044,7 +5044,7 @@ def to_markdown(project: dict, rows: list[dict]) -> str:
 
 #### `backend/adjudicator/repos.py`
 
-<!-- FILE path="backend/adjudicator/repos.py" bytes=21749 sha256=b69414c95ba47404cef5cedfa4bb6809ff9a662a3794c332c593204a6dd6b241 mode=644 -->
+<!-- FILE path="backend/adjudicator/repos.py" bytes=21704 sha256=cd9cfaf8a159f96899201f3d929ebfaed2fbd7f07b8a2cb6e562cbd630fadcd7 mode=644 -->
 ````python
 """Cloning repositories and the read-only code tools the judges use.
 
@@ -5450,11 +5450,10 @@ class Workspace:
 # Searching a whole file in one call is much faster than line by line, so files with no match are skipped that way
 # first. The check must find every match the line-by-line search would. A literal qualifies; when it and the file
 # are ASCII, case folding is plain lower-casing, so the file's bytes are checked without decoding. A regular
-# expression qualifies with ^ and $ matching at each line, unless it looks behind, looks ahead for an absence
-# (which text on later lines can spoil) or anchors to the whole string. A file with a line over the 2000 characters
-# searched per line is always searched line by line: the line is cut there, and a regex can backtrack over a
-# whole minified line.
-_WHOLE_FILE_UNSAFE = re.compile(r"\\[AZz]|\(\?<[=!]|\(\?!|\(\?[a-zA-Z]*-")
+# expression qualifies with ^ matching at each line, unless it has context-sensitive assertions
+# or can commit to a match without backtracking (lookarounds, atomic groups, possessive repeats).
+# A file with a line over 2000 characters is searched line by line because that search clips the line.
+_WHOLE_FILE_UNSAFE = re.compile(r"\$|\\[ABZz]|\(\?(?:[=!>]|<[=!]|[a-zA-Z]*[x-])|[?*+}]\+")
 
 
 def _has_long_line(text: str) -> bool:
@@ -7906,7 +7905,7 @@ def test_old_databases_are_migrated(tmp_path):
 
 #### `backend/tests/test_repos.py`
 
-<!-- FILE path="backend/tests/test_repos.py" bytes=6689 sha256=a62653b9f103704ee6478c9cd56ca99752d1fcb983c810ed122897a968e9a102 mode=644 -->
+<!-- FILE path="backend/tests/test_repos.py" bytes=7154 sha256=5ef0b0506a6a5b8fee2a4c182214b4a5af94450b705815e0a67e8c421878aa66 mode=644 -->
 ````python
 import os
 
@@ -8031,6 +8030,20 @@ def test_search_skips_files_without_finding_fewer_matches(tmp_path, monkeypatch)
     assert defs[0].count("def foo") == 1
     assert "unicode.py:1" in fast[14][0], "case folding beyond ASCII still matches"
     assert "later.py:1" in fast[19][0], "a lookahead for an absence does not see later lines"
+
+
+@pytest.mark.parametrize("query", [
+    r"\breturn\s+$",
+    r"\breturn\s+\B",
+    r"(?>return\nnext|return)\n",
+    r"return(?:\nnext)?+\n",
+    r"(?=(return\nnext|return))\1\n",
+])
+def test_search_finds_regex_matches_after_a_consumed_newline(tmp_path, query):
+    (tmp_path / "example.js").write_text("function stop() {\n  return\nnext()\n}\n")
+    ws = Workspace([Repo("r", tmp_path)])
+
+    assert ws.search_code(query, regex=True) == "r:example.js:2: return"
 ````
 <!-- /FILE -->
 
