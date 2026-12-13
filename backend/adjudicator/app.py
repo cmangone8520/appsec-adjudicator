@@ -114,6 +114,10 @@ class DecisionBody(BaseModel):
 
 class PullRequestBody(BaseModel):
     repo: str = Field(min_length=1, max_length=200)
+    # Files that CI or build tools run, or that control access, the person approved by name (see pulls.sensitive_paths).
+    approved_paths: list[str] = Field(default_factory=list, max_length=200)
+    # The person confirmed opening a pull request for a fix the reviewer model didn't approve.
+    confirm_unreviewed: bool = False
 
 
 class ReviewBody(BaseModel):
@@ -216,6 +220,10 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                 "challenger": model_view(challenger) if challenger else None,
                 "remediator": model_view(remediator) if remediator else None,
                 "repos": repos, "warnings": warnings}
+
+    def remediation_view(rem: dict) -> dict:
+        patches = (rem.get("data") or {}).get("patches") or {}
+        return {**rem, "sensitive_paths": {repo: pulls.sensitive_paths(p) for repo, p in patches.items()}}
 
     def check_model(model_id: str | None) -> None:
         if model_id and not store.model(model_id):
@@ -512,7 +520,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     def get_finding(fid: str):
         f = get("Finding", fid, store.finding)
         return {**f, "adjudications": store.adjudications_for(fid), "review": store.review(fid),
-                "remediations": store.remediations_for(fid)}
+                "remediations": [remediation_view(r) for r in store.remediations_for(fid)]}
 
     @app.delete("/api/findings/{fid}")
     def delete_finding(fid: str):
@@ -668,7 +676,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
 
     @app.get("/api/remediations/{rem_id}")
     def get_remediation(rem_id: str):
-        return get("Remediation", rem_id, store.remediation)
+        return remediation_view(get("Remediation", rem_id, store.remediation))
 
     @app.get("/api/remediations/{rem_id}/patch")
     def download_patch(rem_id: str, repo: str):
@@ -685,8 +693,11 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     @app.put("/api/remediations/{rem_id}/decision")
     def decide(rem_id: str, body: DecisionBody):
         get("Remediation", rem_id, store.remediation)
+        if any(k.startswith(f"{rem_id}:") for k in opening):
+            raise HTTPException(409, "A pull request for this fix is being opened. Change the decision after "
+                                     "it's done.")
         store.update_remediation(rem_id, decision=body.decision, decision_note=body.note.strip())
-        return store.remediation(rem_id)
+        return remediation_view(store.remediation(rem_id))
 
     @app.post("/api/remediations/{rem_id}/pull-request")
     async def pull_request(rem_id: str, body: PullRequestBody):
@@ -697,9 +708,19 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
             raise HTTPException(400, "This fix isn't finished")
         if rem.get("decision") == "rejected":
             raise HTTPException(400, "You rejected this fix. Clear the decision to open a pull request for it.")
+        if rem.get("decision") != "accepted":
+            raise HTTPException(400, "Review the changes and accept this fix before opening a pull request for it.")
         patch = data["patches"].get(body.repo)
         if not patch:
             raise HTTPException(404, "This fix doesn't change that repository")
+        if rem.get("outcome") != "approved" and not body.confirm_unreviewed:
+            raise HTTPException(400, "The reviewer didn't approve this fix. Confirm that you want a pull request "
+                                     "for it anyway.")
+        unapproved = [p for p in pulls.sensitive_paths(patch) if p not in set(body.approved_paths)]
+        if unapproved:
+            raise HTTPException(400, "This fix changes files that CI or build tools can run, or that control "
+                                     "access: " + ", ".join(unapproved)[:300]
+                                     + ". Approve each of them to open a pull request.")
         if (data.get("pull_requests") or {}).get(body.repo):
             raise HTTPException(409, "A pull request is already open for this fix: "
                                      + data["pull_requests"][body.repo]["url"])
@@ -738,7 +759,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
         fresh = latest.get("data") or data
         fresh["pull_requests"] = {**(fresh.get("pull_requests") or {}), body.repo: pr}
         store.update_remediation(rem_id, data=fresh)
-        return store.remediation(rem_id)
+        return remediation_view(store.remediation(rem_id))
 
     @app.get("/api/projects/{pid}/scoreboard")
     def scoreboard(pid: str):
