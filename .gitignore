@@ -11,8 +11,10 @@ data/
 __pycache__/
 *.pyc
 .pytest_cache/
+.coverage
 node_modules/
 frontend/dist/
+frontend/coverage/
 .DS_Store
 
 # Left behind by a rebuild from REBUILD.md

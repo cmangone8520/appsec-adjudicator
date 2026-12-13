@@ -349,7 +349,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                                                        "Check in.", [finish])
             r = await llm.run_loop(conv, lambda n, a: "", finish, max_tool_calls=0)
         except LLMError as e:
-            return {"ok": False, "error": str(e)}
+            return {"ok": False, "error": llm.redact(e)}
         return {"ok": True, "seconds": round(r.seconds, 1), "usage": r.usage.as_dict(), "notes": r.notes}
 
     # ---------- projects ----------

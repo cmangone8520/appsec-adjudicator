@@ -249,6 +249,19 @@ The tests use built-in mock models and local fake provider servers, so they neve
 - the full API flow, including the local-only protections and that keys never appear in responses,
 - the dashboard.
 
+Backend behavior scenarios live in `backend/tests/features/` and run with the rest of pytest; the dashboard's
+Given/When/Then scenarios run in Vitest. Build the dashboard first to run the packaged-app scenario locally:
+
+```bash
+(cd frontend && npm run build)
+(cd backend && ADJ_REQUIRE_DASHBOARD=1 ../.venv/bin/python -m pytest -q --cov=adjudicator --cov-report=term-missing --cov-fail-under=88)
+(cd frontend && npm run test:coverage)
+```
+
+GitHub Actions runs lint, the dashboard build, and both test suites on pushes and pull requests, enforcing 88%
+backend and 64% dashboard line coverage. The packaged-app scenario is required there and checks the served
+assets and real local API without launching a browser.
+
 ## Code checks
 
 ```bash
