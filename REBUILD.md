@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit a614962. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit 239d96c. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `a614962` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 80 (623,275 bytes)
+- Source commit: `239d96c` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 80 (629,670 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `a614962`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `239d96c`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -298,7 +298,7 @@ score. Here's how a run works:
 | `WINDOWS-11-SETUP.md` | 9,486 | Step-by-step setup on Windows 11 through WSL 2 (Ubuntu). |
 | `backend/adjudicator/__init__.py` | 0 | Package marker (empty). |
 | `backend/adjudicator/__main__.py` | 876 | `python -m adjudicator`: loads settings and runs uvicorn on 127.0.0.1. |
-| `backend/adjudicator/app.py` | 40,203 | FastAPI app: local-only middleware, all /api routes, background jobs, static dashboard serving. |
+| `backend/adjudicator/app.py` | 39,930 | FastAPI app: local-only middleware, all /api routes, background jobs, static dashboard serving. |
 | `backend/adjudicator/config.py` | 7,018 | Settings from .env and the environment; per-model keys from .env only. |
 | `backend/adjudicator/importers.py` | 14,645 | Finding importers: SARIF, JSON, Markdown/text, CSV, XLSX; template CSV. |
 | `backend/adjudicator/judge.py` | 21,197 | Champion/challenger adjudication: context pack, tool executor, blind verdicts, rebuttal round, consensus. |
@@ -313,8 +313,8 @@ score. Here's how a run works:
 | `backend/adjudicator/pulls.py` | 12,999 | Pull requests for fixes: temporary checkout of the base commit, git apply, push a new branch named for the fix and repository, open a draft pull request (GITHUB_PR_TOKEN). |
 | `backend/adjudicator/remediate.py` | 19,714 | Remediation: fix proposal, exact edit application, git-style patches, independent review and one revision. |
 | `backend/adjudicator/reports.py` | 5,812 | Markdown and JSON reports with escaping of model/scanner text. |
-| `backend/adjudicator/repos.py` | 19,559 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
-| `backend/adjudicator/store.py` | 16,876 | SQLite storage (WAL), schema, versioned migrations, column allowlist for updates. |
+| `backend/adjudicator/repos.py` | 21,749 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
+| `backend/adjudicator/store.py` | 18,064 | SQLite storage (WAL), schema, versioned migrations, column allowlist for updates. |
 | `backend/bandit.yaml` | 114 | Bandit settings (security lint). |
 | `backend/constraints.txt` | 1,563 | Exact tested versions of every Python package (pip -c). |
 | `backend/pytest.ini` | 67 | pytest settings (testpaths, pythonpath, fixtures excluded). |
@@ -339,8 +339,8 @@ score. Here's how a run works:
 | `backend/tests/test_loop.py` | 3,207 | Backend tests. |
 | `backend/tests/test_pulls.py` | 16,654 | Backend tests. |
 | `backend/tests/test_remediate.py` | 11,994 | Backend tests. |
-| `backend/tests/test_repos.py` | 4,584 | Backend tests. |
-| `backend/tests/test_store.py` | 770 | Backend tests. |
+| `backend/tests/test_repos.py` | 6,689 | Backend tests. |
+| `backend/tests/test_store.py` | 1,955 | Backend tests. |
 | `frontend/index.html` | 424 | Vite HTML entry. |
 | `frontend/package-lock.json` | 82,646 | Exact dashboard dependency tree (npm ci). |
 | `frontend/package.json` | 704 | Dashboard dependencies and scripts. |
@@ -494,7 +494,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 5 | `WINDOWS-11-SETUP.md` | 644 | 9486 | `d0825d50aae6bbaa0f9c05d3ebe1616379dfe6bf3cc86bc9477c57e69769dda4` |
 | 6 | `backend/adjudicator/__init__.py` | 644 | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | 7 | `backend/adjudicator/__main__.py` | 644 | 876 | `8b0089ea72b775eda5ac19e59246c398d379cdeadcda74cce9e8a7a676488200` |
-| 8 | `backend/adjudicator/app.py` | 644 | 40203 | `e3f44324a24eb87c34f95f687d6c500c1b909a92cd6ac551581366bd7c101a36` |
+| 8 | `backend/adjudicator/app.py` | 644 | 39930 | `c9eca4c54a80ad1244e356f5f5ce04533f86444971f604c4b399e56da2b1552a` |
 | 9 | `backend/adjudicator/config.py` | 644 | 7018 | `e8107f1f4e9453952ab1eff7eb5bd2e1647fa1089113c5f4841cc1807be5e744` |
 | 10 | `backend/adjudicator/importers.py` | 644 | 14645 | `c2331ca23b918b5aab55dcc16edade1dffb9aacd7bec9045332db55afbdf2472` |
 | 11 | `backend/adjudicator/judge.py` | 644 | 21197 | `19208461d44fceb07499d63f2927ffb802070f63e5d969619fe57332770d3b65` |
@@ -509,10 +509,10 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 20 | `backend/adjudicator/pulls.py` | 644 | 12999 | `d7707ef60c323f948a2ee47010e1caa0d003213041acc1cd74f627905dba08f0` |
 | 21 | `backend/adjudicator/remediate.py` | 644 | 19714 | `37f676090312e0aa91797b79ad5d172235de9701ba19b4b949a958274fd7c533` |
 | 22 | `backend/adjudicator/reports.py` | 644 | 5812 | `46434886454ffdf1acde7a0c70ba582512ac271df37b4617438cd7477d717060` |
-| 23 | `backend/adjudicator/repos.py` | 644 | 19559 | `c6a61571c4905a3afac00dbc1ce08f90b2625b407a7e669ed2544d6ddc3fbcdb` |
-| 24 | `backend/adjudicator/store.py` | 644 | 16876 | `2a8643ac12f815137225818d52939431970c18d23f8f8b2a00a1d64f46d0d0ef` |
+| 23 | `backend/adjudicator/repos.py` | 644 | 21749 | `b69414c95ba47404cef5cedfa4bb6809ff9a662a3794c332c593204a6dd6b241` |
+| 24 | `backend/adjudicator/store.py` | 644 | 18064 | `a1c672fdeba0c69adb1079686652884c6cd1474e36f1b0236ea56e31f7e3f0f5` |
 | 25 | `backend/bandit.yaml` | 644 | 114 | `5cc4a07a2bbca72f4fe8bc675029842b1b4536b1e68baf725b6af0b2a41944f7` |
-| 26 | `backend/constraints.txt` | 644 | 1563 | `c30260181b7cb46ad95bcdc352c204f20b501a2c5c6ff51cac5bd003a495a13b` |
+| 26 | `backend/constraints.txt` | 644 | 1563 | `aa20fc6e94acc6b7c9db2dac087d989c22e72c79324d82a67d01e610653c83a5` |
 | 27 | `backend/pytest.ini` | 644 | 67 | `36b6bda92e5beac2e8d73adfbe995bfa49c35c4a61536c23ad7dcedeebb8a333` |
 | 28 | `backend/requirements-dev.txt` | 644 | 69 | `57ef4f8ba20652e99554f9ed2d271faab7e94a66d9937b81e8caaec2505a6a98` |
 | 29 | `backend/requirements.txt` | 644 | 212 | `16f7d700e7bb474402c20a1ba8a3bb703f107227ab2763dd8350def3d973c8de` |
@@ -535,8 +535,8 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 46 | `backend/tests/test_loop.py` | 644 | 3207 | `1d4d32283efc54a309728ca3b03ade19761f37af1a3ee612645530274a4f0698` |
 | 47 | `backend/tests/test_pulls.py` | 644 | 16654 | `68f197b6f569fe63c1c99fbe17c6e2d26d822092e932216bc63aa7f216463dc9` |
 | 48 | `backend/tests/test_remediate.py` | 644 | 11994 | `026191a7d0a37fd197f564382573a5813e7f5bb7486b3585b8f1087f5cafc410` |
-| 49 | `backend/tests/test_repos.py` | 644 | 4584 | `cdd1db9701e611172c27c92a42cd2eb5dc51420ab8d72618a93d61e302e847b5` |
-| 50 | `backend/tests/test_store.py` | 644 | 770 | `5eba7274d6f40d29c41f60bf019003789a08a008a20152873202b7ac0c692c4c` |
+| 49 | `backend/tests/test_repos.py` | 644 | 6689 | `a62653b9f103704ee6478c9cd56ca99752d1fcb983c810ed122897a968e9a102` |
+| 50 | `backend/tests/test_store.py` | 644 | 1955 | `d3a60963da4ae4c4efe8281f4ef9ca26f754a9b243c4fa8891a9b43b0e801d20` |
 | 51 | `frontend/index.html` | 644 | 424 | `8823b5ccbf9f1af3aad9eb803758eb0d4d8143f82745c74cc8e6f5a891bf67d5` |
 | 52 | `frontend/package-lock.json` | 644 | 82646 | `4fea7718812358b0da3bde987ae25243974988d5b9db0cad483c21b0fb0e1d44` |
 | 53 | `frontend/package.json` | 644 | 704 | `d5d8748dbe847bbc49d499c14dd4100ccd72df2befa80bfd471e1ec67f5eaad2` |
@@ -1340,7 +1340,7 @@ if __name__ == "__main__":
 
 #### `backend/adjudicator/app.py`
 
-<!-- FILE path="backend/adjudicator/app.py" bytes=40203 sha256=e3f44324a24eb87c34f95f687d6c500c1b909a92cd6ac551581366bd7c101a36 mode=644 -->
+<!-- FILE path="backend/adjudicator/app.py" bytes=39930 sha256=c9eca4c54a80ad1244e356f5f5ce04533f86444971f604c4b399e56da2b1552a mode=644 -->
 ````python
 """AppSec Adjudicator API and dashboard server."""
 
@@ -2094,13 +2094,8 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     @app.get("/api/projects/{pid}/report.{fmt}")
     def report(pid: str, fmt: str):
         p = project_view(get("Project", pid, store.project))
-        rows = []
-        for f in store.findings(pid):
-            full = store.finding(f["id"])
-            adj = store.adjudications_for(f["id"])
-            rems = store.remediations_for(f["id"])
-            rows.append({"finding": full, "summary": f, "adjudication": adj[0] if adj else None,
-                         "review": store.review(f["id"]), "remediation": rems[0] if rems else None})
+        details = store.report_details(pid)
+        rows = [{**details[f["id"]], "summary": f} for f in store.findings(pid)]
         if fmt == "json":
             body, media = reports.to_json(p, rows), "application/json"
         elif fmt == "md":
@@ -5049,7 +5044,7 @@ def to_markdown(project: dict, rows: list[dict]) -> str:
 
 #### `backend/adjudicator/repos.py`
 
-<!-- FILE path="backend/adjudicator/repos.py" bytes=19559 sha256=c6a61571c4905a3afac00dbc1ce08f90b2625b407a7e669ed2544d6ddc3fbcdb mode=644 -->
+<!-- FILE path="backend/adjudicator/repos.py" bytes=21749 sha256=b69414c95ba47404cef5cedfa4bb6809ff9a662a3794c332c593204a6dd6b241 mode=644 -->
 ````python
 """Cloning repositories and the read-only code tools the judges use.
 
@@ -5067,6 +5062,7 @@ import os
 import re
 import shutil
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -5351,6 +5347,7 @@ class Workspace:
             pattern = re.compile(query if regex else re.escape(query), re.IGNORECASE)
         except re.error as e:
             raise RepoError(f"Invalid regular expression: {e}") from None
+        prefilter = _file_prefilter(query, pattern, regex)
         names = [self.repo(repo).name] if repo else list(self.repos)
         hits: list[str] = []
         scanned = 0
@@ -5362,6 +5359,8 @@ class Workspace:
                 p = r.root / rel
                 scanned += 1
                 try:
+                    if prefilter and not prefilter(p):
+                        continue
                     with p.open("r", errors="replace") as f:
                         for i, line in enumerate(f, 1):
                             if pattern.search(line[:2000]):
@@ -5377,14 +5376,18 @@ class Workspace:
         if not re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]{0,100}", symbol or ""):
             raise RepoError("Give a single identifier, for example getUserById")
         pats = [re.compile(p.format(n=re.escape(symbol))) for p in DEF_PATTERNS]
+        needle = symbol.encode()
         names = [self.repo(repo).name] if repo else list(self.repos)
         hits = []
         for n in names:
             for rel in self.files(n):
                 if Path(rel).suffix.lower() not in LANGUAGES:
                     continue
+                path = self.repos[n].root / rel
                 try:
-                    with (self.repos[n].root / rel).open("r", errors="replace") as f:
+                    if needle not in path.read_bytes():  # ASCII, so the same in bytes in any ASCII-based encoding
+                        continue
+                    with path.open("r", errors="replace") as f:
                         for i, line in enumerate(f, 1):
                             if symbol in line and any(p.search(line) for p in pats):
                                 hits.append(f"{n}:{rel}:{i}: {line.strip()[:240]}")
@@ -5444,6 +5447,42 @@ class Workspace:
         return ""
 
 
+# Searching a whole file in one call is much faster than line by line, so files with no match are skipped that way
+# first. The check must find every match the line-by-line search would. A literal qualifies; when it and the file
+# are ASCII, case folding is plain lower-casing, so the file's bytes are checked without decoding. A regular
+# expression qualifies with ^ and $ matching at each line, unless it looks behind, looks ahead for an absence
+# (which text on later lines can spoil) or anchors to the whole string. A file with a line over the 2000 characters
+# searched per line is always searched line by line: the line is cut there, and a regex can backtrack over a
+# whole minified line.
+_WHOLE_FILE_UNSAFE = re.compile(r"\\[AZz]|\(\?<[=!]|\(\?!|\(\?[a-zA-Z]*-")
+
+
+def _has_long_line(text: str) -> bool:
+    return len(text) > 2000 and max(map(len, text.split("\n"))) > 2000
+
+
+def _file_prefilter(query: str, pattern: re.Pattern, regex: bool) -> Callable[[Path], bool] | None:
+    if not regex:
+        if not query.isascii() or "\r" in query or "\n" in query:  # text mode turns \r\n into \n
+            return lambda path: bool(pattern.search(path.read_text(errors="replace")))
+        needle = query.lower().encode()
+
+        def literal(path: Path) -> bool:
+            data = path.read_bytes()
+            if data.isascii():
+                return needle in data.lower()
+            return bool(pattern.search(path.read_text(errors="replace")))
+        return literal
+    if _WHOLE_FILE_UNSAFE.search(pattern.pattern):
+        return None
+    whole = re.compile(pattern.pattern, pattern.flags | re.MULTILINE)
+
+    def regex_file(path: Path) -> bool:
+        text = path.read_text(errors="replace")
+        return _has_long_line(text) or bool(whole.search(text))
+    return regex_file
+
+
 def _rel(r: Repo, p: Path) -> str:
     return p.resolve().relative_to(r.root.resolve()).as_posix()
 
@@ -5455,7 +5494,7 @@ def _cap(text: str) -> str:
 
 #### `backend/adjudicator/store.py`
 
-<!-- FILE path="backend/adjudicator/store.py" bytes=16876 sha256=2a8643ac12f815137225818d52939431970c18d23f8f8b2a00a1d64f46d0d0ef mode=644 -->
+<!-- FILE path="backend/adjudicator/store.py" bytes=18064 sha256=a1c672fdeba0c69adb1079686652884c6cd1474e36f1b0236ea56e31f7e3f0f5 mode=644 -->
 ````python
 """SQLite storage. Rows hold JSON documents where the shape is rich (verdicts, investigation trails)."""
 
@@ -5769,6 +5808,23 @@ class Store:
                       "ORDER BY created_at DESC, rowid DESC LIMIT 1", fid)
         return {**r, "data": json.loads(r["data"])} if r else None
 
+    def report_details(self, pid: str) -> dict[str, dict]:
+        """For every finding in a project: the full finding, its latest adjudication and remediation, and its review.
+
+        Four queries for the whole project, instead of four per finding."""
+        latest = ("SELECT x.* FROM findings f JOIN {t} x ON x.id = (SELECT id FROM {t} WHERE finding_id = f.id "
+                  "ORDER BY created_at DESC, rowid DESC LIMIT 1) WHERE f.project_id = ?")
+        out = {r["id"]: {"finding": {**r, "raw": json.loads(r["raw"])}, "adjudication": None, "review": None,
+                         "remediation": None}
+               for r in self._all("SELECT * FROM findings WHERE project_id = ?", pid)}
+        for key, table in (("adjudication", "adjudications"), ("remediation", "remediations")):
+            for r in self._all(latest.format(t=table), pid):  # nosec - fixed table names
+                out[r["finding_id"]][key] = {**r, "data": json.loads(r["data"])}
+        for r in self._all("SELECT r.* FROM reviews r JOIN findings f ON f.id = r.finding_id "
+                           "WHERE f.project_id = ?", pid):
+            out[r["finding_id"]]["review"] = r
+        return out
+
     # ---------- reviews ----------
     def set_review(self, fid: str, label: str | None, note: str = "") -> None:
         if label is None:
@@ -5802,7 +5858,7 @@ exclude_dirs: ["tests"]
 
 #### `backend/constraints.txt`
 
-<!-- FILE path="backend/constraints.txt" bytes=1563 sha256=c30260181b7cb46ad95bcdc352c204f20b501a2c5c6ff51cac5bd003a495a13b mode=644 -->
+<!-- FILE path="backend/constraints.txt" bytes=1563 sha256=aa20fc6e94acc6b7c9db2dac087d989c22e72c79324d82a67d01e610653c83a5 mode=644 -->
 ````text
 # Exact versions the app and tests were tested with. Installs use: pip install -r requirements-dev.txt -c constraints.txt
 # Update: install requirements-dev.txt into a fresh environment, run the tests, then pip freeze > constraints.txt
@@ -5825,8 +5881,8 @@ defusedxml==0.7.1
 distro==1.9.0
 docstring_parser==0.18.0
 et_xmlfile==2.0.0
-fastapi==0.167.0
-filelock==4.5.0
+fastapi==0.168.0
+filelock==4.5.2
 google-auth==2.63.5
 google-genai==3.9.0
 h11==0.16.0
@@ -5840,7 +5896,7 @@ license-expression==30.4.4
 markdown-it-py==4.3.0
 mdurl==0.1.2
 msgpack==1.2.4
-openai==3.66.0
+openai==3.68.0
 openpyxl==3.1.5
 opentelemetry-api==1.46.1
 packageurl-python==0.17.6
@@ -7850,13 +7906,13 @@ def test_old_databases_are_migrated(tmp_path):
 
 #### `backend/tests/test_repos.py`
 
-<!-- FILE path="backend/tests/test_repos.py" bytes=4584 sha256=cdd1db9701e611172c27c92a42cd2eb5dc51420ab8d72618a93d61e302e847b5 mode=644 -->
+<!-- FILE path="backend/tests/test_repos.py" bytes=6689 sha256=a62653b9f103704ee6478c9cd56ca99752d1fcb983c810ed122897a968e9a102 mode=644 -->
 ````python
 import os
 
 import pytest
 
-from adjudicator.repos import RepoError, check_ref, parse_github_url
+from adjudicator.repos import Repo, RepoError, Workspace, check_ref, parse_github_url
 
 
 def test_reads_with_line_numbers_and_caps(workspace):
@@ -7947,12 +8003,40 @@ def test_only_https_github_urls_and_safe_refs():
 def test_enclosing_symbol(lines, want):
     from adjudicator.repos import Workspace
     assert Workspace.enclosing_symbol(lines, len(lines)) == want
+
+
+def test_search_skips_files_without_finding_fewer_matches(tmp_path, monkeypatch):
+    """Skipping non-matching files first returns exactly what the line-by-line search finds."""
+    from adjudicator import repos as repos_mod
+    root = tmp_path / "r"
+    (root / "a").mkdir(parents=True)
+    long_line = "x = '" + "a" * 1992 + "foo bar" + "b" * 50 + "'\n"
+    (root / "a" / "long.py").write_text("import os\n" + long_line + "def foo():\n    return os.environ\n")
+    (root / "a" / "short.py").write_text("foo = 1\n  foo()\nbar = foo\r\nFOO_BAR = 2\n")
+    (root / "a" / "none.txt").write_text("nothing to see\n")
+    (root / "a" / "later.py").write_text("zap()\nend\n")
+    (root / "a" / "unicode.py").write_text("# \u212aelvin \u017fign\nok = 'cafe\u0301'\n")  # K and s fold to k and s
+    ws = Workspace([Repo("r", root)])
+    queries = [("foo", False), ("FOO", False), ("foo bar", False), ("zzz", False), (r"^foo", True),
+               (r"foo$", True), (r"\bfoo\b", True), (r"foo(?=\s)", True), (r"(?<=\s)foo", True), (r"\Afoo", True),
+               (r"o\s+b", True), (r"^\s+foo\(\)$", True), (r"(?i)foo_bar", True), (r"a{5}foo", True),
+               ("kelvin sign", False), ("ok", False), ("\u212a", False), ("bar = foo\r\n", False),
+               ("bar = foo\n", False), (r"zap(?![\s\S]*end)", True), (r".*zzz", True)]
+    fast = [(ws.search_code(q, regex=rx), ws.search_code(q, path_glob="*.py", regex=rx)) for q, rx in queries]
+    defs = [ws.find_definitions(s) for s in ("foo", "zzz", "os")]
+    monkeypatch.setattr(repos_mod, "_file_prefilter", lambda query, pattern, regex: None)
+    assert fast == [(ws.search_code(q, regex=rx), ws.search_code(q, path_glob="*.py", regex=rx)) for q, rx in queries]
+    assert "foo" in fast[0][0] and "No matches" in fast[3][0]
+    assert "long.py:2" in fast[5][0], "a match cut off at 2000 characters is still found"
+    assert defs[0].count("def foo") == 1
+    assert "unicode.py:1" in fast[14][0], "case folding beyond ASCII still matches"
+    assert "later.py:1" in fast[19][0], "a lookahead for an absence does not see later lines"
 ````
 <!-- /FILE -->
 
 #### `backend/tests/test_store.py`
 
-<!-- FILE path="backend/tests/test_store.py" bytes=770 sha256=5eba7274d6f40d29c41f60bf019003789a08a008a20152873202b7ac0c692c4c mode=644 -->
+<!-- FILE path="backend/tests/test_store.py" bytes=1955 sha256=d3a60963da4ae4c4efe8281f4ef9ca26f754a9b243c4fa8891a9b43b0e801d20 mode=644 -->
 ````python
 import pytest
 
@@ -7973,6 +8057,28 @@ def test_updates_only_touch_known_columns(tmp_path):
     store.update_repo(rid, status="ready")
     assert store.repo(rid)["status"] == "ready"
     assert store.repo(rid)["project_id"] == pid
+
+
+def test_report_details_match_the_per_finding_reads(tmp_path):
+    store = Store(tmp_path)
+    pid = store.save_project({"name": "P"})["id"]
+    other = store.save_project({"name": "Q"})["id"]
+    a, b, c = store.add_findings(pid, [{"title": t, "raw": {"t": t}} for t in "abc"], "test")
+    store.add_findings(other, [{"title": "elsewhere"}], "test")
+    for fid, runs in ((a, 3), (b, 1)):
+        for i in range(runs):
+            store.update_adjudication(store.start_adjudication(fid), status="done", data={"run": i})
+    store.update_remediation(store.start_remediation(a), status="done", data={"fix": 1})
+    store.start_remediation(a)
+    store.set_review(b, "false_positive", "checked")
+
+    details = store.report_details(pid)
+    assert list(details) == [a, b, c]
+    for fid in (a, b, c):
+        adj, rems = store.adjudications_for(fid), store.remediations_for(fid)
+        assert details[fid] == {"finding": store.finding(fid), "adjudication": adj[0] if adj else None,
+                                "review": store.review(fid), "remediation": rems[0] if rems else None}
+    assert details[a]["adjudication"]["data"] == {"run": 2} and details[c]["adjudication"] is None
 ````
 <!-- /FILE -->
 
