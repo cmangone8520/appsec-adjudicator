@@ -121,3 +121,17 @@ def test_search_skips_files_without_finding_fewer_matches(tmp_path, monkeypatch)
     assert defs[0].count("def foo") == 1
     assert "unicode.py:1" in fast[14][0], "case folding beyond ASCII still matches"
     assert "later.py:1" in fast[19][0], "a lookahead for an absence does not see later lines"
+
+
+@pytest.mark.parametrize("query", [
+    r"\breturn\s+$",
+    r"\breturn\s+\B",
+    r"(?>return\nnext|return)\n",
+    r"return(?:\nnext)?+\n",
+    r"(?=(return\nnext|return))\1\n",
+])
+def test_search_finds_regex_matches_after_a_consumed_newline(tmp_path, query):
+    (tmp_path / "example.js").write_text("function stop() {\n  return\nnext()\n}\n")
+    ws = Workspace([Repo("r", tmp_path)])
+
+    assert ws.search_code(query, regex=True) == "r:example.js:2: return"
