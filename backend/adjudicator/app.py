@@ -750,13 +750,8 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     @app.get("/api/projects/{pid}/report.{fmt}")
     def report(pid: str, fmt: str):
         p = project_view(get("Project", pid, store.project))
-        rows = []
-        for f in store.findings(pid):
-            full = store.finding(f["id"])
-            adj = store.adjudications_for(f["id"])
-            rems = store.remediations_for(f["id"])
-            rows.append({"finding": full, "summary": f, "adjudication": adj[0] if adj else None,
-                         "review": store.review(f["id"]), "remediation": rems[0] if rems else None})
+        details = store.report_details(pid)
+        rows = [{**details[f["id"]], "summary": f} for f in store.findings(pid)]
         if fmt == "json":
             body, media = reports.to_json(p, rows), "application/json"
         elif fmt == "md":
