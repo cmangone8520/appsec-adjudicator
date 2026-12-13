@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit 6fac3d8. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit 53a5144. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `6fac3d8` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 80 (643,662 bytes)
+- Source commit: `53a5144` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 80 (645,818 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `6fac3d8`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `53a5144`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -294,11 +294,11 @@ score. Here's how a run works:
 | `.env.example` | 2,095 | Template for .env (all provider settings, empty). install.sh copies it to .env with mode 600. |
 | `.gitignore` | 298 | Keeps .env, data/, .venv/, node_modules/ and build output out of git. |
 | `ARCHITECTURE.md` | 11,247 | Design record: flow, key decisions, adapters, data model, remediation. |
-| `README.md` | 19,806 | User guide: install, configure, run, formats, security, costs, tests, code checks. |
+| `README.md` | 19,818 | User guide: install, configure, run, formats, security, costs, tests, code checks. |
 | `WINDOWS-11-SETUP.md` | 9,486 | Step-by-step setup on Windows 11 through WSL 2 (Ubuntu). |
 | `backend/adjudicator/__init__.py` | 0 | Package marker (empty). |
 | `backend/adjudicator/__main__.py` | 876 | `python -m adjudicator`: loads settings and runs uvicorn on 127.0.0.1. |
-| `backend/adjudicator/app.py` | 41,371 | FastAPI app: local-only middleware, all /api routes, background jobs, static dashboard serving. |
+| `backend/adjudicator/app.py` | 41,594 | FastAPI app: local-only middleware, all /api routes, background jobs, static dashboard serving. |
 | `backend/adjudicator/config.py` | 7,018 | Settings from .env and the environment; per-model keys from .env only. |
 | `backend/adjudicator/importers.py` | 14,645 | Finding importers: SARIF, JSON, Markdown/text, CSV, XLSX; template CSV. |
 | `backend/adjudicator/judge.py` | 21,197 | Champion/challenger adjudication: context pack, tool executor, blind verdicts, rebuttal round, consensus. |
@@ -310,7 +310,7 @@ score. Here's how a run works:
 | `backend/adjudicator/llm/mock_llm.py` | 9,471 | Deterministic offline mock models (personas) for tests and demos. |
 | `backend/adjudicator/llm/openai_llm.py` | 10,543 | OpenAI (Responses API) and OpenAI-compatible APIs (Chat Completions or Responses). |
 | `backend/adjudicator/modelcfg.py` | 6,197 | Validation of base URLs, auth headers, extra headers and query parameters; key status and warnings. |
-| `backend/adjudicator/pulls.py` | 16,872 | Pull requests for fixes: temporary checkout of the base commit, git apply, push a new branch named for the fix and repository, open a draft pull request (GITHUB_PR_TOKEN). |
+| `backend/adjudicator/pulls.py` | 17,411 | Pull requests for fixes: temporary checkout of the base commit, git apply, push a new branch named for the fix and repository, open a draft pull request (GITHUB_PR_TOKEN). |
 | `backend/adjudicator/remediate.py` | 19,714 | Remediation: fix proposal, exact edit application, git-style patches, independent review and one revision. |
 | `backend/adjudicator/reports.py` | 5,812 | Markdown and JSON reports with escaping of model/scanner text. |
 | `backend/adjudicator/repos.py` | 21,704 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
@@ -337,7 +337,7 @@ score. Here's how a run works:
 | `backend/tests/test_importers.py` | 5,967 | Backend tests. |
 | `backend/tests/test_judge.py` | 5,492 | Backend tests. |
 | `backend/tests/test_loop.py` | 3,207 | Backend tests. |
-| `backend/tests/test_pulls.py` | 21,197 | Backend tests. |
+| `backend/tests/test_pulls.py` | 22,579 | Backend tests. |
 | `backend/tests/test_remediate.py` | 11,994 | Backend tests. |
 | `backend/tests/test_repos.py` | 7,154 | Backend tests. |
 | `backend/tests/test_store.py` | 1,955 | Backend tests. |
@@ -490,11 +490,11 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 1 | `.env.example` | 644 | 2095 | `4f24ea80ad27f2e01e12945c53cb3bd68bef41e91de1a88aa5b5d4b2048ec5a0` |
 | 2 | `.gitignore` | 644 | 298 | `14f1cd65b5a6412017b6077503598d8ab958a0f7ea8aa7f860647c3890c6f04d` |
 | 3 | `ARCHITECTURE.md` | 644 | 11247 | `249fc6725da5dbf92673992a238826d426eb53e23cf4eeb04ed490839cdf018d` |
-| 4 | `README.md` | 644 | 19806 | `6e5d0149d980842c2b44c6828a1c48d3739541e5969d9abd6fdef54473ca7f88` |
+| 4 | `README.md` | 644 | 19818 | `60eda51068b06979d9c0b1d5736cc8ad57327619ba00e7e6cd53b34371c290af` |
 | 5 | `WINDOWS-11-SETUP.md` | 644 | 9486 | `d0825d50aae6bbaa0f9c05d3ebe1616379dfe6bf3cc86bc9477c57e69769dda4` |
 | 6 | `backend/adjudicator/__init__.py` | 644 | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
 | 7 | `backend/adjudicator/__main__.py` | 644 | 876 | `8b0089ea72b775eda5ac19e59246c398d379cdeadcda74cce9e8a7a676488200` |
-| 8 | `backend/adjudicator/app.py` | 644 | 41371 | `929a2d1f9d8e4000593710b5e7ad6c30c80b36c7ae1386eeda8f232ef1a4a212` |
+| 8 | `backend/adjudicator/app.py` | 644 | 41594 | `5b106a404a3c6ad41af7f98df6772ca89bedc5b0bf53d92f3013801d6c7857f6` |
 | 9 | `backend/adjudicator/config.py` | 644 | 7018 | `e8107f1f4e9453952ab1eff7eb5bd2e1647fa1089113c5f4841cc1807be5e744` |
 | 10 | `backend/adjudicator/importers.py` | 644 | 14645 | `c2331ca23b918b5aab55dcc16edade1dffb9aacd7bec9045332db55afbdf2472` |
 | 11 | `backend/adjudicator/judge.py` | 644 | 21197 | `19208461d44fceb07499d63f2927ffb802070f63e5d969619fe57332770d3b65` |
@@ -506,7 +506,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 17 | `backend/adjudicator/llm/mock_llm.py` | 644 | 9471 | `75f892c9b02f8ef02c44814a5b0059fcbc2ff955b6722c365a316673c8fd1286` |
 | 18 | `backend/adjudicator/llm/openai_llm.py` | 644 | 10543 | `5982737935347d703750c909babccea7ea8544ed970cf78813939effc3ab3f30` |
 | 19 | `backend/adjudicator/modelcfg.py` | 644 | 6197 | `720880ee3bb155de4302329287da1b852af684c24f01185f6ca38ec232d95d4b` |
-| 20 | `backend/adjudicator/pulls.py` | 644 | 16872 | `0895f899803569379d17b8b24154730328f76e9eb837cc2c50d62d8afb075fa0` |
+| 20 | `backend/adjudicator/pulls.py` | 644 | 17411 | `c9fd789564b4e1ab9194654c2000128b29ed5ebd7fbfec361eb539f489deb227` |
 | 21 | `backend/adjudicator/remediate.py` | 644 | 19714 | `37f676090312e0aa91797b79ad5d172235de9701ba19b4b949a958274fd7c533` |
 | 22 | `backend/adjudicator/reports.py` | 644 | 5812 | `46434886454ffdf1acde7a0c70ba582512ac271df37b4617438cd7477d717060` |
 | 23 | `backend/adjudicator/repos.py` | 644 | 21704 | `cd9cfaf8a159f96899201f3d929ebfaed2fbd7f07b8a2cb6e562cbd630fadcd7` |
@@ -533,7 +533,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 44 | `backend/tests/test_importers.py` | 644 | 5967 | `71727e4984e5796f08e58c3806cf0df2d709fb3b70fbb04bb92d3dc6323bf248` |
 | 45 | `backend/tests/test_judge.py` | 644 | 5492 | `8fcd2ba558302155bcbbce4b6fbeb180cdf8a58be26d18b5df0ff3d08747e91e` |
 | 46 | `backend/tests/test_loop.py` | 644 | 3207 | `1d4d32283efc54a309728ca3b03ade19761f37af1a3ee612645530274a4f0698` |
-| 47 | `backend/tests/test_pulls.py` | 644 | 21197 | `caf0b89ccd3d93eebdd092fee98c4dbe690c4fcdfaedc21852bc57147b818992` |
+| 47 | `backend/tests/test_pulls.py` | 644 | 22579 | `1416eb904d56ff9b98633b275fde5e239b64d9a05fcddc1fbfa95b11d53e1942` |
 | 48 | `backend/tests/test_remediate.py` | 644 | 11994 | `026191a7d0a37fd197f564382573a5813e7f5bb7486b3585b8f1087f5cafc410` |
 | 49 | `backend/tests/test_repos.py` | 644 | 7154 | `5ef0b0506a6a5b8fee2a4c182214b4a5af94450b705815e0a67e8c421878aa66` |
 | 50 | `backend/tests/test_store.py` | 644 | 1955 | `d3a60963da4ae4c4efe8281f4ef9ca26f754a9b243c4fa8891a9b43b0e801d20` |
@@ -785,7 +785,7 @@ Stored in the `remediations` table: status, outcome, the fix, patches, review, r
 
 #### `README.md`
 
-<!-- FILE path="README.md" bytes=19806 sha256=6e5d0149d980842c2b44c6828a1c48d3739541e5969d9abd6fdef54473ca7f88 mode=644 -->
+<!-- FILE path="README.md" bytes=19818 sha256=60eda51068b06979d9c0b1d5736cc8ad57327619ba00e7e6cd53b34371c290af mode=644 -->
 ````markdown
 # AppSec Adjudicator
 
@@ -996,7 +996,7 @@ If a path doesn't match exactly, the app finds the file by its path ending, even
 
 ## Security and privacy
 
-- **Fixes are proposals.** The app never writes to the cloned code. It pushes only for a fix you accepted, when you click **Open pull request** and confirm, and then only to a new branch, through a draft pull request that nobody has merged. If the repository can't take draft pull requests, it pushes the branch and leaves opening one to you. A fix the reviewer model didn't approve needs a second confirmation, and a fix that changes files CI, build tools or test runners execute (`.github/`, CI config, `Makefile`, `package.json`, `conftest.py`, setup and build scripts) or that control access needs each of those files approved by name, because pushing the branch can run them in CI with its secrets. It never force-pushes, never pushes to an existing branch and never merges. Review every change and run the repository's tests before merging it.
+- **Fixes are proposals.** The app never writes to the cloned code. It pushes only for a fix you accepted, when you click **Open pull request** and confirm, and then only to a new branch, through a draft pull request that nobody has merged. If the repository can't take draft pull requests, it pushes the branch and leaves opening one to you. A fix the reviewer model didn't approve needs a second confirmation, and a fix that changes files CI, build tools or test runners execute (`.github/`, CI config, `Makefile`, `package.json`, `conftest.py`, test files, setup and build scripts) or that control access needs each of those files approved by name, because pushing the branch can run them in CI with its secrets. It never force-pushes, never pushes to an existing branch and never merges. Review every change and run the repository's tests before merging it.
 - **Pull requests apply exactly what you reviewed.** The app fetches the commit the fix was written against into a temporary folder, applies the patch shown on the page with `git apply` (refusing if it no longer fits), commits it and pushes the branch. Hooks are disabled, and the folder is deleted afterwards. Model-written text in the pull request can't notify people: `@` mentions are neutralised.
 - **Your code goes to the model provider.** The judges and the remediator send the code they read to the provider you chose. Use providers your organisation approves for source code. A model on your own network, such as an in-house API, Ollama or vLLM, keeps code there.
 - **Keys stay in `.env`.** Keys typed into the dashboard are written to `.env` (mode 600), never to the database, and never returned by the API. Each model's key is sent only to that model's address, and a custom model can't use the built-in providers' keys or `GITHUB_TOKEN`. Errors are scrubbed of every loaded key, whatever its format.
@@ -1340,7 +1340,7 @@ if __name__ == "__main__":
 
 #### `backend/adjudicator/app.py`
 
-<!-- FILE path="backend/adjudicator/app.py" bytes=41371 sha256=929a2d1f9d8e4000593710b5e7ad6c30c80b36c7ae1386eeda8f232ef1a4a212 mode=644 -->
+<!-- FILE path="backend/adjudicator/app.py" bytes=41594 sha256=5b106a404a3c6ad41af7f98df6772ca89bedc5b0bf53d92f3013801d6c7857f6 mode=644 -->
 ````python
 """AppSec Adjudicator API and dashboard server."""
 
@@ -2037,6 +2037,9 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     @app.put("/api/remediations/{rem_id}/decision")
     def decide(rem_id: str, body: DecisionBody):
         get("Remediation", rem_id, store.remediation)
+        if any(k.startswith(f"{rem_id}:") for k in opening):
+            raise HTTPException(409, "A pull request for this fix is being opened. Change the decision after "
+                                     "it's done.")
         store.update_remediation(rem_id, decision=body.decision, decision_note=body.note.strip())
         return remediation_view(store.remediation(rem_id))
 
@@ -4308,7 +4311,7 @@ def warnings(m: dict, settings) -> list[str]:
 
 #### `backend/adjudicator/pulls.py`
 
-<!-- FILE path="backend/adjudicator/pulls.py" bytes=16872 sha256=0895f899803569379d17b8b24154730328f76e9eb837cc2c50d62d8afb075fa0 mode=644 -->
+<!-- FILE path="backend/adjudicator/pulls.py" bytes=17411 sha256=c9fd789564b4e1ab9194654c2000128b29ed5ebd7fbfec361eb539f489deb227 mode=644 -->
 ````python
 """Opening a pull request for a reviewed fix.
 
@@ -4371,7 +4374,11 @@ SENSITIVE_SUFFIXES = (".mk", ".sh", ".bash", ".ps1", ".bat", ".cmd", ".gradle", 
 SENSITIVE_PREFIXES = ("dockerfile", "docker-compose", "compose.", "vite.config", "webpack.config", "rollup.config",
                       "babel.config", ".babelrc", "jest.config", "vitest.config", "karma.conf", ".eslintrc",
                       "eslint.config", "requirements")
-SENSITIVE_DIR_NAMES = frozenset({"scripts", "script", "bin", "ci", ".ci", "hooks", "deploy", "infra", "terraform"})
+SENSITIVE_DIR_NAMES = frozenset({"scripts", "script", "bin", "ci", ".ci", "hooks", "deploy", "infra", "terraform",
+                                 "test", "tests", "testing", "__tests__", "spec", "specs", "e2e"})
+# Test runners in CI execute these wherever they are.
+TEST_STEMS = ("test_", "test.", "tests.")
+TEST_STEM_ENDS = ("_test", "_tests", "-test", "-tests", ".test", ".spec", "_spec", "-spec")
 AUTH_WORDS = ("auth", "login", "session", "permission", "password", "credential", "secret", "token", "acl",
               "rbac", "oauth", "saml", "sso", "jwt", "security")
 DIFF_HEADER = re.compile(r"^(?:--- a/|\+\+\+ b/|rename from |rename to |copy from |copy to )(.+?)\t?$")
@@ -4381,7 +4388,7 @@ def changed_paths(patch: str) -> list[str]:
     """Every path a git-style patch touches, read from its file headers (never from changed lines)."""
     paths: list[str] = []
     header = False
-    for line in patch.splitlines():
+    for line in patch.split("\n"):             # git splits only on newlines; splitlines() also splits on U+2028
         if line.startswith("diff --git "):
             header = True
             rest = line[len("diff --git "):]
@@ -4398,11 +4405,14 @@ def changed_paths(patch: str) -> list[str]:
 
 
 def is_sensitive(path: str) -> bool:
-    parts = [p.lower() for p in path.replace("\\", "/").split("/") if p]
+    parts = [p.strip().lower() for p in path.replace("\\", "/").split("/") if p.strip()]
     if not parts:
         return False
     name, dirs = parts[-1], parts[:-1]
     if any(d in SENSITIVE_DIRS or d in SENSITIVE_DIR_NAMES for d in dirs):
+        return True
+    stem = name.rsplit(".", 1)[0]
+    if stem in ("test", "tests") or (stem + ".").startswith(TEST_STEMS) or stem.endswith(TEST_STEM_ENDS):
         return True
     if name in SENSITIVE_NAMES or name.endswith(SENSITIVE_SUFFIXES) or name.startswith(SENSITIVE_PREFIXES):
         return True
@@ -7440,7 +7450,7 @@ def test_validate_and_redact():
 
 #### `backend/tests/test_pulls.py`
 
-<!-- FILE path="backend/tests/test_pulls.py" bytes=21197 sha256=caf0b89ccd3d93eebdd092fee98c4dbe690c4fcdfaedc21852bc57147b818992 mode=644 -->
+<!-- FILE path="backend/tests/test_pulls.py" bytes=22579 sha256=1416eb904d56ff9b98633b275fde5e239b64d9a05fcddc1fbfa95b11d53e1942 mode=644 -->
 ````python
 """Pull requests for fixes: the reviewed patch is pushed on a new branch and a draft pull request is opened.
 
@@ -7592,8 +7602,15 @@ def test_sensitive_paths_are_read_from_file_headers():
     for path in (".gitlab-ci.yml", "Jenkinsfile", "Makefile", "web/package.json", "setup.py", "pyproject.toml",
                  "scripts/build.py", "deploy.sh", "Dockerfile", "src/auth/middleware.py", ".circleci/config.yml"):
         assert pulls.is_sensitive(path), path
-    for path in ("app/users.py", "tests/test_injection.py", "src/views/banner.tsx"):
+    for path in ("tests/test_injection.py", "app/test_users.py", "src/banner.test.tsx", "pkg/users_test.go",
+                 "spec/users_spec.rb", "Makefile\r"):
+        assert pulls.is_sensitive(path), path
+    for path in ("app/users.py", "src/views/banner.tsx", "app/testimonials.py"):
         assert not pulls.is_sensitive(path), path
+    # Git reads a header up to the newline only, so a U+2028 in a name doesn't end it early.
+    odd = "x\u2028/.github/workflows/ci.yml"
+    patch = f"diff --git a/{odd} b/{odd}\n--- a/{odd}\n+++ b/{odd}\n@@ -1 +1 @@\n-a\n+b\n"
+    assert pulls.sensitive_paths(patch) == [odd]
 
 
 def test_refusals_are_explained(workspace, origin, monkeypatch):
@@ -7660,29 +7677,30 @@ def test_pull_request_api(client, origin, monkeypatch):
             "targets": {"shop-api": {"repo_id": shop["id"], "url": shop["url"], "ref": "", "commit": sha}}}
     store.update_remediation(rid, status="done", outcome="approved", data=data)
     url = f"/api/remediations/{rid}/pull-request"
+    ok = {"repo": "shop-api", "approved_paths": ["tests/test_injection.py"]}
 
-    r = client.post(url, json={"repo": "shop-api"})
+    r = client.post(url, json=ok)
     assert r.status_code == 400 and "accept this fix" in r.json()["error"], "a fix nobody accepted isn't proposed"
     client.put(f"/api/remediations/{rid}/decision", json={"decision": "accepted"})
-    r = client.post(url, json={"repo": "shop-api"})
+    r = client.post(url, json=ok)
     assert r.status_code == 400 and "GITHUB_PR_TOKEN" in r.json()["error"]
     assert client.get("/api/status").json()["pull_requests"] is False
     client.settings.env["GITHUB_PR_TOKEN"] = TOKEN
     assert client.get("/api/status").json()["pull_requests"] is True
 
     client.put(f"/api/remediations/{rid}/decision", json={"decision": None})
-    r = client.post(url, json={"repo": "shop-api"})
+    r = client.post(url, json=ok)
     assert r.status_code == 400 and "accept this fix" in r.json()["error"], "a fix nobody accepted isn't proposed"
     client.put(f"/api/remediations/{rid}/decision", json={"decision": "rejected"})
-    assert client.post(url, json={"repo": "shop-api"}).status_code == 400, "rejected fixes aren't proposed"
+    assert client.post(url, json=ok).status_code == 400, "rejected fixes aren't proposed"
     client.put(f"/api/remediations/{rid}/decision", json={"decision": "accepted"})
     assert client.post(url, json={"repo": "gateway"}).status_code == 404
     assert not [c for c in gh.calls if c[0] == "POST"], "nothing was pushed or opened"
 
-    rem = client.post(url, json={"repo": "shop-api"}).json()
+    rem = client.post(url, json=ok).json()
     assert rem["data"]["pull_requests"]["shop-api"]["url"] == "https://github.com/example/shop-api/pull/7"
     assert rem["decision"] == "accepted" and rem["data"]["patches"], "nothing else about the fix changes"
-    again = client.post(url, json={"repo": "shop-api"})
+    again = client.post(url, json=ok)
     assert again.status_code == 409 and "pull/7" in again.json()["error"]
 
     post = next(c for c in gh.calls if c[0] == "POST")
@@ -7693,7 +7711,7 @@ def test_pull_request_api(client, origin, monkeypatch):
     legacy = store.start_remediation(fid)
     store.update_remediation(legacy, status="done", outcome="approved", decision="accepted",
                              data={k: v for k, v in data.items() if k != "targets"})
-    assert client.post(f"/api/remediations/{legacy}/pull-request", json={"repo": "shop-api"}).status_code == 200
+    assert client.post(f"/api/remediations/{legacy}/pull-request", json=ok).status_code == 200
 
     # The repository is removed and a fork with the same name added: the old fix isn't sent to the fork.
     rid2 = store.start_remediation(fid)
@@ -7701,7 +7719,7 @@ def test_pull_request_api(client, origin, monkeypatch):
     store.delete_repo(shop["id"])
     store.add_repo(pid, "shop-api", "https://github.com/someone-else/shop-api", "", "")
     before = len(gh.calls)
-    r = client.post(f"/api/remediations/{rid2}/pull-request", json={"repo": "shop-api"})
+    r = client.post(f"/api/remediations/{rid2}/pull-request", json=ok)
     assert r.status_code == 409 and "replaced" in r.json()["error"]
     assert len(gh.calls) == before, "nothing was sent to GitHub"
 
@@ -7710,7 +7728,7 @@ def test_pull_request_api(client, origin, monkeypatch):
     store.update_remediation(rid3, status="done", outcome="approved", decision="accepted",
                              data={k: v for k, v in data.items() if k != "targets"})
     store._run("UPDATE remediations SET created_at = '2000-01-01T00:00:00Z' WHERE id = ?", rid3)
-    r = client.post(f"/api/remediations/{rid3}/pull-request", json={"repo": "shop-api"})
+    r = client.post(f"/api/remediations/{rid3}/pull-request", json=ok)
     assert r.status_code == 409 and len(gh.calls) == before
 
 
@@ -7754,6 +7772,23 @@ def test_pull_request_api_needs_approval_for_ci_files_and_unreviewed_fixes(clien
     r = client.post(url, json={"repo": "shop-api", "confirm_unreviewed": True,
                                "approved_paths": [".github/workflows/ci.yml"]})
     assert r.status_code == 200 and r.json()["data"]["pull_requests"]["shop-api"]["draft"] is True
+
+    # The decision can't be withdrawn while the branch is being pushed.
+    rid2 = store.start_remediation(fid)
+    store.update_remediation(rid2, status="done", outcome="approved", decision="accepted", data=data)
+    changes = []
+
+    async def slow_open(**_kw):
+        changes.append(await asyncio.to_thread(client.put, f"/api/remediations/{rid2}/decision",
+                                               json={"decision": None}))
+        return {"url": "https://github.com/example/shop-api/pull/8", "number": 8, "draft": True}
+
+    monkeypatch.setattr(pulls, "open_pull_request", slow_open)
+    r = client.post(f"/api/remediations/{rid2}/pull-request",
+                    json={"repo": "shop-api", "approved_paths": [".github/workflows/ci.yml"]})
+    assert r.status_code == 200 and changes[0].status_code == 409
+    assert store.remediation(rid2)["decision"] == "accepted"
+    assert client.put(f"/api/remediations/{rid2}/decision", json={"decision": None}).status_code == 200
 
 
 def test_tokens_are_never_on_a_git_command_line(workspace, origin, monkeypatch, tmp_path):
