@@ -104,13 +104,14 @@ def test_search_skips_files_without_finding_fewer_matches(tmp_path, monkeypatch)
     (root / "a" / "long.py").write_text("import os\n" + long_line + "def foo():\n    return os.environ\n")
     (root / "a" / "short.py").write_text("foo = 1\n  foo()\nbar = foo\r\nFOO_BAR = 2\n")
     (root / "a" / "none.txt").write_text("nothing to see\n")
+    (root / "a" / "later.py").write_text("zap()\nend\n")
     (root / "a" / "unicode.py").write_text("# \u212aelvin \u017fign\nok = 'cafe\u0301'\n")  # K and s fold to k and s
     ws = Workspace([Repo("r", root)])
     queries = [("foo", False), ("FOO", False), ("foo bar", False), ("zzz", False), (r"^foo", True),
                (r"foo$", True), (r"\bfoo\b", True), (r"foo(?=\s)", True), (r"(?<=\s)foo", True), (r"\Afoo", True),
                (r"o\s+b", True), (r"^\s+foo\(\)$", True), (r"(?i)foo_bar", True), (r"a{5}foo", True),
                ("kelvin sign", False), ("ok", False), ("\u212a", False), ("bar = foo\r\n", False),
-               ("bar = foo\n", False)]
+               ("bar = foo\n", False), (r"zap(?![\s\S]*end)", True), (r".*zzz", True)]
     fast = [(ws.search_code(q, regex=rx), ws.search_code(q, path_glob="*.py", regex=rx)) for q, rx in queries]
     defs = [ws.find_definitions(s) for s in ("foo", "zzz", "os")]
     monkeypatch.setattr(repos_mod, "_file_prefilter", lambda query, pattern, regex: None)
@@ -119,3 +120,4 @@ def test_search_skips_files_without_finding_fewer_matches(tmp_path, monkeypatch)
     assert "long.py:2" in fast[5][0], "a match cut off at 2000 characters is still found"
     assert defs[0].count("def foo") == 1
     assert "unicode.py:1" in fast[14][0], "case folding beyond ASCII still matches"
+    assert "later.py:1" in fast[19][0], "a lookahead for an absence does not see later lines"

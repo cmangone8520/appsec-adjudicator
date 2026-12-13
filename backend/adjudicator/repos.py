@@ -402,12 +402,15 @@ class Workspace:
 # Searching a whole file in one call is much faster than line by line, so files with no match are skipped that way
 # first. The check must find every match the line-by-line search would. A literal qualifies; when it and the file
 # are ASCII, case folding is plain lower-casing, so the file's bytes are checked without decoding. A regular
-# expression qualifies with ^ and $ matching at each line, unless it looks behind or anchors to the whole string,
-# and, for files with a line over the 2000 characters searched per line, unless it looks ahead or tests a word
-# boundary or line end, which can match where such a line is cut.
-_LONG_LINE = re.compile(r"[^\n]{2001}")
-_WHOLE_FILE_UNSAFE = re.compile(r"\\[AZ]|\(\?<[=!]|\(\?[a-zA-Z]*-")
-_CUT_SENSITIVE = re.compile(r"\$|\\[bBZ]|\(\?[=!]")
+# expression qualifies with ^ and $ matching at each line, unless it looks behind, looks ahead for an absence
+# (which text on later lines can spoil) or anchors to the whole string. A file with a line over the 2000 characters
+# searched per line is always searched line by line: the line is cut there, and a regex can backtrack over a
+# whole minified line.
+_WHOLE_FILE_UNSAFE = re.compile(r"\\[AZz]|\(\?<[=!]|\(\?!|\(\?[a-zA-Z]*-")
+
+
+def _has_long_line(text: str) -> bool:
+    return len(text) > 2000 and max(map(len, text.split("\n"))) > 2000
 
 
 def _file_prefilter(query: str, pattern: re.Pattern, regex: bool) -> Callable[[Path], bool] | None:
@@ -425,13 +428,11 @@ def _file_prefilter(query: str, pattern: re.Pattern, regex: bool) -> Callable[[P
     if _WHOLE_FILE_UNSAFE.search(pattern.pattern):
         return None
     whole = re.compile(pattern.pattern, pattern.flags | re.MULTILINE)
-    if not _CUT_SENSITIVE.search(pattern.pattern):
-        return lambda path: bool(whole.search(path.read_text(errors="replace")))
 
-    def cut_sensitive(path: Path) -> bool:
+    def regex_file(path: Path) -> bool:
         text = path.read_text(errors="replace")
-        return bool(whole.search(text) or _LONG_LINE.search(text))
-    return cut_sensitive
+        return _has_long_line(text) or bool(whole.search(text))
+    return regex_file
 
 
 def _rel(r: Repo, p: Path) -> str:
