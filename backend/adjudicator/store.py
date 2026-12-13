@@ -7,6 +7,7 @@ import os
 import sqlite3
 import threading
 import uuid
+from contextlib import ExitStack
 from datetime import datetime, UTC
 from pathlib import Path
 
@@ -87,16 +88,19 @@ class Store:
             data_dir.mkdir(parents=True, mode=0o700)
         self.path = data_dir / "adjudicator.db"
         self._lock = threading.RLock()
-        self.db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
-        self.db.row_factory = sqlite3.Row
-        self.db.execute("PRAGMA foreign_keys = ON")
-        self.db.execute("PRAGMA journal_mode = WAL")
-        self.db.executescript(SCHEMA)
-        self._migrate()
-        for suffix in ("", "-wal", "-shm"):
-            f = Path(f"{self.path}{suffix}")
-            if f.exists():
-                os.chmod(f, 0o600)
+        with ExitStack() as cleanup:
+            self.db = sqlite3.connect(self.path, check_same_thread=False, isolation_level=None)
+            cleanup.callback(self.db.close)
+            self.db.row_factory = sqlite3.Row
+            self.db.execute("PRAGMA foreign_keys = ON")
+            self.db.execute("PRAGMA journal_mode = WAL")
+            self.db.executescript(SCHEMA)
+            self._migrate()
+            for suffix in ("", "-wal", "-shm"):
+                f = Path(f"{self.path}{suffix}")
+                if f.exists():
+                    os.chmod(f, 0o600)
+            cleanup.pop_all()
 
     def _migrate(self) -> None:
         """Adds columns introduced after a database was created."""
