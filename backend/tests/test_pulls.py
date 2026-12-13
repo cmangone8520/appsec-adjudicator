@@ -148,8 +148,15 @@ def test_sensitive_paths_are_read_from_file_headers():
     for path in (".gitlab-ci.yml", "Jenkinsfile", "Makefile", "web/package.json", "setup.py", "pyproject.toml",
                  "scripts/build.py", "deploy.sh", "Dockerfile", "src/auth/middleware.py", ".circleci/config.yml"):
         assert pulls.is_sensitive(path), path
-    for path in ("app/users.py", "tests/test_injection.py", "src/views/banner.tsx"):
+    for path in ("tests/test_injection.py", "app/test_users.py", "src/banner.test.tsx", "pkg/users_test.go",
+                 "spec/users_spec.rb", "Makefile\r"):
+        assert pulls.is_sensitive(path), path
+    for path in ("app/users.py", "src/views/banner.tsx", "app/testimonials.py"):
         assert not pulls.is_sensitive(path), path
+    # Git reads a header up to the newline only, so a U+2028 in a name doesn't end it early.
+    odd = "x\u2028/.github/workflows/ci.yml"
+    patch = f"diff --git a/{odd} b/{odd}\n--- a/{odd}\n+++ b/{odd}\n@@ -1 +1 @@\n-a\n+b\n"
+    assert pulls.sensitive_paths(patch) == [odd]
 
 
 def test_refusals_are_explained(workspace, origin, monkeypatch):
@@ -216,29 +223,30 @@ def test_pull_request_api(client, origin, monkeypatch):
             "targets": {"shop-api": {"repo_id": shop["id"], "url": shop["url"], "ref": "", "commit": sha}}}
     store.update_remediation(rid, status="done", outcome="approved", data=data)
     url = f"/api/remediations/{rid}/pull-request"
+    ok = {"repo": "shop-api", "approved_paths": ["tests/test_injection.py"]}
 
-    r = client.post(url, json={"repo": "shop-api"})
+    r = client.post(url, json=ok)
     assert r.status_code == 400 and "accept this fix" in r.json()["error"], "a fix nobody accepted isn't proposed"
     client.put(f"/api/remediations/{rid}/decision", json={"decision": "accepted"})
-    r = client.post(url, json={"repo": "shop-api"})
+    r = client.post(url, json=ok)
     assert r.status_code == 400 and "GITHUB_PR_TOKEN" in r.json()["error"]
     assert client.get("/api/status").json()["pull_requests"] is False
     client.settings.env["GITHUB_PR_TOKEN"] = TOKEN
     assert client.get("/api/status").json()["pull_requests"] is True
 
     client.put(f"/api/remediations/{rid}/decision", json={"decision": None})
-    r = client.post(url, json={"repo": "shop-api"})
+    r = client.post(url, json=ok)
     assert r.status_code == 400 and "accept this fix" in r.json()["error"], "a fix nobody accepted isn't proposed"
     client.put(f"/api/remediations/{rid}/decision", json={"decision": "rejected"})
-    assert client.post(url, json={"repo": "shop-api"}).status_code == 400, "rejected fixes aren't proposed"
+    assert client.post(url, json=ok).status_code == 400, "rejected fixes aren't proposed"
     client.put(f"/api/remediations/{rid}/decision", json={"decision": "accepted"})
     assert client.post(url, json={"repo": "gateway"}).status_code == 404
     assert not [c for c in gh.calls if c[0] == "POST"], "nothing was pushed or opened"
 
-    rem = client.post(url, json={"repo": "shop-api"}).json()
+    rem = client.post(url, json=ok).json()
     assert rem["data"]["pull_requests"]["shop-api"]["url"] == "https://github.com/example/shop-api/pull/7"
     assert rem["decision"] == "accepted" and rem["data"]["patches"], "nothing else about the fix changes"
-    again = client.post(url, json={"repo": "shop-api"})
+    again = client.post(url, json=ok)
     assert again.status_code == 409 and "pull/7" in again.json()["error"]
 
     post = next(c for c in gh.calls if c[0] == "POST")
@@ -249,7 +257,7 @@ def test_pull_request_api(client, origin, monkeypatch):
     legacy = store.start_remediation(fid)
     store.update_remediation(legacy, status="done", outcome="approved", decision="accepted",
                              data={k: v for k, v in data.items() if k != "targets"})
-    assert client.post(f"/api/remediations/{legacy}/pull-request", json={"repo": "shop-api"}).status_code == 200
+    assert client.post(f"/api/remediations/{legacy}/pull-request", json=ok).status_code == 200
 
     # The repository is removed and a fork with the same name added: the old fix isn't sent to the fork.
     rid2 = store.start_remediation(fid)
@@ -257,7 +265,7 @@ def test_pull_request_api(client, origin, monkeypatch):
     store.delete_repo(shop["id"])
     store.add_repo(pid, "shop-api", "https://github.com/someone-else/shop-api", "", "")
     before = len(gh.calls)
-    r = client.post(f"/api/remediations/{rid2}/pull-request", json={"repo": "shop-api"})
+    r = client.post(f"/api/remediations/{rid2}/pull-request", json=ok)
     assert r.status_code == 409 and "replaced" in r.json()["error"]
     assert len(gh.calls) == before, "nothing was sent to GitHub"
 
@@ -266,7 +274,7 @@ def test_pull_request_api(client, origin, monkeypatch):
     store.update_remediation(rid3, status="done", outcome="approved", decision="accepted",
                              data={k: v for k, v in data.items() if k != "targets"})
     store._run("UPDATE remediations SET created_at = '2000-01-01T00:00:00Z' WHERE id = ?", rid3)
-    r = client.post(f"/api/remediations/{rid3}/pull-request", json={"repo": "shop-api"})
+    r = client.post(f"/api/remediations/{rid3}/pull-request", json=ok)
     assert r.status_code == 409 and len(gh.calls) == before
 
 
@@ -310,6 +318,23 @@ def test_pull_request_api_needs_approval_for_ci_files_and_unreviewed_fixes(clien
     r = client.post(url, json={"repo": "shop-api", "confirm_unreviewed": True,
                                "approved_paths": [".github/workflows/ci.yml"]})
     assert r.status_code == 200 and r.json()["data"]["pull_requests"]["shop-api"]["draft"] is True
+
+    # The decision can't be withdrawn while the branch is being pushed.
+    rid2 = store.start_remediation(fid)
+    store.update_remediation(rid2, status="done", outcome="approved", decision="accepted", data=data)
+    changes = []
+
+    async def slow_open(**_kw):
+        changes.append(await asyncio.to_thread(client.put, f"/api/remediations/{rid2}/decision",
+                                               json={"decision": None}))
+        return {"url": "https://github.com/example/shop-api/pull/8", "number": 8, "draft": True}
+
+    monkeypatch.setattr(pulls, "open_pull_request", slow_open)
+    r = client.post(f"/api/remediations/{rid2}/pull-request",
+                    json={"repo": "shop-api", "approved_paths": [".github/workflows/ci.yml"]})
+    assert r.status_code == 200 and changes[0].status_code == 409
+    assert store.remediation(rid2)["decision"] == "accepted"
+    assert client.put(f"/api/remediations/{rid2}/decision", json={"decision": None}).status_code == 200
 
 
 def test_tokens_are_never_on_a_git_command_line(workspace, origin, monkeypatch, tmp_path):

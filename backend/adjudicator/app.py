@@ -693,6 +693,9 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     @app.put("/api/remediations/{rem_id}/decision")
     def decide(rem_id: str, body: DecisionBody):
         get("Remediation", rem_id, store.remediation)
+        if any(k.startswith(f"{rem_id}:") for k in opening):
+            raise HTTPException(409, "A pull request for this fix is being opened. Change the decision after "
+                                     "it's done.")
         store.update_remediation(rem_id, decision=body.decision, decision_note=body.note.strip())
         return remediation_view(store.remediation(rem_id))
 

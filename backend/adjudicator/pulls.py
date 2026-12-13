@@ -59,7 +59,11 @@ SENSITIVE_SUFFIXES = (".mk", ".sh", ".bash", ".ps1", ".bat", ".cmd", ".gradle", 
 SENSITIVE_PREFIXES = ("dockerfile", "docker-compose", "compose.", "vite.config", "webpack.config", "rollup.config",
                       "babel.config", ".babelrc", "jest.config", "vitest.config", "karma.conf", ".eslintrc",
                       "eslint.config", "requirements")
-SENSITIVE_DIR_NAMES = frozenset({"scripts", "script", "bin", "ci", ".ci", "hooks", "deploy", "infra", "terraform"})
+SENSITIVE_DIR_NAMES = frozenset({"scripts", "script", "bin", "ci", ".ci", "hooks", "deploy", "infra", "terraform",
+                                 "test", "tests", "testing", "__tests__", "spec", "specs", "e2e"})
+# Test runners in CI execute these wherever they are.
+TEST_STEMS = ("test_", "test.", "tests.")
+TEST_STEM_ENDS = ("_test", "_tests", "-test", "-tests", ".test", ".spec", "_spec", "-spec")
 AUTH_WORDS = ("auth", "login", "session", "permission", "password", "credential", "secret", "token", "acl",
               "rbac", "oauth", "saml", "sso", "jwt", "security")
 DIFF_HEADER = re.compile(r"^(?:--- a/|\+\+\+ b/|rename from |rename to |copy from |copy to )(.+?)\t?$")
@@ -69,7 +73,7 @@ def changed_paths(patch: str) -> list[str]:
     """Every path a git-style patch touches, read from its file headers (never from changed lines)."""
     paths: list[str] = []
     header = False
-    for line in patch.splitlines():
+    for line in patch.split("\n"):             # git splits only on newlines; splitlines() also splits on U+2028
         if line.startswith("diff --git "):
             header = True
             rest = line[len("diff --git "):]
@@ -86,11 +90,14 @@ def changed_paths(patch: str) -> list[str]:
 
 
 def is_sensitive(path: str) -> bool:
-    parts = [p.lower() for p in path.replace("\\", "/").split("/") if p]
+    parts = [p.strip().lower() for p in path.replace("\\", "/").split("/") if p.strip()]
     if not parts:
         return False
     name, dirs = parts[-1], parts[:-1]
     if any(d in SENSITIVE_DIRS or d in SENSITIVE_DIR_NAMES for d in dirs):
+        return True
+    stem = name.rsplit(".", 1)[0]
+    if stem in ("test", "tests") or (stem + ".").startswith(TEST_STEMS) or stem.endswith(TEST_STEM_ENDS):
         return True
     if name in SENSITIVE_NAMES or name.endswith(SENSITIVE_SUFFIXES) or name.startswith(SENSITIVE_PREFIXES):
         return True
