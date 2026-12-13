@@ -296,7 +296,7 @@ async def adjudicate(finding: dict, project: dict, champion: dict, challenger: d
                                progress=lambda s: progress(f"{role}: {s}"))
             results[role] = _result(profile, role, r)
         except LLMError as e:
-            results[role] = _result(profile, role, None, str(e))
+            results[role] = _result(profile, role, None, llm.redact(e))
 
     await progress("Champion and challenger are investigating")
     await asyncio.gather(*(first(role, p) for role, p in roles.items()))
@@ -321,7 +321,7 @@ async def adjudicate(finding: dict, project: dict, champion: dict, challenger: d
                 for k in ("input_tokens", "output_tokens", "cache_read_tokens"):
                     results[role]["usage"][k] = results[role]["usage"].get(k, 0) + r.usage.as_dict()[k]
             except LLMError as e:
-                results[role]["rebuttal"] = {"initial": initial[role], "verdict": None, "error": str(e)}
+                results[role]["rebuttal"] = {"initial": initial[role], "verdict": None, "error": llm.redact(e)}
 
         await asyncio.gather(second("champion", "challenger"), second("challenger", "champion"))
 

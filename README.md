@@ -207,7 +207,7 @@ If a path doesn't match exactly, the app finds the file by its path ending, even
 
 ## Security and privacy
 
-- **Fixes are proposals.** The app never writes to the cloned code. It pushes only when you click **Open pull request** and confirm, and then only to a new branch, through a draft pull request that nobody has merged. It never force-pushes, never pushes to an existing branch and never merges. Review every change and run the repository's tests before merging it.
+- **Fixes are proposals.** The app never writes to the cloned code. It pushes only for a fix you accepted, when you click **Open pull request** and confirm, and then only to a new branch, through a draft pull request that nobody has merged. If the repository can't take draft pull requests, it pushes the branch and leaves opening one to you. A fix the reviewer model didn't approve needs a second confirmation, and a fix that changes files CI, build tools or test runners execute (`.github/`, CI config, `Makefile`, `package.json`, `conftest.py`, test files, setup and build scripts) or that control access needs each of those files approved by name, because pushing the branch can run them in CI with its secrets. It never force-pushes, never pushes to an existing branch and never merges. Review every change and run the repository's tests before merging it.
 - **Pull requests apply exactly what you reviewed.** The app fetches the commit the fix was written against into a temporary folder, applies the patch shown on the page with `git apply` (refusing if it no longer fits), commits it and pushes the branch. Hooks are disabled, and the folder is deleted afterwards. Model-written text in the pull request can't notify people: `@` mentions are neutralised.
 - **Your code goes to the model provider.** The judges and the remediator send the code they read to the provider you chose. Use providers your organisation approves for source code. A model on your own network, such as an in-house API, Ollama or vLLM, keeps code there.
 - **Keys stay in `.env`.** Keys typed into the dashboard are written to `.env` (mode 600), never to the database, and never returned by the API. Each model's key is sent only to that model's address, and a custom model can't use the built-in providers' keys or `GITHUB_TOKEN`. Errors are scrubbed of every loaded key, whatever its format.
@@ -248,6 +248,19 @@ The tests use built-in mock models and local fake provider servers, so they neve
 - each provider adapter through its real SDK,
 - the full API flow, including the local-only protections and that keys never appear in responses,
 - the dashboard.
+
+Backend behavior scenarios live in `backend/tests/features/` and run with the rest of pytest; the dashboard's
+Given/When/Then scenarios run in Vitest. Build the dashboard first to run the packaged-app scenario locally:
+
+```bash
+(cd frontend && npm run build)
+(cd backend && ADJ_REQUIRE_DASHBOARD=1 ../.venv/bin/python -m pytest -q --cov=adjudicator --cov-report=term-missing --cov-fail-under=88)
+(cd frontend && npm run test:coverage)
+```
+
+GitHub Actions runs lint, the dashboard build, and both test suites on pushes and pull requests, enforcing 88%
+backend and 64% dashboard line coverage. The packaged-app scenario is required there and checks the served
+assets and real local API without launching a browser.
 
 ## Code checks
 

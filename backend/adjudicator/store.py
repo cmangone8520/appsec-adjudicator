@@ -314,6 +314,23 @@ class Store:
                       "ORDER BY created_at DESC, rowid DESC LIMIT 1", fid)
         return {**r, "data": json.loads(r["data"])} if r else None
 
+    def report_details(self, pid: str) -> dict[str, dict]:
+        """For every finding in a project: the full finding, its latest adjudication and remediation, and its review.
+
+        Four queries for the whole project, instead of four per finding."""
+        latest = ("SELECT x.* FROM findings f JOIN {t} x ON x.id = (SELECT id FROM {t} WHERE finding_id = f.id "
+                  "ORDER BY created_at DESC, rowid DESC LIMIT 1) WHERE f.project_id = ?")
+        out = {r["id"]: {"finding": {**r, "raw": json.loads(r["raw"])}, "adjudication": None, "review": None,
+                         "remediation": None}
+               for r in self._all("SELECT * FROM findings WHERE project_id = ?", pid)}
+        for key, table in (("adjudication", "adjudications"), ("remediation", "remediations")):
+            for r in self._all(latest.format(t=table), pid):  # nosec - fixed table names
+                out[r["finding_id"]][key] = {**r, "data": json.loads(r["data"])}
+        for r in self._all("SELECT r.* FROM reviews r JOIN findings f ON f.id = r.finding_id "
+                           "WHERE f.project_id = ?", pid):
+            out[r["finding_id"]]["review"] = r
+        return out
+
     # ---------- reviews ----------
     def set_review(self, fid: str, label: str | None, note: str = "") -> None:
         if label is None:

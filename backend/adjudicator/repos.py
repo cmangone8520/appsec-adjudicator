@@ -14,6 +14,7 @@ import os
 import re
 import shutil
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -298,6 +299,7 @@ class Workspace:
             pattern = re.compile(query if regex else re.escape(query), re.IGNORECASE)
         except re.error as e:
             raise RepoError(f"Invalid regular expression: {e}") from None
+        prefilter = _file_prefilter(query, pattern, regex)
         names = [self.repo(repo).name] if repo else list(self.repos)
         hits: list[str] = []
         scanned = 0
@@ -309,6 +311,8 @@ class Workspace:
                 p = r.root / rel
                 scanned += 1
                 try:
+                    if prefilter and not prefilter(p):
+                        continue
                     with p.open("r", errors="replace") as f:
                         for i, line in enumerate(f, 1):
                             if pattern.search(line[:2000]):
@@ -324,14 +328,18 @@ class Workspace:
         if not re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]{0,100}", symbol or ""):
             raise RepoError("Give a single identifier, for example getUserById")
         pats = [re.compile(p.format(n=re.escape(symbol))) for p in DEF_PATTERNS]
+        needle = symbol.encode()
         names = [self.repo(repo).name] if repo else list(self.repos)
         hits = []
         for n in names:
             for rel in self.files(n):
                 if Path(rel).suffix.lower() not in LANGUAGES:
                     continue
+                path = self.repos[n].root / rel
                 try:
-                    with (self.repos[n].root / rel).open("r", errors="replace") as f:
+                    if needle not in path.read_bytes():  # ASCII, so the same in bytes in any ASCII-based encoding
+                        continue
+                    with path.open("r", errors="replace") as f:
                         for i, line in enumerate(f, 1):
                             if symbol in line and any(p.search(line) for p in pats):
                                 hits.append(f"{n}:{rel}:{i}: {line.strip()[:240]}")
@@ -389,6 +397,41 @@ class Workspace:
                 if name not in {"if", "for", "while", "switch", "catch", "return", "function"}:
                     return name
         return ""
+
+
+# Searching a whole file in one call is much faster than line by line, so files with no match are skipped that way
+# first. The check must find every match the line-by-line search would. A literal qualifies; when it and the file
+# are ASCII, case folding is plain lower-casing, so the file's bytes are checked without decoding. A regular
+# expression qualifies with ^ matching at each line, unless it has context-sensitive assertions
+# or can commit to a match without backtracking (lookarounds, atomic groups, possessive repeats).
+# A file with a line over 2000 characters is searched line by line because that search clips the line.
+_WHOLE_FILE_UNSAFE = re.compile(r"\$|\\[ABZz]|\(\?(?:[=!>]|<[=!]|[a-zA-Z]*[x-])|[?*+}]\+")
+
+
+def _has_long_line(text: str) -> bool:
+    return len(text) > 2000 and max(map(len, text.split("\n"))) > 2000
+
+
+def _file_prefilter(query: str, pattern: re.Pattern, regex: bool) -> Callable[[Path], bool] | None:
+    if not regex:
+        if not query.isascii() or "\r" in query or "\n" in query:  # text mode turns \r\n into \n
+            return lambda path: bool(pattern.search(path.read_text(errors="replace")))
+        needle = query.lower().encode()
+
+        def literal(path: Path) -> bool:
+            data = path.read_bytes()
+            if data.isascii():
+                return needle in data.lower()
+            return bool(pattern.search(path.read_text(errors="replace")))
+        return literal
+    if _WHOLE_FILE_UNSAFE.search(pattern.pattern):
+        return None
+    whole = re.compile(pattern.pattern, pattern.flags | re.MULTILINE)
+
+    def regex_file(path: Path) -> bool:
+        text = path.read_text(errors="replace")
+        return _has_long_line(text) or bool(whole.search(text))
+    return regex_file
 
 
 def _rel(r: Repo, p: Path) -> str:

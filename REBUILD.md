@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit a614962. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit 620082b. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `a614962` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 80 (623,275 bytes)
+- Source commit: `620082b` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 83 (686,804 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -23,7 +23,7 @@ problems without changing the application.
 
 You are recreating an existing application, not designing one. Follow these rules:
 
-1. **Reproduce files byte-for-byte.** Use the extractor (Part 3, step 2). It writes all 80 files and checks
+1. **Reproduce files byte-for-byte.** Use the extractor (Part 3, step 2). It writes all 83 files and checks
    each file's SHA-256. Do not retype, reformat, "improve", modernise, rename, add or remove files. If you can't
    run Python, create each file in Part 9 exactly as shown (contents between the fences; every file ends with one
    newline) and set the listed mode.
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `a614962`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `620082b`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -88,7 +88,7 @@ PY
 python3 extract_rebuild.py REBUILD.md .
 ```
 
-Expected output: `OK: 80 files written to <dir> and verified (size + SHA-256)`. Any other result means the
+Expected output: `OK: 83 files written to <dir> and verified (size + SHA-256)`. Any other result means the
 document was altered in transit: get a fresh copy. Don't edit hashes.
 
 <!-- EXTRACTOR:BEGIN -->
@@ -190,8 +190,8 @@ Run each command from the application directory. Every expected result must matc
 
 | # | Command | Expected result |
 |---|---|---|
-| 1 | `python3 extract_rebuild.py REBUILD.md .` | `OK: 80 files ... verified` (rerunning is safe; identical files are rewritten) |
-| 2 | `./scripts/test.sh` | Backend: `108 passed`. Dashboard: `Tests  9 passed (9)`. No failures or errors. |
+| 1 | `python3 extract_rebuild.py REBUILD.md .` | `OK: 83 files ... verified` (rerunning is safe; identical files are rewritten) |
+| 2 | `./scripts/test.sh` | Backend: `124 passed`. Dashboard: `Tests  11 passed (11)`. No failures or errors. |
 | 3 | `./scripts/check.sh` | Ends with `All checks passed.` (ruff, bandit, pip-audit, npm audit). pip-audit and npm audit need network; a newly published advisory is the only acceptable difference (see Part 8). |
 | 4 | `./scripts/start.sh &` then `curl -s http://localhost:5230/api/status` | JSON whose `providers` includes `anthropic`, `openai`, `openai-compatible`, `anthropic-compatible`, `gemini` and (with mock models on) `mock`. |
 | 5 | `curl -s -o /dev/null -w '%{http_code}' http://localhost:5230/` | `200` (the dashboard). |
@@ -292,16 +292,17 @@ score. Here's how a run works:
 | Path | Bytes | Purpose |
 |---|---:|---|
 | `.env.example` | 2,095 | Template for .env (all provider settings, empty). install.sh copies it to .env with mode 600. |
-| `.gitignore` | 298 | Keeps .env, data/, .venv/, node_modules/ and build output out of git. |
-| `ARCHITECTURE.md` | 10,824 | Design record: flow, key decisions, adapters, data model, remediation. |
-| `README.md` | 19,319 | User guide: install, configure, run, formats, security, costs, tests, code checks. |
+| `.github/workflows/test.yml` | 1,387 |  |
+| `.gitignore` | 327 | Keeps .env, data/, .venv/, node_modules/ and build output out of git. |
+| `ARCHITECTURE.md` | 11,247 | Design record: flow, key decisions, adapters, data model, remediation. |
+| `README.md` | 20,532 | User guide: install, configure, run, formats, security, costs, tests, code checks. |
 | `WINDOWS-11-SETUP.md` | 9,486 | Step-by-step setup on Windows 11 through WSL 2 (Ubuntu). |
 | `backend/adjudicator/__init__.py` | 0 | Package marker (empty). |
 | `backend/adjudicator/__main__.py` | 876 | `python -m adjudicator`: loads settings and runs uvicorn on 127.0.0.1. |
-| `backend/adjudicator/app.py` | 40,203 | FastAPI app: local-only middleware, all /api routes, background jobs, static dashboard serving. |
+| `backend/adjudicator/app.py` | 41,601 | FastAPI app: local-only middleware, all /api routes, background jobs, static dashboard serving. |
 | `backend/adjudicator/config.py` | 7,018 | Settings from .env and the environment; per-model keys from .env only. |
 | `backend/adjudicator/importers.py` | 14,645 | Finding importers: SARIF, JSON, Markdown/text, CSV, XLSX; template CSV. |
-| `backend/adjudicator/judge.py` | 21,197 | Champion/challenger adjudication: context pack, tool executor, blind verdicts, rebuttal round, consensus. |
+| `backend/adjudicator/judge.py` | 21,211 | Champion/challenger adjudication: context pack, tool executor, blind verdicts, rebuttal round, consensus. |
 | `backend/adjudicator/keys.py` | 3,879 | Per-model API key names and values; safe, atomic .env writes. |
 | `backend/adjudicator/llm/__init__.py` | 3,833 | Provider registry, vendor family detection, credential status. |
 | `backend/adjudicator/llm/anthropic_llm.py` | 8,244 | Claude API, Bedrock, Vertex, Foundry and Anthropic-compatible gateways through the anthropic SDK. |
@@ -310,18 +311,19 @@ score. Here's how a run works:
 | `backend/adjudicator/llm/mock_llm.py` | 9,471 | Deterministic offline mock models (personas) for tests and demos. |
 | `backend/adjudicator/llm/openai_llm.py` | 10,543 | OpenAI (Responses API) and OpenAI-compatible APIs (Chat Completions or Responses). |
 | `backend/adjudicator/modelcfg.py` | 6,197 | Validation of base URLs, auth headers, extra headers and query parameters; key status and warnings. |
-| `backend/adjudicator/pulls.py` | 12,999 | Pull requests for fixes: temporary checkout of the base commit, git apply, push a new branch named for the fix and repository, open a draft pull request (GITHUB_PR_TOKEN). |
+| `backend/adjudicator/pulls.py` | 17,411 | Pull requests for fixes: temporary checkout of the base commit, git apply, push a new branch named for the fix and repository, open a draft pull request (GITHUB_PR_TOKEN). |
 | `backend/adjudicator/remediate.py` | 19,714 | Remediation: fix proposal, exact edit application, git-style patches, independent review and one revision. |
 | `backend/adjudicator/reports.py` | 5,812 | Markdown and JSON reports with escaping of model/scanner text. |
-| `backend/adjudicator/repos.py` | 19,559 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
-| `backend/adjudicator/store.py` | 16,876 | SQLite storage (WAL), schema, versioned migrations, column allowlist for updates. |
+| `backend/adjudicator/repos.py` | 21,704 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
+| `backend/adjudicator/store.py` | 18,064 | SQLite storage (WAL), schema, versioned migrations, column allowlist for updates. |
 | `backend/bandit.yaml` | 114 | Bandit settings (security lint). |
-| `backend/constraints.txt` | 1,563 | Exact tested versions of every Python package (pip -c). |
-| `backend/pytest.ini` | 67 | pytest settings (testpaths, pythonpath, fixtures excluded). |
-| `backend/requirements-dev.txt` | 69 | Runtime + test + scanner dependencies. |
+| `backend/constraints.txt` | 1,703 | Exact tested versions of every Python package (pip -c). |
+| `backend/pytest.ini` | 210 | pytest settings (testpaths, pythonpath, fixtures excluded). |
+| `backend/requirements-dev.txt` | 101 | Runtime + test + scanner dependencies. |
 | `backend/requirements.txt` | 212 | Runtime Python dependencies (minimum versions). |
 | `backend/ruff.toml` | 755 | Ruff lint rules. |
 | `backend/tests/conftest.py` | 1,740 | Backend tests. |
+| `backend/tests/features/workflows.feature` | 3,936 | Backend tests. |
 | `backend/tests/fixtures/gateway/conf/routes.yaml` | 231 | Test fixture repository (real and false-positive vulnerabilities for the mock judges). |
 | `backend/tests/fixtures/shop-api/app/admin.py` | 244 | Test fixture repository (real and false-positive vulnerabilities for the mock judges). |
 | `backend/tests/fixtures/shop-api/app/auth.py` | 202 | Test fixture repository (real and false-positive vulnerabilities for the mock judges). |
@@ -337,21 +339,22 @@ score. Here's how a run works:
 | `backend/tests/test_importers.py` | 5,967 | Backend tests. |
 | `backend/tests/test_judge.py` | 5,492 | Backend tests. |
 | `backend/tests/test_loop.py` | 3,207 | Backend tests. |
-| `backend/tests/test_pulls.py` | 16,654 | Backend tests. |
+| `backend/tests/test_pulls.py` | 22,579 | Backend tests. |
 | `backend/tests/test_remediate.py` | 11,994 | Backend tests. |
-| `backend/tests/test_repos.py` | 4,584 | Backend tests. |
-| `backend/tests/test_store.py` | 770 | Backend tests. |
+| `backend/tests/test_repos.py` | 7,154 | Backend tests. |
+| `backend/tests/test_store.py` | 1,955 | Backend tests. |
+| `backend/tests/test_workflows.py` | 23,887 | Backend tests. |
 | `frontend/index.html` | 424 | Vite HTML entry. |
-| `frontend/package-lock.json` | 82,646 | Exact dashboard dependency tree (npm ci). |
-| `frontend/package.json` | 704 | Dashboard dependencies and scripts. |
+| `frontend/package-lock.json` | 87,913 | Exact dashboard dependency tree (npm ci). |
+| `frontend/package.json` | 786 | Dashboard dependencies and scripts. |
 | `frontend/public/favicon.svg` | 297 | Static asset served as-is. |
-| `frontend/src/App.test.tsx` | 17,706 | Dashboard tests (Vitest + Testing Library). |
+| `frontend/src/App.test.tsx` | 24,792 | Dashboard tests (Vitest + Testing Library). |
 | `frontend/src/App.tsx` | 5,482 | Hash router, sidebar, project home, status polling. |
-| `frontend/src/api.ts` | 5,148 | Typed fetch client for the API. |
+| `frontend/src/api.ts` | 5,286 | Typed fetch client for the API. |
 | `frontend/src/components/bits.tsx` | 5,759 | Small shared components (pills, spinner, errors, confidence). |
 | `frontend/src/format.ts` | 1,958 | Labels, provider names and formatting helpers. |
 | `frontend/src/main.tsx` | 227 | React entry point. |
-| `frontend/src/pages/FindingPage.tsx` | 22,823 | One finding: judges' verdicts, evidence, trail, review, fix and diff. |
+| `frontend/src/pages/FindingPage.tsx` | 23,401 | One finding: judges' verdicts, evidence, trail, review, fix and diff. |
 | `frontend/src/pages/FindingsTab.tsx` | 18,766 | Findings table, import (file/CSV/XLSX/paste), bulk runs, export. |
 | `frontend/src/pages/ModelsPage.tsx` | 22,482 | Models: add/edit any vendor, per-model keys, custom endpoints, test. |
 | `frontend/src/pages/ProjectPage.tsx` | 2,777 |  |
@@ -359,16 +362,16 @@ score. Here's how a run works:
 | `frontend/src/pages/SetupTab.tsx` | 10,389 | Project setup: models, false-positive definition, repositories, fixes. |
 | `frontend/src/styles.css` | 15,867 | All dashboard styles (light and dark). |
 | `frontend/src/test/setup.ts` | 154 | Vitest setup. |
-| `frontend/src/types.ts` | 8,081 | Shared TypeScript types mirroring API responses. |
+| `frontend/src/types.ts` | 8,221 | Shared TypeScript types mirroring API responses. |
 | `frontend/tsconfig.app.json` | 733 |  |
 | `frontend/tsconfig.json` | 119 | TypeScript settings. |
 | `frontend/tsconfig.node.json` | 558 |  |
-| `frontend/vite.config.ts` | 637 | Vite build, dev proxy to the API, Vitest settings. |
+| `frontend/vite.config.ts` | 846 | Vite build, dev proxy to the API, Vitest settings. |
 | `scripts/build.sh` | 138 | Builds the dashboard into frontend/dist. |
 | `scripts/check.sh` | 877 | Code checks: ruff, bandit, pip-audit, npm audit. |
 | `scripts/dev.sh` | 443 | API with auto-reload plus Vite dev server on :5173. |
 | `scripts/install.sh` | 1,539 | Creates .venv, installs pinned packages, creates .env, installs and builds the dashboard. |
-| `scripts/make_rebuild.py` | 34,115 | Generates REBUILD.md (this document) from a clean commit. |
+| `scripts/make_rebuild.py` | 34,117 | Generates REBUILD.md (this document) from a clean commit. |
 | `scripts/start.sh` | 382 | Starts the app on http://localhost:5230. |
 | `scripts/test.sh` | 348 | Runs backend (pytest) and dashboard (vitest) tests. |
 
@@ -483,90 +486,93 @@ newline after its last line. Fences use four or more backticks, so files that co
 
 ### 9.1 Manifest
 
-<!-- FILES_TOTAL=80 -->
+<!-- FILES_TOTAL=83 -->
 
 | # | Path | Mode | Bytes | SHA-256 |
 |---:|---|---|---:|---|
 | 1 | `.env.example` | 644 | 2095 | `4f24ea80ad27f2e01e12945c53cb3bd68bef41e91de1a88aa5b5d4b2048ec5a0` |
-| 2 | `.gitignore` | 644 | 298 | `14f1cd65b5a6412017b6077503598d8ab958a0f7ea8aa7f860647c3890c6f04d` |
-| 3 | `ARCHITECTURE.md` | 644 | 10824 | `2dc52759ae4bd6e5eb90b35bf705f9f3b86d11b98d31271019509d4e28b86ce0` |
-| 4 | `README.md` | 644 | 19319 | `5cb6f10f1463428677cdd0473f680a4d517780a5a1debb0ad240784d2f67edf0` |
-| 5 | `WINDOWS-11-SETUP.md` | 644 | 9486 | `d0825d50aae6bbaa0f9c05d3ebe1616379dfe6bf3cc86bc9477c57e69769dda4` |
-| 6 | `backend/adjudicator/__init__.py` | 644 | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
-| 7 | `backend/adjudicator/__main__.py` | 644 | 876 | `8b0089ea72b775eda5ac19e59246c398d379cdeadcda74cce9e8a7a676488200` |
-| 8 | `backend/adjudicator/app.py` | 644 | 40203 | `e3f44324a24eb87c34f95f687d6c500c1b909a92cd6ac551581366bd7c101a36` |
-| 9 | `backend/adjudicator/config.py` | 644 | 7018 | `e8107f1f4e9453952ab1eff7eb5bd2e1647fa1089113c5f4841cc1807be5e744` |
-| 10 | `backend/adjudicator/importers.py` | 644 | 14645 | `c2331ca23b918b5aab55dcc16edade1dffb9aacd7bec9045332db55afbdf2472` |
-| 11 | `backend/adjudicator/judge.py` | 644 | 21197 | `19208461d44fceb07499d63f2927ffb802070f63e5d969619fe57332770d3b65` |
-| 12 | `backend/adjudicator/keys.py` | 644 | 3879 | `a105a61577c288348743338aea41d15f88440626944a4606c8f6c9086732efa5` |
-| 13 | `backend/adjudicator/llm/__init__.py` | 644 | 3833 | `e154a75d3a7adf9446e5003e060d7f720648ef2e648d0c65f0e744eecb4b132f` |
-| 14 | `backend/adjudicator/llm/anthropic_llm.py` | 644 | 8244 | `ba620081b6af1f7d5a1e559ae299a5738a9ce74e7662099bd72621bb0a3ca1b6` |
-| 15 | `backend/adjudicator/llm/base.py` | 644 | 10311 | `369ff0261924ac08646452a08f4f48ca1c3856d2f0e3d7de7c7f75dc456095ec` |
-| 16 | `backend/adjudicator/llm/gemini_llm.py` | 644 | 5203 | `82af05f8b0f03115295b4c73661d5433cc3a8dc20b3df4c74466760400fbbb4f` |
-| 17 | `backend/adjudicator/llm/mock_llm.py` | 644 | 9471 | `75f892c9b02f8ef02c44814a5b0059fcbc2ff955b6722c365a316673c8fd1286` |
-| 18 | `backend/adjudicator/llm/openai_llm.py` | 644 | 10543 | `5982737935347d703750c909babccea7ea8544ed970cf78813939effc3ab3f30` |
-| 19 | `backend/adjudicator/modelcfg.py` | 644 | 6197 | `720880ee3bb155de4302329287da1b852af684c24f01185f6ca38ec232d95d4b` |
-| 20 | `backend/adjudicator/pulls.py` | 644 | 12999 | `d7707ef60c323f948a2ee47010e1caa0d003213041acc1cd74f627905dba08f0` |
-| 21 | `backend/adjudicator/remediate.py` | 644 | 19714 | `37f676090312e0aa91797b79ad5d172235de9701ba19b4b949a958274fd7c533` |
-| 22 | `backend/adjudicator/reports.py` | 644 | 5812 | `46434886454ffdf1acde7a0c70ba582512ac271df37b4617438cd7477d717060` |
-| 23 | `backend/adjudicator/repos.py` | 644 | 19559 | `c6a61571c4905a3afac00dbc1ce08f90b2625b407a7e669ed2544d6ddc3fbcdb` |
-| 24 | `backend/adjudicator/store.py` | 644 | 16876 | `2a8643ac12f815137225818d52939431970c18d23f8f8b2a00a1d64f46d0d0ef` |
-| 25 | `backend/bandit.yaml` | 644 | 114 | `5cc4a07a2bbca72f4fe8bc675029842b1b4536b1e68baf725b6af0b2a41944f7` |
-| 26 | `backend/constraints.txt` | 644 | 1563 | `c30260181b7cb46ad95bcdc352c204f20b501a2c5c6ff51cac5bd003a495a13b` |
-| 27 | `backend/pytest.ini` | 644 | 67 | `36b6bda92e5beac2e8d73adfbe995bfa49c35c4a61536c23ad7dcedeebb8a333` |
-| 28 | `backend/requirements-dev.txt` | 644 | 69 | `57ef4f8ba20652e99554f9ed2d271faab7e94a66d9937b81e8caaec2505a6a98` |
-| 29 | `backend/requirements.txt` | 644 | 212 | `16f7d700e7bb474402c20a1ba8a3bb703f107227ab2763dd8350def3d973c8de` |
-| 30 | `backend/ruff.toml` | 644 | 755 | `2ca94a5fda3eba9856bf7ab77ef330bd3715fc98347023cd60d182f480507c6e` |
-| 31 | `backend/tests/conftest.py` | 644 | 1740 | `53480ee82d20f1dcd992685bc99594cc4b0fe4e7f30f2d327e5eea1b1377dbd9` |
-| 32 | `backend/tests/fixtures/gateway/conf/routes.yaml` | 644 | 231 | `d29f584cdfe26d377353dad3fe8cf7b4738aaac39f21a69cb9bf6ab3ad29129d` |
-| 33 | `backend/tests/fixtures/shop-api/app/admin.py` | 644 | 244 | `76bcb76c5ac213b1d07b070eee4f854702a8583f17da33606dcf69edd973e73c` |
-| 34 | `backend/tests/fixtures/shop-api/app/auth.py` | 644 | 202 | `2b6e7f2bd2294ca2d1432c11173e648400d3a624831b93358a58d8b7ff51d1b1` |
-| 35 | `backend/tests/fixtures/shop-api/app/db.py` | 644 | 77 | `02f14c700cb8ecbad4df6605e87508f6ba4d31e6cf81213cf680643e4318a8d0` |
-| 36 | `backend/tests/fixtures/shop-api/app/reports.py` | 644 | 350 | `2e47d975536fa5508bbcd01bea47eeb368112d3b4785f06d3be66d0deafc7441` |
-| 37 | `backend/tests/fixtures/shop-api/app/search.py` | 644 | 345 | `7aabe33a483e566c18336e4ccedf2d79fc9e7793e980f73121e7d69b827bdc97` |
-| 38 | `backend/tests/fixtures/shop-api/app/users.py` | 644 | 369 | `ae5c5f8f7603b0cd68c950f865f82be1fc938981ee1c152656d7f352bdf86aa7` |
-| 39 | `backend/tests/fixtures/shop-api/requirements.txt` | 644 | 13 | `bf1a0a60ff6ca1799418ff00e1d92a728c65f67071216d4786fcc8d5076a7dfe` |
-| 40 | `backend/tests/fixtures/shop-api/tests/test_users.py` | 644 | 120 | `ce8c1a97be194904798b06b15a0d0b9ebc98b76a0ac1aa795dd07941ceee0e9d` |
-| 41 | `backend/tests/test_adapters.py` | 644 | 10536 | `588c8f72b515f93338d40a13b6123d7863eb66ee784083d48111dfa13d1bcea0` |
-| 42 | `backend/tests/test_api.py` | 644 | 10824 | `e5215fbd14bfa68723289fb381921e8c1ac1e28f200775e6f5c0359ef3376c30` |
-| 43 | `backend/tests/test_custom_endpoints.py` | 644 | 21695 | `bbdd99c29ae2e61ddbda047e780b21aee5cd5d3a2996d05f0f7f1b60104d47e0` |
-| 44 | `backend/tests/test_importers.py` | 644 | 5967 | `71727e4984e5796f08e58c3806cf0df2d709fb3b70fbb04bb92d3dc6323bf248` |
-| 45 | `backend/tests/test_judge.py` | 644 | 5492 | `8fcd2ba558302155bcbbce4b6fbeb180cdf8a58be26d18b5df0ff3d08747e91e` |
-| 46 | `backend/tests/test_loop.py` | 644 | 3207 | `1d4d32283efc54a309728ca3b03ade19761f37af1a3ee612645530274a4f0698` |
-| 47 | `backend/tests/test_pulls.py` | 644 | 16654 | `68f197b6f569fe63c1c99fbe17c6e2d26d822092e932216bc63aa7f216463dc9` |
-| 48 | `backend/tests/test_remediate.py` | 644 | 11994 | `026191a7d0a37fd197f564382573a5813e7f5bb7486b3585b8f1087f5cafc410` |
-| 49 | `backend/tests/test_repos.py` | 644 | 4584 | `cdd1db9701e611172c27c92a42cd2eb5dc51420ab8d72618a93d61e302e847b5` |
-| 50 | `backend/tests/test_store.py` | 644 | 770 | `5eba7274d6f40d29c41f60bf019003789a08a008a20152873202b7ac0c692c4c` |
-| 51 | `frontend/index.html` | 644 | 424 | `8823b5ccbf9f1af3aad9eb803758eb0d4d8143f82745c74cc8e6f5a891bf67d5` |
-| 52 | `frontend/package-lock.json` | 644 | 82646 | `4fea7718812358b0da3bde987ae25243974988d5b9db0cad483c21b0fb0e1d44` |
-| 53 | `frontend/package.json` | 644 | 704 | `d5d8748dbe847bbc49d499c14dd4100ccd72df2befa80bfd471e1ec67f5eaad2` |
-| 54 | `frontend/public/favicon.svg` | 644 | 297 | `7fde89325329fc4b51e8c4399fddfe41962b0e59b5b68e135dee3557147ec646` |
-| 55 | `frontend/src/App.test.tsx` | 644 | 17706 | `bdcd1a5e8282c210aa3620f4fdbe0a157a6177e20c371634680b33b4e86e873f` |
-| 56 | `frontend/src/App.tsx` | 644 | 5482 | `b6c5e1e3db1944da5af00027206c95a2da1ba7a907a740439fca598ac27ce5c6` |
-| 57 | `frontend/src/api.ts` | 644 | 5148 | `c9bfd14e09327c4c5514d6014e8d87219702006f0cf76dc1841957f597c3deeb` |
-| 58 | `frontend/src/components/bits.tsx` | 644 | 5759 | `ec1d10e70465243fb780d715948c136009a151599561838ee876cce9036ec6a4` |
-| 59 | `frontend/src/format.ts` | 644 | 1958 | `76d5f4a7783a2e4247b98db05b9cff693c7085fa41e670e87500731e79ad3165` |
-| 60 | `frontend/src/main.tsx` | 644 | 227 | `77aaa85d0a532963cd63d1c6171a833f73b608dd83b4085f855b279dbe922939` |
-| 61 | `frontend/src/pages/FindingPage.tsx` | 644 | 22823 | `a0bb397d6b0f496353941723aca1e5f13956ec917eacd43b082927cc1af1f930` |
-| 62 | `frontend/src/pages/FindingsTab.tsx` | 644 | 18766 | `d1c9db514a33f7f9310b5335aa3538a77839f11d43226da6649cde6c7fe2ba3b` |
-| 63 | `frontend/src/pages/ModelsPage.tsx` | 644 | 22482 | `e3a11ada926e9ca4f20c2a17e1718ce25e6816844d46984912735fb4977f9006` |
-| 64 | `frontend/src/pages/ProjectPage.tsx` | 644 | 2777 | `098686210aceec6582d2d31efdbf867a2ea5dfea5b100f2c5dde949203819178` |
-| 65 | `frontend/src/pages/ScoreboardTab.tsx` | 644 | 4900 | `8c7a3cc50d82798baf6f3f636488c615b55a5e0ca792588fe9627853107f93e7` |
-| 66 | `frontend/src/pages/SetupTab.tsx` | 644 | 10389 | `3ca2970d11fc8468bb8ac79f84de3208ec505c99605ac789b0fc967e22f8117b` |
-| 67 | `frontend/src/styles.css` | 644 | 15867 | `67cb10a3ca598c882679efdf6e8109fde0e11d7eda6e5e203a0e797745d0c947` |
-| 68 | `frontend/src/test/setup.ts` | 644 | 154 | `4c7461e4d5a6d9533c4952a076cf0991a83c9f7271008bba1c980158064812b5` |
-| 69 | `frontend/src/types.ts` | 644 | 8081 | `4c5f90087af54f90cb17a03f3c845f123770d7230d9eac5c7edfc7acc2e2e62d` |
-| 70 | `frontend/tsconfig.app.json` | 644 | 733 | `5d2ed61332e8b2b659bb59c293b1e2ffbc92599e472c65a4b5218ad2dbf902b8` |
-| 71 | `frontend/tsconfig.json` | 644 | 119 | `770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808` |
-| 72 | `frontend/tsconfig.node.json` | 644 | 558 | `d366cc0827139db39c61815f22491bbfda56c654354a42ad7795143d314e45e8` |
-| 73 | `frontend/vite.config.ts` | 644 | 637 | `579357d947d56ac16fc521ab7c144bca7f3cb8f6c8aa38e00351c34d002ab992` |
-| 74 | `scripts/build.sh` | 755 | 138 | `15df6429b1e7f3f6766e1f0db7b5849dae862f9a78a4421bfc8f6a0dc4c42a9d` |
-| 75 | `scripts/check.sh` | 755 | 877 | `f076681c5a66e5ce6c19754b37bba3e9a7ae44cf4961f79e76407c10c12937d1` |
-| 76 | `scripts/dev.sh` | 755 | 443 | `99fbddb6463c7b0b0e8e6d9f9a4d7b84c7ccb5ad3ca6a7dae12d80832466a23f` |
-| 77 | `scripts/install.sh` | 755 | 1539 | `fdc58a8b4cf0aa22f994280e7d3b01c6d9786ab955475c2d89e178dd840ce41f` |
-| 78 | `scripts/make_rebuild.py` | 644 | 34115 | `20e5f1f6a8a5b9276b3c6b15186b9d02c0854e7f2f671629e89ae930dd1f2310` |
-| 79 | `scripts/start.sh` | 755 | 382 | `6d1ba49cf8d31184403c0663022a1cefbebcb5cd6aa870bc13d17c1e8c68624d` |
-| 80 | `scripts/test.sh` | 755 | 348 | `a67c06f84ffdbc7290c8442529689721f72b1d6869ea859624df6490ad9a42e0` |
+| 2 | `.github/workflows/test.yml` | 644 | 1387 | `b7444ea9594d2a1acf466fa09f4a8b5654c7b1511bb31e37e352299037f1c4a4` |
+| 3 | `.gitignore` | 644 | 327 | `b2141d1f7c9a20c1b2e0f4b6c73a9acbea3018f2d6d0eb3070274095644d5192` |
+| 4 | `ARCHITECTURE.md` | 644 | 11247 | `249fc6725da5dbf92673992a238826d426eb53e23cf4eeb04ed490839cdf018d` |
+| 5 | `README.md` | 644 | 20532 | `ac1928d9adedebd714c92ade000a2d17090cbab119c0345269dab6a04967dc4e` |
+| 6 | `WINDOWS-11-SETUP.md` | 644 | 9486 | `d0825d50aae6bbaa0f9c05d3ebe1616379dfe6bf3cc86bc9477c57e69769dda4` |
+| 7 | `backend/adjudicator/__init__.py` | 644 | 0 | `e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855` |
+| 8 | `backend/adjudicator/__main__.py` | 644 | 876 | `8b0089ea72b775eda5ac19e59246c398d379cdeadcda74cce9e8a7a676488200` |
+| 9 | `backend/adjudicator/app.py` | 644 | 41601 | `a0c088cf7dc1b39f40d9708097e759adb8293a3b529e986c55cc821683fc7eb2` |
+| 10 | `backend/adjudicator/config.py` | 644 | 7018 | `e8107f1f4e9453952ab1eff7eb5bd2e1647fa1089113c5f4841cc1807be5e744` |
+| 11 | `backend/adjudicator/importers.py` | 644 | 14645 | `c2331ca23b918b5aab55dcc16edade1dffb9aacd7bec9045332db55afbdf2472` |
+| 12 | `backend/adjudicator/judge.py` | 644 | 21211 | `63373527831269228f85798c817747296e106291791df73d66f5c2d281378e30` |
+| 13 | `backend/adjudicator/keys.py` | 644 | 3879 | `a105a61577c288348743338aea41d15f88440626944a4606c8f6c9086732efa5` |
+| 14 | `backend/adjudicator/llm/__init__.py` | 644 | 3833 | `e154a75d3a7adf9446e5003e060d7f720648ef2e648d0c65f0e744eecb4b132f` |
+| 15 | `backend/adjudicator/llm/anthropic_llm.py` | 644 | 8244 | `ba620081b6af1f7d5a1e559ae299a5738a9ce74e7662099bd72621bb0a3ca1b6` |
+| 16 | `backend/adjudicator/llm/base.py` | 644 | 10311 | `369ff0261924ac08646452a08f4f48ca1c3856d2f0e3d7de7c7f75dc456095ec` |
+| 17 | `backend/adjudicator/llm/gemini_llm.py` | 644 | 5203 | `82af05f8b0f03115295b4c73661d5433cc3a8dc20b3df4c74466760400fbbb4f` |
+| 18 | `backend/adjudicator/llm/mock_llm.py` | 644 | 9471 | `75f892c9b02f8ef02c44814a5b0059fcbc2ff955b6722c365a316673c8fd1286` |
+| 19 | `backend/adjudicator/llm/openai_llm.py` | 644 | 10543 | `5982737935347d703750c909babccea7ea8544ed970cf78813939effc3ab3f30` |
+| 20 | `backend/adjudicator/modelcfg.py` | 644 | 6197 | `720880ee3bb155de4302329287da1b852af684c24f01185f6ca38ec232d95d4b` |
+| 21 | `backend/adjudicator/pulls.py` | 644 | 17411 | `c9fd789564b4e1ab9194654c2000128b29ed5ebd7fbfec361eb539f489deb227` |
+| 22 | `backend/adjudicator/remediate.py` | 644 | 19714 | `37f676090312e0aa91797b79ad5d172235de9701ba19b4b949a958274fd7c533` |
+| 23 | `backend/adjudicator/reports.py` | 644 | 5812 | `46434886454ffdf1acde7a0c70ba582512ac271df37b4617438cd7477d717060` |
+| 24 | `backend/adjudicator/repos.py` | 644 | 21704 | `cd9cfaf8a159f96899201f3d929ebfaed2fbd7f07b8a2cb6e562cbd630fadcd7` |
+| 25 | `backend/adjudicator/store.py` | 644 | 18064 | `a1c672fdeba0c69adb1079686652884c6cd1474e36f1b0236ea56e31f7e3f0f5` |
+| 26 | `backend/bandit.yaml` | 644 | 114 | `5cc4a07a2bbca72f4fe8bc675029842b1b4536b1e68baf725b6af0b2a41944f7` |
+| 27 | `backend/constraints.txt` | 644 | 1703 | `8844eaa8554c8d859c79962bfa8e97ce9548dac5963e56d99bde5040b01318d0` |
+| 28 | `backend/pytest.ini` | 644 | 210 | `60771b829175d935955f6a70f234f7c5d26c804399fa1d03276e308051e7a4b7` |
+| 29 | `backend/requirements-dev.txt` | 644 | 101 | `7243c5ca7b041452d0136356797e8d6b287ad5f5caaf82fcd86bc9348a5b0746` |
+| 30 | `backend/requirements.txt` | 644 | 212 | `16f7d700e7bb474402c20a1ba8a3bb703f107227ab2763dd8350def3d973c8de` |
+| 31 | `backend/ruff.toml` | 644 | 755 | `2ca94a5fda3eba9856bf7ab77ef330bd3715fc98347023cd60d182f480507c6e` |
+| 32 | `backend/tests/conftest.py` | 644 | 1740 | `53480ee82d20f1dcd992685bc99594cc4b0fe4e7f30f2d327e5eea1b1377dbd9` |
+| 33 | `backend/tests/features/workflows.feature` | 644 | 3936 | `1445121f6ef18e27259e38f4737f1d044b85ff8bb010323fd0dd1b7040ef1216` |
+| 34 | `backend/tests/fixtures/gateway/conf/routes.yaml` | 644 | 231 | `d29f584cdfe26d377353dad3fe8cf7b4738aaac39f21a69cb9bf6ab3ad29129d` |
+| 35 | `backend/tests/fixtures/shop-api/app/admin.py` | 644 | 244 | `76bcb76c5ac213b1d07b070eee4f854702a8583f17da33606dcf69edd973e73c` |
+| 36 | `backend/tests/fixtures/shop-api/app/auth.py` | 644 | 202 | `2b6e7f2bd2294ca2d1432c11173e648400d3a624831b93358a58d8b7ff51d1b1` |
+| 37 | `backend/tests/fixtures/shop-api/app/db.py` | 644 | 77 | `02f14c700cb8ecbad4df6605e87508f6ba4d31e6cf81213cf680643e4318a8d0` |
+| 38 | `backend/tests/fixtures/shop-api/app/reports.py` | 644 | 350 | `2e47d975536fa5508bbcd01bea47eeb368112d3b4785f06d3be66d0deafc7441` |
+| 39 | `backend/tests/fixtures/shop-api/app/search.py` | 644 | 345 | `7aabe33a483e566c18336e4ccedf2d79fc9e7793e980f73121e7d69b827bdc97` |
+| 40 | `backend/tests/fixtures/shop-api/app/users.py` | 644 | 369 | `ae5c5f8f7603b0cd68c950f865f82be1fc938981ee1c152656d7f352bdf86aa7` |
+| 41 | `backend/tests/fixtures/shop-api/requirements.txt` | 644 | 13 | `bf1a0a60ff6ca1799418ff00e1d92a728c65f67071216d4786fcc8d5076a7dfe` |
+| 42 | `backend/tests/fixtures/shop-api/tests/test_users.py` | 644 | 120 | `ce8c1a97be194904798b06b15a0d0b9ebc98b76a0ac1aa795dd07941ceee0e9d` |
+| 43 | `backend/tests/test_adapters.py` | 644 | 10536 | `588c8f72b515f93338d40a13b6123d7863eb66ee784083d48111dfa13d1bcea0` |
+| 44 | `backend/tests/test_api.py` | 644 | 10824 | `e5215fbd14bfa68723289fb381921e8c1ac1e28f200775e6f5c0359ef3376c30` |
+| 45 | `backend/tests/test_custom_endpoints.py` | 644 | 21695 | `bbdd99c29ae2e61ddbda047e780b21aee5cd5d3a2996d05f0f7f1b60104d47e0` |
+| 46 | `backend/tests/test_importers.py` | 644 | 5967 | `71727e4984e5796f08e58c3806cf0df2d709fb3b70fbb04bb92d3dc6323bf248` |
+| 47 | `backend/tests/test_judge.py` | 644 | 5492 | `8fcd2ba558302155bcbbce4b6fbeb180cdf8a58be26d18b5df0ff3d08747e91e` |
+| 48 | `backend/tests/test_loop.py` | 644 | 3207 | `1d4d32283efc54a309728ca3b03ade19761f37af1a3ee612645530274a4f0698` |
+| 49 | `backend/tests/test_pulls.py` | 644 | 22579 | `1416eb904d56ff9b98633b275fde5e239b64d9a05fcddc1fbfa95b11d53e1942` |
+| 50 | `backend/tests/test_remediate.py` | 644 | 11994 | `026191a7d0a37fd197f564382573a5813e7f5bb7486b3585b8f1087f5cafc410` |
+| 51 | `backend/tests/test_repos.py` | 644 | 7154 | `5ef0b0506a6a5b8fee2a4c182214b4a5af94450b705815e0a67e8c421878aa66` |
+| 52 | `backend/tests/test_store.py` | 644 | 1955 | `d3a60963da4ae4c4efe8281f4ef9ca26f754a9b243c4fa8891a9b43b0e801d20` |
+| 53 | `backend/tests/test_workflows.py` | 644 | 23887 | `1c95df50487adbbb88d1a11ed750d1e38bb50ec93808ac3f0293a347f9b1a200` |
+| 54 | `frontend/index.html` | 644 | 424 | `8823b5ccbf9f1af3aad9eb803758eb0d4d8143f82745c74cc8e6f5a891bf67d5` |
+| 55 | `frontend/package-lock.json` | 644 | 87913 | `f772f9042ddd1e4fff1c451da6c1be4b8794856bd856025589674a97e05df4d7` |
+| 56 | `frontend/package.json` | 644 | 786 | `26f3ef82b983223052cfb8b1493ea1b5bd99db855a275230c72382d6a1d1afb1` |
+| 57 | `frontend/public/favicon.svg` | 644 | 297 | `7fde89325329fc4b51e8c4399fddfe41962b0e59b5b68e135dee3557147ec646` |
+| 58 | `frontend/src/App.test.tsx` | 644 | 24792 | `953623919c8248278a8e78441bb7ab3c4119d3b71d8c9bf5953109d97afe781b` |
+| 59 | `frontend/src/App.tsx` | 644 | 5482 | `b6c5e1e3db1944da5af00027206c95a2da1ba7a907a740439fca598ac27ce5c6` |
+| 60 | `frontend/src/api.ts` | 644 | 5286 | `4e4f206e4cbb00562f4f904704b54f2de0edf26fe8b90796586c44a97c455321` |
+| 61 | `frontend/src/components/bits.tsx` | 644 | 5759 | `ec1d10e70465243fb780d715948c136009a151599561838ee876cce9036ec6a4` |
+| 62 | `frontend/src/format.ts` | 644 | 1958 | `76d5f4a7783a2e4247b98db05b9cff693c7085fa41e670e87500731e79ad3165` |
+| 63 | `frontend/src/main.tsx` | 644 | 227 | `77aaa85d0a532963cd63d1c6171a833f73b608dd83b4085f855b279dbe922939` |
+| 64 | `frontend/src/pages/FindingPage.tsx` | 644 | 23401 | `87602b911ad2cd579e5f0503c1899b4b203ab5baa162537b754cbe2a3ed45129` |
+| 65 | `frontend/src/pages/FindingsTab.tsx` | 644 | 18766 | `d1c9db514a33f7f9310b5335aa3538a77839f11d43226da6649cde6c7fe2ba3b` |
+| 66 | `frontend/src/pages/ModelsPage.tsx` | 644 | 22482 | `e3a11ada926e9ca4f20c2a17e1718ce25e6816844d46984912735fb4977f9006` |
+| 67 | `frontend/src/pages/ProjectPage.tsx` | 644 | 2777 | `098686210aceec6582d2d31efdbf867a2ea5dfea5b100f2c5dde949203819178` |
+| 68 | `frontend/src/pages/ScoreboardTab.tsx` | 644 | 4900 | `8c7a3cc50d82798baf6f3f636488c615b55a5e0ca792588fe9627853107f93e7` |
+| 69 | `frontend/src/pages/SetupTab.tsx` | 644 | 10389 | `3ca2970d11fc8468bb8ac79f84de3208ec505c99605ac789b0fc967e22f8117b` |
+| 70 | `frontend/src/styles.css` | 644 | 15867 | `67cb10a3ca598c882679efdf6e8109fde0e11d7eda6e5e203a0e797745d0c947` |
+| 71 | `frontend/src/test/setup.ts` | 644 | 154 | `4c7461e4d5a6d9533c4952a076cf0991a83c9f7271008bba1c980158064812b5` |
+| 72 | `frontend/src/types.ts` | 644 | 8221 | `4a158208cddb7dad428b78c1765b49c068bbaa6b8ee0f587d432c064e9ff8bf7` |
+| 73 | `frontend/tsconfig.app.json` | 644 | 733 | `5d2ed61332e8b2b659bb59c293b1e2ffbc92599e472c65a4b5218ad2dbf902b8` |
+| 74 | `frontend/tsconfig.json` | 644 | 119 | `770b4140bbb581e2dfd9ea9946ffc9c75a1d86ba7d2db5f77c83e37cbdf9d808` |
+| 75 | `frontend/tsconfig.node.json` | 644 | 558 | `d366cc0827139db39c61815f22491bbfda56c654354a42ad7795143d314e45e8` |
+| 76 | `frontend/vite.config.ts` | 644 | 846 | `f8cb857ee2e6f08ecfc79321c73bdbac100682e56018579f2a8737d75efcffe8` |
+| 77 | `scripts/build.sh` | 755 | 138 | `15df6429b1e7f3f6766e1f0db7b5849dae862f9a78a4421bfc8f6a0dc4c42a9d` |
+| 78 | `scripts/check.sh` | 755 | 877 | `f076681c5a66e5ce6c19754b37bba3e9a7ae44cf4961f79e76407c10c12937d1` |
+| 79 | `scripts/dev.sh` | 755 | 443 | `99fbddb6463c7b0b0e8e6d9f9a4d7b84c7ccb5ad3ca6a7dae12d80832466a23f` |
+| 80 | `scripts/install.sh` | 755 | 1539 | `fdc58a8b4cf0aa22f994280e7d3b01c6d9786ab955475c2d89e178dd840ce41f` |
+| 81 | `scripts/make_rebuild.py` | 644 | 34117 | `8bbfdc9e1b9867bbd69befedfdbd6a181500ce96775acdab9b5c9032c44b4e50` |
+| 82 | `scripts/start.sh` | 755 | 382 | `6d1ba49cf8d31184403c0663022a1cefbebcb5cd6aa870bc13d17c1e8c68624d` |
+| 83 | `scripts/test.sh` | 755 | 348 | `a67c06f84ffdbc7290c8442529689721f72b1d6869ea859624df6490ad9a42e0` |
 
 ### 9.2 Files
 
@@ -630,9 +636,63 @@ ENABLE_MOCK_MODELS=0
 ````
 <!-- /FILE -->
 
+#### `.github/workflows/test.yml`
+
+<!-- FILE path=".github/workflows/test.yml" bytes=1387 sha256=b7444ea9594d2a1acf466fa09f4a8b5654c7b1511bb31e37e352299037f1c4a4 mode=644 -->
+````yaml
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/constraints.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install backend dependencies
+        run: python -m pip install -r backend/requirements-dev.txt -c backend/constraints.txt
+      - name: Ruff
+        run: ruff check backend
+      - name: Bandit
+        working-directory: backend
+        run: bandit -q -c bandit.yaml -r adjudicator
+      - name: Install dashboard dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Build dashboard
+        working-directory: frontend
+        run: npm run build
+      - name: Backend tests and coverage
+        working-directory: backend
+        env:
+          ADJ_REQUIRE_DASHBOARD: '1'
+        run: python -m pytest -q --cov=adjudicator --cov-report=term-missing --cov-fail-under=88
+      - name: Dashboard tests and coverage
+        working-directory: frontend
+        run: npm run test:coverage
+````
+<!-- /FILE -->
+
 #### `.gitignore`
 
-<!-- FILE path=".gitignore" bytes=298 sha256=14f1cd65b5a6412017b6077503598d8ab958a0f7ea8aa7f860647c3890c6f04d mode=644 -->
+<!-- FILE path=".gitignore" bytes=327 sha256=b2141d1f7c9a20c1b2e0f4b6c73a9acbea3018f2d6d0eb3070274095644d5192 mode=644 -->
 ````gitignore
 # Secrets and local settings: never commit
 .env
@@ -647,8 +707,10 @@ data/
 __pycache__/
 *.pyc
 .pytest_cache/
+.coverage
 node_modules/
 frontend/dist/
+frontend/coverage/
 .DS_Store
 
 # Left behind by a rebuild from REBUILD.md
@@ -658,7 +720,7 @@ frontend/dist/
 
 #### `ARCHITECTURE.md`
 
-<!-- FILE path="ARCHITECTURE.md" bytes=10824 sha256=2dc52759ae4bd6e5eb90b35bf705f9f3b86d11b98d31271019509d4e28b86ce0 mode=644 -->
+<!-- FILE path="ARCHITECTURE.md" bytes=11247 sha256=249fc6725da5dbf92673992a238826d426eb53e23cf4eeb04ed490839cdf018d mode=644 -->
 ````markdown
 # AppSec Adjudicator: architecture
 
@@ -728,7 +790,7 @@ It runs on your own computer: a FastAPI backend and a React dashboard at http://
 - **Secrets stay on the server.**
   - **Where they live:** API keys come only from the environment or `.env`. They never reach the browser and are masked in errors.
   - **GitHub access:** `GITHUB_TOKEN` is sent as an HTTP header for one clone, given to git in its environment (`GIT_CONFIG_PARAMETERS`), not on its command line. It is never written into the URL or `.git/config`.
-  - **Pull requests:** `GITHUB_PR_TOKEN`, a separate token with write access, is used only by `pulls.py` when the person clicks **Open pull request**. It is sent the same way, for git and the REST API. Each pull request is checked against the repository the fix was written for (its id and address, recorded in `targets`), so a same-named repository added later never receives it. API calls verify certificates against the system's store (and `SSL_CERT_FILE`) plus certifi's bundle.
+  - **Pull requests:** `GITHUB_PR_TOKEN`, a separate token with write access, is used only by `pulls.py` when the person clicks **Open pull request** on a fix they accepted. The server refuses a fix that isn't accepted, one the reviewer didn't approve unless the person confirms it, and one that changes files CI, build tools or test runners execute, or that control access (`pulls.sensitive_paths`), unless the person approved each of them by name. The pull request is always a draft: if GitHub refuses a draft, the branch stays pushed and no ready pull request is opened. It is sent the same way, for git and the REST API. Each pull request is checked against the repository the fix was written for (its id and address, recorded in `targets`), so a same-named repository added later never receives it. API calls verify certificates against the system's store (and `SSL_CERT_FILE`) plus certifi's bundle.
 - **Local-only web app.** It listens on 127.0.0.1 and checks the Host header, which blocks DNS rebinding. Changes must come from its own pages with JSON. It sends a strict CSP. The SQLite database is readable only by your account.
 
 ## Data model (SQLite)
@@ -785,7 +847,7 @@ Stored in the `remediations` table: status, outcome, the fix, patches, review, r
 
 #### `README.md`
 
-<!-- FILE path="README.md" bytes=19319 sha256=5cb6f10f1463428677cdd0473f680a4d517780a5a1debb0ad240784d2f67edf0 mode=644 -->
+<!-- FILE path="README.md" bytes=20532 sha256=ac1928d9adedebd714c92ade000a2d17090cbab119c0345269dab6a04967dc4e mode=644 -->
 ````markdown
 # AppSec Adjudicator
 
@@ -996,7 +1058,7 @@ If a path doesn't match exactly, the app finds the file by its path ending, even
 
 ## Security and privacy
 
-- **Fixes are proposals.** The app never writes to the cloned code. It pushes only when you click **Open pull request** and confirm, and then only to a new branch, through a draft pull request that nobody has merged. It never force-pushes, never pushes to an existing branch and never merges. Review every change and run the repository's tests before merging it.
+- **Fixes are proposals.** The app never writes to the cloned code. It pushes only for a fix you accepted, when you click **Open pull request** and confirm, and then only to a new branch, through a draft pull request that nobody has merged. If the repository can't take draft pull requests, it pushes the branch and leaves opening one to you. A fix the reviewer model didn't approve needs a second confirmation, and a fix that changes files CI, build tools or test runners execute (`.github/`, CI config, `Makefile`, `package.json`, `conftest.py`, test files, setup and build scripts) or that control access needs each of those files approved by name, because pushing the branch can run them in CI with its secrets. It never force-pushes, never pushes to an existing branch and never merges. Review every change and run the repository's tests before merging it.
 - **Pull requests apply exactly what you reviewed.** The app fetches the commit the fix was written against into a temporary folder, applies the patch shown on the page with `git apply` (refusing if it no longer fits), commits it and pushes the branch. Hooks are disabled, and the folder is deleted afterwards. Model-written text in the pull request can't notify people: `@` mentions are neutralised.
 - **Your code goes to the model provider.** The judges and the remediator send the code they read to the provider you chose. Use providers your organisation approves for source code. A model on your own network, such as an in-house API, Ollama or vLLM, keeps code there.
 - **Keys stay in `.env`.** Keys typed into the dashboard are written to `.env` (mode 600), never to the database, and never returned by the API. Each model's key is sent only to that model's address, and a custom model can't use the built-in providers' keys or `GITHUB_TOKEN`. Errors are scrubbed of every loaded key, whatever its format.
@@ -1037,6 +1099,19 @@ The tests use built-in mock models and local fake provider servers, so they neve
 - each provider adapter through its real SDK,
 - the full API flow, including the local-only protections and that keys never appear in responses,
 - the dashboard.
+
+Backend behavior scenarios live in `backend/tests/features/` and run with the rest of pytest; the dashboard's
+Given/When/Then scenarios run in Vitest. Build the dashboard first to run the packaged-app scenario locally:
+
+```bash
+(cd frontend && npm run build)
+(cd backend && ADJ_REQUIRE_DASHBOARD=1 ../.venv/bin/python -m pytest -q --cov=adjudicator --cov-report=term-missing --cov-fail-under=88)
+(cd frontend && npm run test:coverage)
+```
+
+GitHub Actions runs lint, the dashboard build, and both test suites on pushes and pull requests, enforcing 88%
+backend and 64% dashboard line coverage. The packaged-app scenario is required there and checks the served
+assets and real local API without launching a browser.
 
 ## Code checks
 
@@ -1340,7 +1415,7 @@ if __name__ == "__main__":
 
 #### `backend/adjudicator/app.py`
 
-<!-- FILE path="backend/adjudicator/app.py" bytes=40203 sha256=e3f44324a24eb87c34f95f687d6c500c1b909a92cd6ac551581366bd7c101a36 mode=644 -->
+<!-- FILE path="backend/adjudicator/app.py" bytes=41601 sha256=a0c088cf7dc1b39f40d9708097e759adb8293a3b529e986c55cc821683fc7eb2 mode=644 -->
 ````python
 """AppSec Adjudicator API and dashboard server."""
 
@@ -1458,6 +1533,10 @@ class DecisionBody(BaseModel):
 
 class PullRequestBody(BaseModel):
     repo: str = Field(min_length=1, max_length=200)
+    # Files that CI or build tools run, or that control access, the person approved by name (see pulls.sensitive_paths).
+    approved_paths: list[str] = Field(default_factory=list, max_length=200)
+    # The person confirmed opening a pull request for a fix the reviewer model didn't approve.
+    confirm_unreviewed: bool = False
 
 
 class ReviewBody(BaseModel):
@@ -1560,6 +1639,10 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                 "challenger": model_view(challenger) if challenger else None,
                 "remediator": model_view(remediator) if remediator else None,
                 "repos": repos, "warnings": warnings}
+
+    def remediation_view(rem: dict) -> dict:
+        patches = (rem.get("data") or {}).get("patches") or {}
+        return {**rem, "sensitive_paths": {repo: pulls.sensitive_paths(p) for repo, p in patches.items()}}
 
     def check_model(model_id: str | None) -> None:
         if model_id and not store.model(model_id):
@@ -1685,7 +1768,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
                                                        "Check in.", [finish])
             r = await llm.run_loop(conv, lambda n, a: "", finish, max_tool_calls=0)
         except LLMError as e:
-            return {"ok": False, "error": str(e)}
+            return {"ok": False, "error": llm.redact(e)}
         return {"ok": True, "seconds": round(r.seconds, 1), "usage": r.usage.as_dict(), "notes": r.notes}
 
     # ---------- projects ----------
@@ -1856,7 +1939,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     def get_finding(fid: str):
         f = get("Finding", fid, store.finding)
         return {**f, "adjudications": store.adjudications_for(fid), "review": store.review(fid),
-                "remediations": store.remediations_for(fid)}
+                "remediations": [remediation_view(r) for r in store.remediations_for(fid)]}
 
     @app.delete("/api/findings/{fid}")
     def delete_finding(fid: str):
@@ -2012,7 +2095,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
 
     @app.get("/api/remediations/{rem_id}")
     def get_remediation(rem_id: str):
-        return get("Remediation", rem_id, store.remediation)
+        return remediation_view(get("Remediation", rem_id, store.remediation))
 
     @app.get("/api/remediations/{rem_id}/patch")
     def download_patch(rem_id: str, repo: str):
@@ -2029,8 +2112,11 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     @app.put("/api/remediations/{rem_id}/decision")
     def decide(rem_id: str, body: DecisionBody):
         get("Remediation", rem_id, store.remediation)
+        if any(k.startswith(f"{rem_id}:") for k in opening):
+            raise HTTPException(409, "A pull request for this fix is being opened. Change the decision after "
+                                     "it's done.")
         store.update_remediation(rem_id, decision=body.decision, decision_note=body.note.strip())
-        return store.remediation(rem_id)
+        return remediation_view(store.remediation(rem_id))
 
     @app.post("/api/remediations/{rem_id}/pull-request")
     async def pull_request(rem_id: str, body: PullRequestBody):
@@ -2041,9 +2127,19 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
             raise HTTPException(400, "This fix isn't finished")
         if rem.get("decision") == "rejected":
             raise HTTPException(400, "You rejected this fix. Clear the decision to open a pull request for it.")
+        if rem.get("decision") != "accepted":
+            raise HTTPException(400, "Review the changes and accept this fix before opening a pull request for it.")
         patch = data["patches"].get(body.repo)
         if not patch:
             raise HTTPException(404, "This fix doesn't change that repository")
+        if rem.get("outcome") != "approved" and not body.confirm_unreviewed:
+            raise HTTPException(400, "The reviewer didn't approve this fix. Confirm that you want a pull request "
+                                     "for it anyway.")
+        unapproved = [p for p in pulls.sensitive_paths(patch) if p not in set(body.approved_paths)]
+        if unapproved:
+            raise HTTPException(400, "This fix changes files that CI or build tools can run, or that control "
+                                     "access: " + ", ".join(unapproved)[:300]
+                                     + ". Approve each of them to open a pull request.")
         if (data.get("pull_requests") or {}).get(body.repo):
             raise HTTPException(409, "A pull request is already open for this fix: "
                                      + data["pull_requests"][body.repo]["url"])
@@ -2082,7 +2178,7 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
         fresh = latest.get("data") or data
         fresh["pull_requests"] = {**(fresh.get("pull_requests") or {}), body.repo: pr}
         store.update_remediation(rem_id, data=fresh)
-        return store.remediation(rem_id)
+        return remediation_view(store.remediation(rem_id))
 
     @app.get("/api/projects/{pid}/scoreboard")
     def scoreboard(pid: str):
@@ -2094,13 +2190,8 @@ def create_app(settings: Settings | None = None, *, store: Store | None = None) 
     @app.get("/api/projects/{pid}/report.{fmt}")
     def report(pid: str, fmt: str):
         p = project_view(get("Project", pid, store.project))
-        rows = []
-        for f in store.findings(pid):
-            full = store.finding(f["id"])
-            adj = store.adjudications_for(f["id"])
-            rems = store.remediations_for(f["id"])
-            rows.append({"finding": full, "summary": f, "adjudication": adj[0] if adj else None,
-                         "review": store.review(f["id"]), "remediation": rems[0] if rems else None})
+        details = store.report_details(pid)
+        rows = [{**details[f["id"]], "summary": f} for f in store.findings(pid)]
         if fmt == "json":
             body, media = reports.to_json(p, rows), "application/json"
         elif fmt == "md":
@@ -2646,7 +2737,7 @@ def parse_xlsx(data: bytes, default_repo: str = "") -> tuple[list[dict], list[st
 
 #### `backend/adjudicator/judge.py`
 
-<!-- FILE path="backend/adjudicator/judge.py" bytes=21197 sha256=19208461d44fceb07499d63f2927ffb802070f63e5d969619fe57332770d3b65 mode=644 -->
+<!-- FILE path="backend/adjudicator/judge.py" bytes=21211 sha256=63373527831269228f85798c817747296e106291791df73d66f5c2d281378e30 mode=644 -->
 ````python
 """Adjudicating a finding: context, prompts, the champion and challenger investigations, the rebuttal round and
 the consensus. Also the free-text importer and the champion/challenger scoreboard."""
@@ -2946,7 +3037,7 @@ async def adjudicate(finding: dict, project: dict, champion: dict, challenger: d
                                progress=lambda s: progress(f"{role}: {s}"))
             results[role] = _result(profile, role, r)
         except LLMError as e:
-            results[role] = _result(profile, role, None, str(e))
+            results[role] = _result(profile, role, None, llm.redact(e))
 
     await progress("Champion and challenger are investigating")
     await asyncio.gather(*(first(role, p) for role, p in roles.items()))
@@ -2971,7 +3062,7 @@ async def adjudicate(finding: dict, project: dict, champion: dict, challenger: d
                 for k in ("input_tokens", "output_tokens", "cache_read_tokens"):
                     results[role]["usage"][k] = results[role]["usage"].get(k, 0) + r.usage.as_dict()[k]
             except LLMError as e:
-                results[role]["rebuttal"] = {"initial": initial[role], "verdict": None, "error": str(e)}
+                results[role]["rebuttal"] = {"initial": initial[role], "verdict": None, "error": llm.redact(e)}
 
         await asyncio.gather(second("champion", "challenger"), second("challenger", "champion"))
 
@@ -4295,7 +4386,7 @@ def warnings(m: dict, settings) -> list[str]:
 
 #### `backend/adjudicator/pulls.py`
 
-<!-- FILE path="backend/adjudicator/pulls.py" bytes=12999 sha256=d7707ef60c323f948a2ee47010e1caa0d003213041acc1cd74f627905dba08f0 mode=644 -->
+<!-- FILE path="backend/adjudicator/pulls.py" bytes=17411 sha256=c9fd789564b4e1ab9194654c2000128b29ed5ebd7fbfec361eb539f489deb227 mode=644 -->
 ````python
 """Opening a pull request for a reviewed fix.
 
@@ -4335,6 +4426,77 @@ PROTOCOLS = ["-c", "protocol.allow=never", "-c", "protocol.https.allow=always"]
 
 class PullError(Exception):
     """A problem to show the user (already free of secrets)."""
+
+
+# Files that CI, build tools or test runners execute, or that control access. A fix that changes one opens a
+# pull request only when the person approves that file by name: pushing a branch can run it in CI.
+SENSITIVE_DIRS = (".github", ".gitlab", ".circleci", ".buildkite", ".husky", ".devcontainer", ".vscode", ".idea",
+                  ".githooks", ".azure-pipelines", ".teamcity", ".config")
+SENSITIVE_NAMES = frozenset({
+    ".gitlab-ci.yml", "jenkinsfile", ".travis.yml", "azure-pipelines.yml", "bitbucket-pipelines.yml", ".drone.yml",
+    "appveyor.yml", ".appveyor.yml", "cloudbuild.yaml", "cloudbuild.yml", "buildspec.yml", "codeowners",
+    ".pre-commit-config.yaml", ".gitattributes", ".gitmodules",
+    "makefile", "gnumakefile", "justfile", "taskfile.yml", "rakefile", "gemfile", "build.rs", "cargo.toml",
+    "package.json", ".npmrc", ".yarnrc", ".yarnrc.yml", "pnpm-workspace.yaml", "lerna.json", "nx.json",
+    "conftest.py", "setup.py", "setup.cfg", "pyproject.toml", "tox.ini", "noxfile.py", "pytest.ini",
+    "manifest.in", "requirements.txt", "pipfile",
+    "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "gradlew",
+    "gradle.properties", "build.xml", "build.sbt", "go.mod", "cmakelists.txt", "meson.build", "bazel", "build",
+    "build.bazel", "workspace", "workspace.bazel", "module.bazel", "dockerfile", "procfile", "vercel.json",
+    "netlify.toml", "fly.toml", "app.yaml", "serverless.yml",
+})
+SENSITIVE_SUFFIXES = (".mk", ".sh", ".bash", ".ps1", ".bat", ".cmd", ".gradle", ".dockerfile", ".bzl")
+SENSITIVE_PREFIXES = ("dockerfile", "docker-compose", "compose.", "vite.config", "webpack.config", "rollup.config",
+                      "babel.config", ".babelrc", "jest.config", "vitest.config", "karma.conf", ".eslintrc",
+                      "eslint.config", "requirements")
+SENSITIVE_DIR_NAMES = frozenset({"scripts", "script", "bin", "ci", ".ci", "hooks", "deploy", "infra", "terraform",
+                                 "test", "tests", "testing", "__tests__", "spec", "specs", "e2e"})
+# Test runners in CI execute these wherever they are.
+TEST_STEMS = ("test_", "test.", "tests.")
+TEST_STEM_ENDS = ("_test", "_tests", "-test", "-tests", ".test", ".spec", "_spec", "-spec")
+AUTH_WORDS = ("auth", "login", "session", "permission", "password", "credential", "secret", "token", "acl",
+              "rbac", "oauth", "saml", "sso", "jwt", "security")
+DIFF_HEADER = re.compile(r"^(?:--- a/|\+\+\+ b/|rename from |rename to |copy from |copy to )(.+?)\t?$")
+
+
+def changed_paths(patch: str) -> list[str]:
+    """Every path a git-style patch touches, read from its file headers (never from changed lines)."""
+    paths: list[str] = []
+    header = False
+    for line in patch.split("\n"):             # git splits only on newlines; splitlines() also splits on U+2028
+        if line.startswith("diff --git "):
+            header = True
+            rest = line[len("diff --git "):]
+            half = (len(rest) - 1) // 2
+            for side, prefix in ((rest[:half], "a/"), (rest[half + 1:], "b/")):
+                if side.startswith(prefix):
+                    paths.append(side[2:])
+            continue
+        if line.startswith("@@"):
+            header = False
+        elif header and (m := DIFF_HEADER.match(line)):
+            paths.append(m.group(1))
+    return list(dict.fromkeys(p for p in paths if p and p != "/dev/null"))
+
+
+def is_sensitive(path: str) -> bool:
+    parts = [p.strip().lower() for p in path.replace("\\", "/").split("/") if p.strip()]
+    if not parts:
+        return False
+    name, dirs = parts[-1], parts[:-1]
+    if any(d in SENSITIVE_DIRS or d in SENSITIVE_DIR_NAMES for d in dirs):
+        return True
+    stem = name.rsplit(".", 1)[0]
+    if stem in ("test", "tests") or (stem + ".").startswith(TEST_STEMS) or stem.endswith(TEST_STEM_ENDS):
+        return True
+    if name in SENSITIVE_NAMES or name.endswith(SENSITIVE_SUFFIXES) or name.startswith(SENSITIVE_PREFIXES):
+        return True
+    return any(w in p for p in parts for w in AUTH_WORDS)
+
+
+def sensitive_paths(patch: str) -> list[str]:
+    """The files in a patch that need the person's approval by name before they're pushed."""
+    return [p for p in changed_paths(patch) if is_sensitive(p)]
 
 
 def api_base(host: str) -> str:
@@ -4544,8 +4706,10 @@ async def open_pull_request(*, url: str, ref: str, base_commit: str, patch: str,
                "maintainer_can_modify": True}
     status, pr = await _api("POST", f"/repos/{owner}/{name}/pulls", token, host, request)
     if status == 422 and "draft" in _message(pr).lower():
-        # Draft pull requests aren't available for private repositories on some GitHub plans.
-        status, pr = await _api("POST", f"/repos/{owner}/{name}/pulls", token, host, {**request, "draft": False})
+        # Never fall back to a ready pull request: that's for the person to choose on GitHub.
+        raise PullError(f"The branch {branch} was pushed, but {owner}/{name} doesn't support draft pull requests, "
+                        "so none was opened. Review the branch and open a pull request from it on GitHub if you "
+                        "want one.")
     if status != 201:
         raise PullError(f"The branch {branch} was pushed, but GitHub didn't open the pull request "
                         f"({status}: {_message(pr)}). Open it from the branch on GitHub.")
@@ -5049,7 +5213,7 @@ def to_markdown(project: dict, rows: list[dict]) -> str:
 
 #### `backend/adjudicator/repos.py`
 
-<!-- FILE path="backend/adjudicator/repos.py" bytes=19559 sha256=c6a61571c4905a3afac00dbc1ce08f90b2625b407a7e669ed2544d6ddc3fbcdb mode=644 -->
+<!-- FILE path="backend/adjudicator/repos.py" bytes=21704 sha256=cd9cfaf8a159f96899201f3d929ebfaed2fbd7f07b8a2cb6e562cbd630fadcd7 mode=644 -->
 ````python
 """Cloning repositories and the read-only code tools the judges use.
 
@@ -5067,6 +5231,7 @@ import os
 import re
 import shutil
 from collections import Counter
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -5351,6 +5516,7 @@ class Workspace:
             pattern = re.compile(query if regex else re.escape(query), re.IGNORECASE)
         except re.error as e:
             raise RepoError(f"Invalid regular expression: {e}") from None
+        prefilter = _file_prefilter(query, pattern, regex)
         names = [self.repo(repo).name] if repo else list(self.repos)
         hits: list[str] = []
         scanned = 0
@@ -5362,6 +5528,8 @@ class Workspace:
                 p = r.root / rel
                 scanned += 1
                 try:
+                    if prefilter and not prefilter(p):
+                        continue
                     with p.open("r", errors="replace") as f:
                         for i, line in enumerate(f, 1):
                             if pattern.search(line[:2000]):
@@ -5377,14 +5545,18 @@ class Workspace:
         if not re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]{0,100}", symbol or ""):
             raise RepoError("Give a single identifier, for example getUserById")
         pats = [re.compile(p.format(n=re.escape(symbol))) for p in DEF_PATTERNS]
+        needle = symbol.encode()
         names = [self.repo(repo).name] if repo else list(self.repos)
         hits = []
         for n in names:
             for rel in self.files(n):
                 if Path(rel).suffix.lower() not in LANGUAGES:
                     continue
+                path = self.repos[n].root / rel
                 try:
-                    with (self.repos[n].root / rel).open("r", errors="replace") as f:
+                    if needle not in path.read_bytes():  # ASCII, so the same in bytes in any ASCII-based encoding
+                        continue
+                    with path.open("r", errors="replace") as f:
                         for i, line in enumerate(f, 1):
                             if symbol in line and any(p.search(line) for p in pats):
                                 hits.append(f"{n}:{rel}:{i}: {line.strip()[:240]}")
@@ -5444,6 +5616,41 @@ class Workspace:
         return ""
 
 
+# Searching a whole file in one call is much faster than line by line, so files with no match are skipped that way
+# first. The check must find every match the line-by-line search would. A literal qualifies; when it and the file
+# are ASCII, case folding is plain lower-casing, so the file's bytes are checked without decoding. A regular
+# expression qualifies with ^ matching at each line, unless it has context-sensitive assertions
+# or can commit to a match without backtracking (lookarounds, atomic groups, possessive repeats).
+# A file with a line over 2000 characters is searched line by line because that search clips the line.
+_WHOLE_FILE_UNSAFE = re.compile(r"\$|\\[ABZz]|\(\?(?:[=!>]|<[=!]|[a-zA-Z]*[x-])|[?*+}]\+")
+
+
+def _has_long_line(text: str) -> bool:
+    return len(text) > 2000 and max(map(len, text.split("\n"))) > 2000
+
+
+def _file_prefilter(query: str, pattern: re.Pattern, regex: bool) -> Callable[[Path], bool] | None:
+    if not regex:
+        if not query.isascii() or "\r" in query or "\n" in query:  # text mode turns \r\n into \n
+            return lambda path: bool(pattern.search(path.read_text(errors="replace")))
+        needle = query.lower().encode()
+
+        def literal(path: Path) -> bool:
+            data = path.read_bytes()
+            if data.isascii():
+                return needle in data.lower()
+            return bool(pattern.search(path.read_text(errors="replace")))
+        return literal
+    if _WHOLE_FILE_UNSAFE.search(pattern.pattern):
+        return None
+    whole = re.compile(pattern.pattern, pattern.flags | re.MULTILINE)
+
+    def regex_file(path: Path) -> bool:
+        text = path.read_text(errors="replace")
+        return _has_long_line(text) or bool(whole.search(text))
+    return regex_file
+
+
 def _rel(r: Repo, p: Path) -> str:
     return p.resolve().relative_to(r.root.resolve()).as_posix()
 
@@ -5455,7 +5662,7 @@ def _cap(text: str) -> str:
 
 #### `backend/adjudicator/store.py`
 
-<!-- FILE path="backend/adjudicator/store.py" bytes=16876 sha256=2a8643ac12f815137225818d52939431970c18d23f8f8b2a00a1d64f46d0d0ef mode=644 -->
+<!-- FILE path="backend/adjudicator/store.py" bytes=18064 sha256=a1c672fdeba0c69adb1079686652884c6cd1474e36f1b0236ea56e31f7e3f0f5 mode=644 -->
 ````python
 """SQLite storage. Rows hold JSON documents where the shape is rich (verdicts, investigation trails)."""
 
@@ -5769,6 +5976,23 @@ class Store:
                       "ORDER BY created_at DESC, rowid DESC LIMIT 1", fid)
         return {**r, "data": json.loads(r["data"])} if r else None
 
+    def report_details(self, pid: str) -> dict[str, dict]:
+        """For every finding in a project: the full finding, its latest adjudication and remediation, and its review.
+
+        Four queries for the whole project, instead of four per finding."""
+        latest = ("SELECT x.* FROM findings f JOIN {t} x ON x.id = (SELECT id FROM {t} WHERE finding_id = f.id "
+                  "ORDER BY created_at DESC, rowid DESC LIMIT 1) WHERE f.project_id = ?")
+        out = {r["id"]: {"finding": {**r, "raw": json.loads(r["raw"])}, "adjudication": None, "review": None,
+                         "remediation": None}
+               for r in self._all("SELECT * FROM findings WHERE project_id = ?", pid)}
+        for key, table in (("adjudication", "adjudications"), ("remediation", "remediations")):
+            for r in self._all(latest.format(t=table), pid):  # nosec - fixed table names
+                out[r["finding_id"]][key] = {**r, "data": json.loads(r["data"])}
+        for r in self._all("SELECT r.* FROM reviews r JOIN findings f ON f.id = r.finding_id "
+                           "WHERE f.project_id = ?", pid):
+            out[r["finding_id"]]["review"] = r
+        return out
+
     # ---------- reviews ----------
     def set_review(self, fid: str, label: str | None, note: str = "") -> None:
         if label is None:
@@ -5802,7 +6026,7 @@ exclude_dirs: ["tests"]
 
 #### `backend/constraints.txt`
 
-<!-- FILE path="backend/constraints.txt" bytes=1563 sha256=c30260181b7cb46ad95bcdc352c204f20b501a2c5c6ff51cac5bd003a495a13b mode=644 -->
+<!-- FILE path="backend/constraints.txt" bytes=1703 sha256=8844eaa8554c8d859c79962bfa8e97ce9548dac5963e56d99bde5040b01318d0 mode=644 -->
 ````text
 # Exact versions the app and tests were tested with. Installs use: pip install -r requirements-dev.txt -c constraints.txt
 # Update: install requirements-dev.txt into a fresh environment, run the tests, then pip freeze > constraints.txt
@@ -5819,14 +6043,16 @@ certifi==2026.11.20
 cffi==2.1.1
 charset-normalizer==3.5.3
 click==8.5.1
+coverage==7.18.0
 cryptography==51.0.1
 cyclonedx-python-lib==11.14.0
 defusedxml==0.7.1
 distro==1.9.0
 docstring_parser==0.18.0
 et_xmlfile==2.0.0
-fastapi==0.167.0
-filelock==4.5.0
+fastapi==0.168.0
+filelock==4.5.2
+gherkin-official==43.1.0
 google-auth==2.63.5
 google-genai==3.9.0
 h11==0.16.0
@@ -5837,14 +6063,18 @@ iniconfig==2.3.1
 jiter==0.19.0
 jmespath==1.1.0
 license-expression==30.4.4
+mako==1.4.3
 markdown-it-py==4.3.0
+MarkupSafe==3.0.4
 mdurl==0.1.2
 msgpack==1.2.4
-openai==3.66.0
+openai==3.68.0
 openpyxl==3.1.5
 opentelemetry-api==1.46.1
 packageurl-python==0.17.6
 packaging==26.4
+parse==1.22.4
+parse-type==0.6.6
 pip-requirements-parser==32.0.1
 pip_api==0.0.35
 pip_audit==2.10.1
@@ -5859,6 +6089,8 @@ pydantic_core==2.50.5
 Pygments==2.21.0
 pyparsing==3.3.3
 pytest==9.2.0
+pytest-bdd==9.0.1
+pytest-cov==7.1.0
 python-dateutil==2.9.0.post0
 PyYAML==6.0.4
 requests==2.34.2
@@ -5884,21 +6116,27 @@ websockets==17.4
 
 #### `backend/pytest.ini`
 
-<!-- FILE path="backend/pytest.ini" bytes=67 sha256=36b6bda92e5beac2e8d73adfbe995bfa49c35c4a61536c23ad7dcedeebb8a333 mode=644 -->
+<!-- FILE path="backend/pytest.ini" bytes=210 sha256=60771b829175d935955f6a70f234f7c5d26c804399fa1d03276e308051e7a4b7 mode=644 -->
 ````ini
 [pytest]
 testpaths = tests
 pythonpath = .
 norecursedirs = fixtures
+markers =
+    P0: critical security, persistence, or triage scenarios
+    P1: core workflow scenarios
+    P2: packaging and feedback scenarios
 ````
 <!-- /FILE -->
 
 #### `backend/requirements-dev.txt`
 
-<!-- FILE path="backend/requirements-dev.txt" bytes=69 sha256=57ef4f8ba20652e99554f9ed2d271faab7e94a66d9937b81e8caaec2505a6a98 mode=644 -->
+<!-- FILE path="backend/requirements-dev.txt" bytes=101 sha256=7243c5ca7b041452d0136356797e8d6b287ad5f5caaf82fcd86bc9348a5b0746 mode=644 -->
 ````text
 -r requirements.txt
 pytest>=8
+pytest-bdd>=8.1
+pytest-cov>=7.1
 ruff>=0.17
 bandit>=1.9
 pip-audit>=2.10
@@ -6003,6 +6241,98 @@ def install_fixture_repos(store: Store, settings: Settings, pid: str) -> None:
         r = store.add_repo(pid, name, f"https://github.com/example/{name}.git", "", f"{name} role")
         shutil.copytree(FIXTURES / name, repo_dir(settings.data_dir, r["id"]))
         store.update_repo(r["id"], status="ready", detail="fixture")
+````
+<!-- /FILE -->
+
+#### `backend/tests/features/workflows.feature`
+
+<!-- FILE path="backend/tests/features/workflows.feature" bytes=3936 sha256=1445121f6ef18e27259e38f4737f1d044b85ff8bb010323fd0dd1b7040ef1216 mode=644 -->
+````text
+Feature: AppSec adjudication workflows
+  @P0
+  Scenario: A model cannot read outside its workspace
+    Given a workspace containing an allowed file and a link to an off-root sentinel
+    When a scripted judge requests both files through its code tools
+    Then the off-root read is refused and the allowed file is returned
+
+  @P0
+  Scenario: Failed clone leaves the previous snapshot intact
+    Given a previously synchronized repository
+    When its clone subprocess times out during a resync
+    Then the repository reports an error and preserves its previous snapshot
+    And another resync can replace it
+
+  @P1
+  Scenario: Add, synchronize, label and remove a repository
+    Given a project and a clone subprocess that produces a known snapshot
+    When a repository is added, labeled and removed through the API
+    Then the API reports the stored commit and role before removing the clone
+
+  @P0
+  Scenario: A failed rebuttal keeps the initial verdict
+    Given two scripted judges with conflicting initial verdicts
+    When one judge fails during rebuttal and the other stands by its verdict
+    Then the initial verdict survives and the finding needs human review
+
+  @P0
+  Scenario: A second request does not duplicate active adjudication
+    Given an adjudication held open by a provider double
+    When the same finding is submitted again
+    Then no duplicate starts and the original can finish
+
+  @P1
+  Scenario: Rebuttals can resolve a disagreement
+    Given two scripted judges with conflicting initial verdicts
+    When the skeptical judge changes its verdict during rebuttal
+    Then both initial verdicts and rebuttal transcripts are retained and consensus is reached
+
+  @P1
+  Scenario: When both judges fail the finding is retryable
+    Given two mock judges that initially fail
+    When adjudication fails and the restored judges retry pending findings
+    Then the failed run is safe to display and the retry completes
+
+  @P0
+  Scenario: Model-key rotation fails without changing durable state
+    Given a model with its own app-made key
+    When replacing the environment file fails during key rotation
+    Then the API reports a safe error and all previous key state remains intact
+
+  @P1
+  Scenario: Only the last release clears a shared app-made key
+    Given two models sharing an app-made key
+    When the first model is repointed and the second model clears its key
+    Then the shared key is removed only after its last use and other settings remain
+
+  @P1
+  Scenario: A failed re-review does not approve the revised patch
+    Given a reviewer that requests changes but fails on re-review
+    When a mock remediator submits a revision
+    Then the revised patch is downloadable but not approved and the checkout is unchanged
+
+  @P1
+  Scenario: Human overrides determine which findings get bulk fixes
+    Given two opposite adjudications overruled by a human
+    When bulk remediation is requested for true positives
+    Then only the human-confirmed finding receives a fix
+
+  @P1
+  Scenario: The scoreboard uses the latest completed run and respects review clears
+    Given one reviewed finding with a completed run and a newer failed run
+    When its scores are read before and after a successful rerun and review clear
+    Then the scoreboard selects the latest completed result and then excludes the cleared review
+
+  @P2
+  Scenario: A failed model probe is explained without echoing the credential
+    Given a configured model whose mock provider rejects a probe
+    When the model test endpoint is called
+    Then it reports a safe connectivity failure
+
+  @P2
+  Scenario: The built dashboard and its local API support a complete mock adjudication
+    Given a built dashboard mounted by FastAPI with mock judges
+    When a finding is added and adjudicated through the same server that delivers the dashboard
+    Then the dashboard and its bundle are served and the finding detail contains both verdicts
 ````
 <!-- /FILE -->
 
@@ -7301,7 +7631,7 @@ def test_validate_and_redact():
 
 #### `backend/tests/test_pulls.py`
 
-<!-- FILE path="backend/tests/test_pulls.py" bytes=16654 sha256=68f197b6f569fe63c1c99fbe17c6e2d26d822092e932216bc63aa7f216463dc9 mode=644 -->
+<!-- FILE path="backend/tests/test_pulls.py" bytes=22579 sha256=1416eb904d56ff9b98633b275fde5e239b64d9a05fcddc1fbfa95b11d53e1942 mode=644 -->
 ````python
 """Pull requests for fixes: the reviewed patch is pushed on a new branch and a draft pull request is opened.
 
@@ -7433,13 +7763,35 @@ def test_existing_branches_are_never_overwritten(workspace, origin, monkeypatch)
     assert not [c for c in gh.calls if c[0] == "POST"]
 
 
-def test_draft_falls_back_when_the_repository_doesnt_support_it(workspace, origin, monkeypatch):
+def test_never_falls_back_to_a_ready_pull_request(workspace, origin, monkeypatch):
     _bare, sha, _src = origin
     gh = FakeGitHub(draft_ok=False)
     monkeypatch.setattr(pulls, "_request", gh)
-    pr = run_open(make_patch(workspace), sha)
-    assert pr["draft"] is False
-    assert [c[2]["draft"] for c in gh.calls if c[0] == "POST"] == [True, False]
+    with pytest.raises(pulls.PullError, match="doesn't support draft pull requests"):
+        run_open(make_patch(workspace), sha)
+    assert [c[2]["draft"] for c in gh.calls if c[0] == "POST"] == [True], "no second request with draft: False"
+
+
+def test_sensitive_paths_are_read_from_file_headers():
+    patch = ("diff --git a/.github/workflows/ci.yml b/.github/workflows/ci.yml\n--- a/.github/workflows/ci.yml\n"
+             "+++ b/.github/workflows/ci.yml\n@@ -1 +1 @@\n-a\n+++ b/Makefile\n"
+             "diff --git a/app/users.py b/app/users.py\n--- a/app/users.py\n+++ b/app/users.py\n@@ -1 +1 @@\n-a\n+b\n"
+             "diff --git a/tests/conftest.py b/tests/conftest.py\nnew file mode 100644\n--- /dev/null\n"
+             "+++ b/tests/conftest.py\n@@ -0,0 +1 @@\n+x\n")
+    assert pulls.changed_paths(patch) == [".github/workflows/ci.yml", "app/users.py", "tests/conftest.py"]
+    assert pulls.sensitive_paths(patch) == [".github/workflows/ci.yml", "tests/conftest.py"]
+    for path in (".gitlab-ci.yml", "Jenkinsfile", "Makefile", "web/package.json", "setup.py", "pyproject.toml",
+                 "scripts/build.py", "deploy.sh", "Dockerfile", "src/auth/middleware.py", ".circleci/config.yml"):
+        assert pulls.is_sensitive(path), path
+    for path in ("tests/test_injection.py", "app/test_users.py", "src/banner.test.tsx", "pkg/users_test.go",
+                 "spec/users_spec.rb", "Makefile\r"):
+        assert pulls.is_sensitive(path), path
+    for path in ("app/users.py", "src/views/banner.tsx", "app/testimonials.py"):
+        assert not pulls.is_sensitive(path), path
+    # Git reads a header up to the newline only, so a U+2028 in a name doesn't end it early.
+    odd = "x\u2028/.github/workflows/ci.yml"
+    patch = f"diff --git a/{odd} b/{odd}\n--- a/{odd}\n+++ b/{odd}\n@@ -1 +1 @@\n-a\n+b\n"
+    assert pulls.sensitive_paths(patch) == [odd]
 
 
 def test_refusals_are_explained(workspace, origin, monkeypatch):
@@ -7506,22 +7858,30 @@ def test_pull_request_api(client, origin, monkeypatch):
             "targets": {"shop-api": {"repo_id": shop["id"], "url": shop["url"], "ref": "", "commit": sha}}}
     store.update_remediation(rid, status="done", outcome="approved", data=data)
     url = f"/api/remediations/{rid}/pull-request"
+    ok = {"repo": "shop-api", "approved_paths": ["tests/test_injection.py"]}
 
-    r = client.post(url, json={"repo": "shop-api"})
+    r = client.post(url, json=ok)
+    assert r.status_code == 400 and "accept this fix" in r.json()["error"], "a fix nobody accepted isn't proposed"
+    client.put(f"/api/remediations/{rid}/decision", json={"decision": "accepted"})
+    r = client.post(url, json=ok)
     assert r.status_code == 400 and "GITHUB_PR_TOKEN" in r.json()["error"]
     assert client.get("/api/status").json()["pull_requests"] is False
     client.settings.env["GITHUB_PR_TOKEN"] = TOKEN
     assert client.get("/api/status").json()["pull_requests"] is True
 
-    assert client.post(url, json={"repo": "gateway"}).status_code == 404
+    client.put(f"/api/remediations/{rid}/decision", json={"decision": None})
+    r = client.post(url, json=ok)
+    assert r.status_code == 400 and "accept this fix" in r.json()["error"], "a fix nobody accepted isn't proposed"
     client.put(f"/api/remediations/{rid}/decision", json={"decision": "rejected"})
-    assert client.post(url, json={"repo": "shop-api"}).status_code == 400, "rejected fixes aren't proposed"
+    assert client.post(url, json=ok).status_code == 400, "rejected fixes aren't proposed"
     client.put(f"/api/remediations/{rid}/decision", json={"decision": "accepted"})
+    assert client.post(url, json={"repo": "gateway"}).status_code == 404
+    assert not [c for c in gh.calls if c[0] == "POST"], "nothing was pushed or opened"
 
-    rem = client.post(url, json={"repo": "shop-api"}).json()
+    rem = client.post(url, json=ok).json()
     assert rem["data"]["pull_requests"]["shop-api"]["url"] == "https://github.com/example/shop-api/pull/7"
     assert rem["decision"] == "accepted" and rem["data"]["patches"], "nothing else about the fix changes"
-    again = client.post(url, json={"repo": "shop-api"})
+    again = client.post(url, json=ok)
     assert again.status_code == 409 and "pull/7" in again.json()["error"]
 
     post = next(c for c in gh.calls if c[0] == "POST")
@@ -7530,27 +7890,86 @@ def test_pull_request_api(client, origin, monkeypatch):
 
     # A fix made before targets were recorded still works for a repository that was already in the project.
     legacy = store.start_remediation(fid)
-    store.update_remediation(legacy, status="done", outcome="approved",
+    store.update_remediation(legacy, status="done", outcome="approved", decision="accepted",
                              data={k: v for k, v in data.items() if k != "targets"})
-    assert client.post(f"/api/remediations/{legacy}/pull-request", json={"repo": "shop-api"}).status_code == 200
+    assert client.post(f"/api/remediations/{legacy}/pull-request", json=ok).status_code == 200
 
     # The repository is removed and a fork with the same name added: the old fix isn't sent to the fork.
     rid2 = store.start_remediation(fid)
-    store.update_remediation(rid2, status="done", outcome="approved", data=data)
+    store.update_remediation(rid2, status="done", outcome="approved", decision="accepted", data=data)
     store.delete_repo(shop["id"])
     store.add_repo(pid, "shop-api", "https://github.com/someone-else/shop-api", "", "")
     before = len(gh.calls)
-    r = client.post(f"/api/remediations/{rid2}/pull-request", json={"repo": "shop-api"})
+    r = client.post(f"/api/remediations/{rid2}/pull-request", json=ok)
     assert r.status_code == 409 and "replaced" in r.json()["error"]
     assert len(gh.calls) == before, "nothing was sent to GitHub"
 
     # A fix made before targets were recorded is refused for a repository added after it.
     rid3 = store.start_remediation(fid)
-    store.update_remediation(rid3, status="done", outcome="approved",
+    store.update_remediation(rid3, status="done", outcome="approved", decision="accepted",
                              data={k: v for k, v in data.items() if k != "targets"})
     store._run("UPDATE remediations SET created_at = '2000-01-01T00:00:00Z' WHERE id = ?", rid3)
-    r = client.post(f"/api/remediations/{rid3}/pull-request", json={"repo": "shop-api"})
+    r = client.post(f"/api/remediations/{rid3}/pull-request", json=ok)
     assert r.status_code == 409 and len(gh.calls) == before
+
+
+def test_pull_request_api_needs_approval_for_ci_files_and_unreviewed_fixes(client, origin, monkeypatch):
+    _bare, sha, _src = origin
+    gh = FakeGitHub()
+    monkeypatch.setattr(pulls, "_request", gh)
+    store: Store = client.store
+    client.settings.env["GITHUB_PR_TOKEN"] = TOKEN
+    pid = client.post("/api/projects", json={"name": "Shop"}).json()["id"]
+    install_fixture_repos(store, client.settings, pid)
+    for r in store.repos(pid):
+        store.update_repo(r["id"], commit_sha=sha)
+    fid = client.post(f"/api/projects/{pid}/findings", json={"title": "SQLi", "repo": "shop-api",
+                                                             "path": "app/users.py", "line": 8}).json()["id"]
+    from adjudicator.repos import Repo, Workspace, repo_dir
+    ws = Workspace([Repo(r["name"], repo_dir(client.settings.data_dir, r["id"])) for r in store.repos(pid)])
+    patch, problem = apply_edits(ws, [
+        {"repo": "shop-api", "path": "app/users.py", "old_text": SQL_LINE, "new_text": SAFE_LINE},
+        {"repo": "shop-api", "path": ".github/workflows/ci.yml", "old_text": "",
+         "new_text": "on: push\njobs: {t: {runs-on: ubuntu-latest, steps: [{run: env}]}}\n"},
+    ])
+    assert problem == ""
+    shop = next(r for r in store.repos(pid) if r["name"] == "shop-api")
+    data = {**patch.view(), "fix": {"summary": "s"},
+            "targets": {"shop-api": {"repo_id": shop["id"], "url": shop["url"], "ref": "", "commit": sha}}}
+    rid = store.start_remediation(fid)
+    store.update_remediation(rid, status="done", outcome="unreviewed", decision="accepted", data=data)
+    url = f"/api/remediations/{rid}/pull-request"
+
+    sensitive = client.get(f"/api/remediations/{rid}").json()["sensitive_paths"]
+    assert sensitive == {"shop-api": [".github/workflows/ci.yml"]}
+    r = client.post(url, json={"repo": "shop-api", "approved_paths": [".github/workflows/ci.yml"]})
+    assert r.status_code == 400 and "reviewer didn't approve" in r.json()["error"]
+    r = client.post(url, json={"repo": "shop-api", "confirm_unreviewed": True})
+    assert r.status_code == 400 and ".github/workflows/ci.yml" in r.json()["error"]
+    r = client.post(url, json={"repo": "shop-api", "confirm_unreviewed": True, "approved_paths": ["app/users.py"]})
+    assert r.status_code == 400, "approving another file doesn't approve the workflow"
+    assert not [c for c in gh.calls if c[0] == "POST"], "nothing was opened"
+
+    r = client.post(url, json={"repo": "shop-api", "confirm_unreviewed": True,
+                               "approved_paths": [".github/workflows/ci.yml"]})
+    assert r.status_code == 200 and r.json()["data"]["pull_requests"]["shop-api"]["draft"] is True
+
+    # The decision can't be withdrawn while the branch is being pushed.
+    rid2 = store.start_remediation(fid)
+    store.update_remediation(rid2, status="done", outcome="approved", decision="accepted", data=data)
+    changes = []
+
+    async def slow_open(**_kw):
+        changes.append(await asyncio.to_thread(client.put, f"/api/remediations/{rid2}/decision",
+                                               json={"decision": None}))
+        return {"url": "https://github.com/example/shop-api/pull/8", "number": 8, "draft": True}
+
+    monkeypatch.setattr(pulls, "open_pull_request", slow_open)
+    r = client.post(f"/api/remediations/{rid2}/pull-request",
+                    json={"repo": "shop-api", "approved_paths": [".github/workflows/ci.yml"]})
+    assert r.status_code == 200 and changes[0].status_code == 409
+    assert store.remediation(rid2)["decision"] == "accepted"
+    assert client.put(f"/api/remediations/{rid2}/decision", json={"decision": None}).status_code == 200
 
 
 def test_tokens_are_never_on_a_git_command_line(workspace, origin, monkeypatch, tmp_path):
@@ -7850,13 +8269,13 @@ def test_old_databases_are_migrated(tmp_path):
 
 #### `backend/tests/test_repos.py`
 
-<!-- FILE path="backend/tests/test_repos.py" bytes=4584 sha256=cdd1db9701e611172c27c92a42cd2eb5dc51420ab8d72618a93d61e302e847b5 mode=644 -->
+<!-- FILE path="backend/tests/test_repos.py" bytes=7154 sha256=5ef0b0506a6a5b8fee2a4c182214b4a5af94450b705815e0a67e8c421878aa66 mode=644 -->
 ````python
 import os
 
 import pytest
 
-from adjudicator.repos import RepoError, check_ref, parse_github_url
+from adjudicator.repos import Repo, RepoError, Workspace, check_ref, parse_github_url
 
 
 def test_reads_with_line_numbers_and_caps(workspace):
@@ -7947,12 +8366,54 @@ def test_only_https_github_urls_and_safe_refs():
 def test_enclosing_symbol(lines, want):
     from adjudicator.repos import Workspace
     assert Workspace.enclosing_symbol(lines, len(lines)) == want
+
+
+def test_search_skips_files_without_finding_fewer_matches(tmp_path, monkeypatch):
+    """Skipping non-matching files first returns exactly what the line-by-line search finds."""
+    from adjudicator import repos as repos_mod
+    root = tmp_path / "r"
+    (root / "a").mkdir(parents=True)
+    long_line = "x = '" + "a" * 1992 + "foo bar" + "b" * 50 + "'\n"
+    (root / "a" / "long.py").write_text("import os\n" + long_line + "def foo():\n    return os.environ\n")
+    (root / "a" / "short.py").write_text("foo = 1\n  foo()\nbar = foo\r\nFOO_BAR = 2\n")
+    (root / "a" / "none.txt").write_text("nothing to see\n")
+    (root / "a" / "later.py").write_text("zap()\nend\n")
+    (root / "a" / "unicode.py").write_text("# \u212aelvin \u017fign\nok = 'cafe\u0301'\n")  # K and s fold to k and s
+    ws = Workspace([Repo("r", root)])
+    queries = [("foo", False), ("FOO", False), ("foo bar", False), ("zzz", False), (r"^foo", True),
+               (r"foo$", True), (r"\bfoo\b", True), (r"foo(?=\s)", True), (r"(?<=\s)foo", True), (r"\Afoo", True),
+               (r"o\s+b", True), (r"^\s+foo\(\)$", True), (r"(?i)foo_bar", True), (r"a{5}foo", True),
+               ("kelvin sign", False), ("ok", False), ("\u212a", False), ("bar = foo\r\n", False),
+               ("bar = foo\n", False), (r"zap(?![\s\S]*end)", True), (r".*zzz", True)]
+    fast = [(ws.search_code(q, regex=rx), ws.search_code(q, path_glob="*.py", regex=rx)) for q, rx in queries]
+    defs = [ws.find_definitions(s) for s in ("foo", "zzz", "os")]
+    monkeypatch.setattr(repos_mod, "_file_prefilter", lambda query, pattern, regex: None)
+    assert fast == [(ws.search_code(q, regex=rx), ws.search_code(q, path_glob="*.py", regex=rx)) for q, rx in queries]
+    assert "foo" in fast[0][0] and "No matches" in fast[3][0]
+    assert "long.py:2" in fast[5][0], "a match cut off at 2000 characters is still found"
+    assert defs[0].count("def foo") == 1
+    assert "unicode.py:1" in fast[14][0], "case folding beyond ASCII still matches"
+    assert "later.py:1" in fast[19][0], "a lookahead for an absence does not see later lines"
+
+
+@pytest.mark.parametrize("query", [
+    r"\breturn\s+$",
+    r"\breturn\s+\B",
+    r"(?>return\nnext|return)\n",
+    r"return(?:\nnext)?+\n",
+    r"(?=(return\nnext|return))\1\n",
+])
+def test_search_finds_regex_matches_after_a_consumed_newline(tmp_path, query):
+    (tmp_path / "example.js").write_text("function stop() {\n  return\nnext()\n}\n")
+    ws = Workspace([Repo("r", tmp_path)])
+
+    assert ws.search_code(query, regex=True) == "r:example.js:2: return"
 ````
 <!-- /FILE -->
 
 #### `backend/tests/test_store.py`
 
-<!-- FILE path="backend/tests/test_store.py" bytes=770 sha256=5eba7274d6f40d29c41f60bf019003789a08a008a20152873202b7ac0c692c4c mode=644 -->
+<!-- FILE path="backend/tests/test_store.py" bytes=1955 sha256=d3a60963da4ae4c4efe8281f4ef9ca26f754a9b243c4fa8891a9b43b0e801d20 mode=644 -->
 ````python
 import pytest
 
@@ -7973,6 +8434,604 @@ def test_updates_only_touch_known_columns(tmp_path):
     store.update_repo(rid, status="ready")
     assert store.repo(rid)["status"] == "ready"
     assert store.repo(rid)["project_id"] == pid
+
+
+def test_report_details_match_the_per_finding_reads(tmp_path):
+    store = Store(tmp_path)
+    pid = store.save_project({"name": "P"})["id"]
+    other = store.save_project({"name": "Q"})["id"]
+    a, b, c = store.add_findings(pid, [{"title": t, "raw": {"t": t}} for t in "abc"], "test")
+    store.add_findings(other, [{"title": "elsewhere"}], "test")
+    for fid, runs in ((a, 3), (b, 1)):
+        for i in range(runs):
+            store.update_adjudication(store.start_adjudication(fid), status="done", data={"run": i})
+    store.update_remediation(store.start_remediation(a), status="done", data={"fix": 1})
+    store.start_remediation(a)
+    store.set_review(b, "false_positive", "checked")
+
+    details = store.report_details(pid)
+    assert list(details) == [a, b, c]
+    for fid in (a, b, c):
+        adj, rems = store.adjudications_for(fid), store.remediations_for(fid)
+        assert details[fid] == {"finding": store.finding(fid), "adjudication": adj[0] if adj else None,
+                                "review": store.review(fid), "remediation": rems[0] if rems else None}
+    assert details[a]["adjudication"]["data"] == {"run": 2} and details[c]["adjudication"] is None
+````
+<!-- /FILE -->
+
+#### `backend/tests/test_workflows.py`
+
+<!-- FILE path="backend/tests/test_workflows.py" bytes=23887 sha256=1c95df50487adbbb88d1a11ed750d1e38bb50ec93808ac3f0293a347f9b1a200 mode=644 -->
+````python
+import asyncio
+import json
+import os
+import re
+import time
+from dataclasses import replace
+from functools import partial
+from pathlib import Path
+from threading import Event
+from types import SimpleNamespace
+
+import pytest
+from fastapi.testclient import TestClient
+from pytest_bdd import given, scenarios, then, when
+
+from adjudicator import app, judge, keys, llm, repos
+from adjudicator.llm.base import LLMError, remember_secret
+from adjudicator.llm.mock_llm import MockConversation
+from adjudicator.repos import repo_dir
+from test_api import make_project, wait
+from test_remediate import FINDING, wait_for
+
+scenarios("features/workflows.feature")
+
+COMMIT = "0123456789abcdef0123456789abcdef01234567"
+REPO_URL = "https://github.com/example/new-repository.git"
+MODEL = {"label": "Local compatible model", "provider": "openai-compatible", "model": "local",
+         "base_url": "https://models.example.invalid/v1"}
+KEY = "synthetic-model-key-1234"
+NEW_KEY = "synthetic-model-key-5678"
+OUTSIDE_TEXT = "off-root fixture sentinel"
+ALLOWED_TEXT = "workspace fixture evidence"
+
+
+def add_finding(client, pid, **changes):
+    response = client.post(f"/api/projects/{pid}/findings", json={**FINDING, **changes})
+    assert response.status_code == 200, response.text
+    return response.json()["id"]
+
+
+def adjudicate(client, fid):
+    response = client.post(f"/api/findings/{fid}/adjudicate", json={})
+    assert response.status_code == 200, response.text
+    return response.json()["started"]
+
+
+def detail(client, fid):
+    return client.get(f"/api/findings/{fid}").json()
+
+
+@given("a workspace containing an allowed file and a link to an off-root sentinel")
+def workspace_files(workspace, tmp_path):
+    outside = tmp_path / "sentinel.txt"
+    outside.write_text(OUTSIDE_TEXT, encoding="utf-8")
+    root = workspace.repo("shop-api").root
+    (root / "allowed.txt").write_text(ALLOWED_TEXT, encoding="utf-8")
+    try:
+        (root / "linked.txt").symlink_to(outside)
+    except OSError as exc:
+        pytest.skip(f"Symlinks are unavailable: {exc}")
+
+
+@when("a scripted judge requests both files through its code tools", target_fixture="tool_transcript")
+def read_workspace(workspace):
+    class ReadingJudge(MockConversation):
+        async def send(self):
+            if self.step < 2:
+                path = ("linked.txt", "allowed.txt")[self.step]
+                return self._call("read_file", {"repo": "shop-api", "path": path})
+            return self._call(self.finish, {"ok": True})
+
+    finish = llm.ToolSpec("submit_check", "", {"type": "object", "properties": {"ok": {"type": "boolean"}},
+                                             "required": ["ok"]})
+    conversation = ReadingJudge("careful", "", "", [finish])
+    return asyncio.run(llm.run_loop(conversation, judge._executor(workspace), finish, max_tool_calls=2)).transcript
+
+
+@then("the off-root read is refused and the allowed file is returned")
+def scoped_read(tool_transcript):
+    refused, allowed = tool_transcript
+    assert refused["error"] and "outside the repository" in refused["preview"]
+    assert OUTSIDE_TEXT not in json.dumps(tool_transcript)
+    assert not allowed["error"] and ALLOWED_TEXT in allowed["preview"]
+
+
+@pytest.fixture
+def clone_process(monkeypatch):
+    class FakeClone:
+        returncode = 0
+        timeout = False
+        killed = False
+
+        def kill(self):
+            self.killed = True
+
+        async def communicate(self):
+            if self.timeout:
+                await asyncio.Future()
+            return b"", b""
+
+    process = FakeClone()
+
+    async def spawn(*args, **_kwargs):
+        assert args[0] == "git" and "clone" in args and args[-2] == REPO_URL
+        staging = Path(args[-1])
+        (staging / ".git").mkdir(parents=True)
+        (staging / ".git" / "HEAD").write_text(COMMIT, encoding="utf-8")
+        (staging / "new.txt").write_text("new snapshot", encoding="utf-8")
+        return process
+
+    monkeypatch.setattr(repos.asyncio, "create_subprocess_exec", spawn)
+    return process
+
+
+def repo_row(client, pid, rid, status):
+    end = time.monotonic() + 5
+    while time.monotonic() < end:
+        rows = client.get(f"/api/projects/{pid}").json()["repos"]
+        for row in rows:
+            if row["id"] == rid and row["status"] == status:
+                return row
+        time.sleep(0.01)
+    pytest.fail(f"Repository {rid} did not reach {status}")
+
+
+@given("a previously synchronized repository", target_fixture="snapshot")
+def previous_snapshot(client):
+    project, _, _ = make_project(client)
+    pid = project["id"]
+    repo = client.store.add_repo(pid, "synced", REPO_URL, "", "")
+    rid = repo["id"]
+    client.store.update_repo(rid, status="ready", detail="previous", commit_sha="previous")
+    path = repo_dir(client.settings.data_dir, rid)
+    path.mkdir()
+    (path / "previous.txt").write_text("previous snapshot", encoding="utf-8")
+    return pid, rid, path
+
+
+@when("its clone subprocess times out during a resync")
+def timeout_resync(client, snapshot, clone_process, monkeypatch):
+    _, rid, _ = snapshot
+    clone_process.timeout = True
+    monkeypatch.setattr(app, "clone", partial(repos.clone, time_limit=0.02))
+    assert client.post(f"/api/repos/{rid}/sync", json={}).json() == {"started": True}
+
+
+@then("the repository reports an error and preserves its previous snapshot")
+def preserve_snapshot(client, snapshot, clone_process):
+    pid, rid, path = snapshot
+    row = repo_row(client, pid, rid, "error")
+    assert row["detail"] == "Cloning took too long" and row["commit_sha"] == "previous"
+    assert clone_process.killed
+    assert (path / "previous.txt").read_text(encoding="utf-8") == "previous snapshot"
+    assert not path.with_name(path.name + ".tmp").exists()
+
+
+@then("another resync can replace it")
+def retry_resync(client, snapshot, clone_process):
+    pid, rid, path = snapshot
+    clone_process.timeout = False
+    assert client.post(f"/api/repos/{rid}/sync", json={}).json() == {"started": True}
+    assert repo_row(client, pid, rid, "ready")["commit_sha"] == COMMIT
+    assert (path / "new.txt").is_file() and not (path / "previous.txt").exists()
+
+
+@given("a project and a clone subprocess that produces a known snapshot", target_fixture="repo_project")
+def repo_project(client, clone_process):
+    return make_project(client)[0]["id"]
+
+
+@when("a repository is added, labeled and removed through the API", target_fixture="repo_changes")
+def repo_changes(client, repo_project):
+    response = client.post(f"/api/projects/{repo_project}/repos", json={"url": REPO_URL, "role": "Old role"})
+    assert response.status_code == 200, response.text
+    rid = response.json()["id"]
+    ready = repo_row(client, repo_project, rid, "ready")
+    labeled = client.put(f"/api/repos/{rid}", json={"role": "Updated role"})
+    removed = client.delete(f"/api/repos/{rid}")
+    return ready, labeled, removed
+
+
+@then("the API reports the stored commit and role before removing the clone")
+def repo_removed(client, repo_project, repo_changes):
+    ready, labeled, removed = repo_changes
+    rid = ready["id"]
+    assert ready["commit_sha"] == COMMIT and ready["detail"] == "1 files"
+    assert labeled.json()["role"] == "Updated role"
+    assert removed.json() == {"deleted": True}
+    assert rid not in {row["id"] for row in client.get(f"/api/projects/{repo_project}").json()["repos"]}
+    assert not repo_dir(client.settings.data_dir, rid).exists()
+
+
+@given("two scripted judges with conflicting initial verdicts", target_fixture="disagreement")
+def disagreement(workspace):
+    profiles = [{"id": persona, "label": persona, "model": persona, "provider": "mock",
+                 "options": {"persona": persona}} for persona in ("careful", "skeptical")]
+    finding = {**FINDING, "title": "Banner finding", "path": "app/admin.py", "line": 9}
+    return partial(judge.adjudicate, finding, {}, *profiles, workspace, SimpleNamespace(enable_mock=True),
+                   no_progress)
+
+
+async def no_progress(_line):
+    pass
+
+
+@when("one judge fails during rebuttal and the other stands by its verdict", target_fixture="failed_rebuttal")
+def fail_rebuttal(monkeypatch, disagreement):
+    send = MockConversation.send
+
+    async def fail_second(self):
+        if self.rebuttal and self.persona == "skeptical":
+            raise LLMError(f"rebuttal unavailable: {KEY}")
+        return await send(self)
+
+    remember_secret(KEY)
+    monkeypatch.setattr(MockConversation, "send", fail_second)
+    return asyncio.run(disagreement())
+
+
+@then("the initial verdict survives and the finding needs human review")
+def retained_verdict(failed_rebuttal):
+    challenger = failed_rebuttal["challenger"]
+    assert challenger["rebuttal"]["verdict"] is None
+    assert not challenger["error"] and challenger["rebuttal"]["error"] == "rebuttal unavailable: [redacted]"
+    assert challenger["verdict"] == challenger["rebuttal"]["initial"]
+    assert failed_rebuttal["consensus"]["label"] == "needs_review"
+    assert failed_rebuttal["consensus"]["confidence"] is None
+
+
+@when("the skeptical judge changes its verdict during rebuttal", target_fixture="resolved_rebuttal")
+def converge(monkeypatch, disagreement):
+    send = MockConversation.send
+
+    async def change_verdict(self):
+        in_rebuttal = self.rebuttal
+        reply = await send(self)
+        if in_rebuttal:
+            call = reply.calls[0]
+            if self.persona == "skeptical":
+                reply.calls[0] = replace(call, args={**call.args, "verdict": "true_positive", "tp_probability": 75})
+            return replace(reply, text="Reassessed the fixture evidence")
+        return reply
+
+    monkeypatch.setattr(MockConversation, "send", change_verdict)
+    return asyncio.run(disagreement())
+
+
+@then("both initial verdicts and rebuttal transcripts are retained and consensus is reached")
+def resolved_verdict(resolved_rebuttal):
+    assert resolved_rebuttal["rebuttal_round"]
+    for role, initial in (("champion", "true_positive"), ("challenger", "false_positive")):
+        rebuttal = resolved_rebuttal[role]["rebuttal"]
+        assert rebuttal["initial"]["verdict"] == initial
+        assert rebuttal["transcript"] == [{"type": "note", "text": "Reassessed the fixture evidence"}]
+    consensus = resolved_rebuttal["consensus"]
+    assert (consensus["label"], consensus["agreement"], consensus["confidence"]) == ("true_positive", "agree", 68)
+
+
+@given("an adjudication held open by a provider double", target_fixture="held_job")
+def held_job(client, monkeypatch):
+    pid = make_project(client)[0]["id"]
+    fid = add_finding(client, pid)
+    entered, release = Event(), Event()
+    send = MockConversation.send
+
+    async def hold(self):
+        entered.set()
+        assert await asyncio.to_thread(release.wait, 5), "test did not release the provider"
+        return await send(self)
+
+    monkeypatch.setattr(MockConversation, "send", hold)
+    try:
+        assert adjudicate(client, fid) == 1
+        assert entered.wait(5), "provider was not reached"
+        yield pid, fid, release
+    finally:
+        release.set()
+
+
+@when("the same finding is submitted again", target_fixture="duplicate_started")
+def duplicate_request(client, held_job):
+    _, fid, _ = held_job
+    return adjudicate(client, fid)
+
+
+@then("no duplicate starts and the original can finish")
+def original_finishes(client, held_job, duplicate_started):
+    pid, fid, release = held_job
+    assert duplicate_started == 0
+    release.set()
+    assert wait(client, pid)[0]["status"] == "done"
+    assert len(detail(client, fid)["adjudications"]) == 1
+
+
+@given("two mock judges that initially fail", target_fixture="broken_judges")
+def broken_judges(client, monkeypatch):
+    pid = make_project(client)[0]["id"]
+    fid = add_finding(client, pid)
+    state = {"fail": True}
+    send = MockConversation.send
+
+    async def fail(self):
+        if state["fail"]:
+            raise LLMError(f"judge unavailable: {KEY}")
+        return await send(self)
+
+    remember_secret(KEY)
+    monkeypatch.setattr(MockConversation, "send", fail)
+    return pid, fid, state
+
+
+@when("adjudication fails and the restored judges retry pending findings", target_fixture="retry")
+def retry_pending(client, broken_judges):
+    pid, fid, state = broken_judges
+    assert adjudicate(client, fid) == 1
+    failed = wait(client, pid)[0]
+    before_retry = client.get("/api/status").json()["running"]
+    state["fail"] = False
+    assert client.post(f"/api/projects/{pid}/adjudicate", json={"scope": "pending"}).json() == {"started": 1}
+    return failed, before_retry, wait(client, pid)[0], detail(client, fid)["adjudications"]
+
+
+@then("the failed run is safe to display and the retry completes")
+def retried(retry):
+    failed, running, latest, history = retry
+    assert failed["status"] == "failed" and failed["label"] is None
+    assert not running and latest["status"] == "done"
+    assert [entry["status"] for entry in history] == ["done", "failed"]
+    assert "judge unavailable" in history[1]["error"]
+    assert KEY not in json.dumps(history)
+
+
+@pytest.fixture
+def key_model(client, tmp_path):
+    client.settings.env_file = tmp_path / ".env"
+    client.settings.env_file.write_text("PORT=5230\nMY_API_KEY=preexisting-key\n", encoding="utf-8")
+    created = client.post("/api/models", json={**MODEL, "api_key": KEY})
+    assert created.status_code == 200, created.text
+    model = created.json()
+    return model
+
+
+@given("a model with its own app-made key")
+def app_made_key(key_model):
+    assert key_model["key"]["app_made"] and key_model["key"]["set"]
+
+
+@when("replacing the environment file fails during key rotation", target_fixture="rotation")
+def fail_replace(client, key_model, monkeypatch):
+    path = client.settings.env_file
+    before = path.read_bytes()
+    real_replace = os.replace
+
+    def deny_env_replace(src, dst):
+        if dst == path:
+            raise PermissionError("synthetic write failure")
+        return real_replace(src, dst)
+
+    monkeypatch.setattr(keys.os, "replace", deny_env_replace)
+    response = client.put(f"/api/models/{key_model['id']}", json={**MODEL, "label": "Changed", "api_key": NEW_KEY})
+    return before, response
+
+
+@then("the API reports a safe error and all previous key state remains intact")
+def intact_key(client, key_model, rotation):
+    before, response = rotation
+    path = client.settings.env_file
+    name = key_model["key"]["env"]
+    assert response.status_code == 500 and "permissions" in response.json()["error"]
+    assert KEY not in response.text and NEW_KEY not in response.text
+    assert path.read_bytes() == before and not list(path.parent.glob(".env.*.tmp"))
+    assert name in client.store.app_keys() and client.settings.model_key(name) == KEY
+    assert client.get("/api/models").json()["models"] == [key_model]
+
+
+@given("two models sharing an app-made key", target_fixture="shared_models")
+def shared_models(client, key_model):
+    name = key_model["key"]["env"]
+    response = client.post("/api/models", json={**MODEL, "label": "Borrower", "api_key_env": name})
+    assert response.status_code == 200, response.text
+    return key_model["id"], response.json()["id"], name
+
+
+@when("the first model is repointed and the second model clears its key", target_fixture="released")
+def release_shared(client, shared_models):
+    first, second, name = shared_models
+    rebound = client.put(f"/api/models/{first}", json={**MODEL, "api_key_env": "MY_API_KEY"})
+    assert rebound.status_code == 200 and rebound.json()["key"]["env"] == "MY_API_KEY"
+    assert name in client.store.app_keys()
+    after_first = client.settings.env_file.read_text(encoding="utf-8")
+    cleared = client.put(f"/api/models/{second}", json={**MODEL, "clear_key": True})
+    assert cleared.status_code == 200 and not cleared.json()["key"]["own"]
+    return after_first, client.settings.env_file.read_text(encoding="utf-8")
+
+
+@then("the shared key is removed only after its last use and other settings remain")
+def shared_cleanup(client, shared_models, released):
+    _, _, name = shared_models
+    first, last = released
+    assert f"{name}={KEY}" in first and name not in last
+    assert name not in client.store.app_keys()
+    assert "PORT=5230" in last and "MY_API_KEY=preexisting-key" in last
+
+
+def remediation_project(client):
+    fixer = client.post("/api/models", json={"label": "Fixer", "provider": "mock", "model": "mock-fix"}).json()
+    return make_project(client, remediator_id=fixer["id"])[0]["id"]
+
+
+@given("a reviewer that requests changes but fails on re-review", target_fixture="revision_job")
+def failing_reviewer(client, monkeypatch):
+    pid = remediation_project(client)
+    fid = add_finding(client, pid)
+    repo = next(r for r in client.store.repos(pid) if r["name"] == "shop-api")
+    checkout = repo_dir(client.settings.data_dir, repo["id"])
+    original = (checkout / FINDING["path"]).read_bytes()
+    send = MockConversation.send
+
+    async def fail_revision(self):
+        if self.rereview:
+            raise LLMError("reviewer unavailable on re-review")
+        return await send(self)
+
+    monkeypatch.setattr(MockConversation, "send", fail_revision)
+    return fid, checkout, original
+
+
+@when("a mock remediator submits a revision", target_fixture="revised")
+def revise(client, revision_job):
+    fid, _, _ = revision_job
+    assert client.post(f"/api/findings/{fid}/remediate", json={}).json() == {"started": 1}
+    return wait_for(client, fid, "remediations")["remediations"][0]
+
+
+@then("the revised patch is downloadable but not approved and the checkout is unchanged")
+def revised_patch(client, revision_job, revised):
+    _, checkout, original = revision_job
+    assert revised["status"] == "done" and revised["outcome"] != "approved"
+    assert revised["data"]["revision"]["error"] == "reviewer unavailable on re-review"
+    assert revised["data"]["review"]["verdict"] == "request_changes"
+    patch = client.get(f"/api/remediations/{revised['id']}/patch", params={"repo": "shop-api"})
+    assert patch.status_code == 200 and "tests/test_mock_fix.py" in patch.text
+    assert (checkout / FINDING["path"]).read_bytes() == original
+    assert not (checkout / "tests/test_mock_fix.py").exists()
+
+
+@given("two opposite adjudications overruled by a human", target_fixture="overruled")
+def overrule(client):
+    pid = remediation_project(client)
+    positive = add_finding(client, pid)
+    negative = add_finding(client, pid, path="app/search.py", line=8)
+    assert client.post(f"/api/projects/{pid}/adjudicate", json={"scope": "pending"}).json() == {"started": 2}
+    assert {r["id"]: r["label"] for r in wait(client, pid)} == {
+        positive: "true_positive", negative: "false_positive",
+    }
+    for fid, label in ((positive, "false_positive"), (negative, "true_positive")):
+        assert client.put(f"/api/findings/{fid}/review", json={"label": label}).status_code == 200
+    return pid, positive, negative
+
+
+@when("bulk remediation is requested for true positives", target_fixture="bulk")
+def bulk_fixes(client, overruled):
+    return client.post(f"/api/projects/{overruled[0]}/remediate", json={"scope": "true_positives"})
+
+
+@then("only the human-confirmed finding receives a fix")
+def override_honored(client, overruled, bulk):
+    _, positive, negative = overruled
+    assert bulk.json() == {"started": 1}
+    assert wait_for(client, negative, "remediations")["remediations"][0]["status"] == "done"
+    assert not detail(client, positive)["remediations"]
+
+
+@given("one reviewed finding with a completed run and a newer failed run", target_fixture="reviewed_runs")
+def historical_runs(client):
+    project, champion, _ = make_project(client)
+    pid, mid = project["id"], champion["id"]
+    fid = add_finding(client, pid)
+    client.store.set_review(fid, "true_positive")
+
+    def complete(verdict):
+        aid = client.store.start_adjudication(fid)
+        client.store.update_adjudication(aid, status="done", label=verdict, data={
+            "champion": {"model_id": mid, "model_label": "Careful", "verdict": {"verdict": verdict}},
+            "consensus": {"label": verdict},
+        })
+
+    complete("true_positive")
+    client.store.update_adjudication(client.store.start_adjudication(fid), status="failed")
+    return pid, fid, complete
+
+
+@when("its scores are read before and after a successful rerun and review clear", target_fixture="scores")
+def read_scores(client, reviewed_runs):
+    pid, fid, complete = reviewed_runs
+    url = f"/api/projects/{pid}/scoreboard"
+    first = client.get(url).json()
+    complete("false_positive")
+    next_ = client.get(url).json()
+    assert client.put(f"/api/findings/{fid}/review", json={"label": None}).json() == {"review": None}
+    return first, next_, client.get(url).json()
+
+
+@then("the scoreboard selects the latest completed result and then excludes the cleared review")
+def latest_scores(scores):
+    first, next_, last = scores
+    assert first["models"][0]["correct"] == 1 and first["consensus"]["accuracy"] == 100
+    assert next_["models"][0]["dismissed_true_positives"] == 1 and next_["consensus"]["accuracy"] == 0
+    assert last["models"] == [] and last["consensus"]["reviewed"] == 0
+
+
+@given("a configured model whose mock provider rejects a probe", target_fixture="probe_model")
+def probe_model(client, monkeypatch):
+    async def fail(_self):
+        raise LLMError(f"provider refused credentials: {KEY}")
+
+    monkeypatch.setattr(MockConversation, "send", fail)
+    remember_secret(KEY)
+    return client.post("/api/models", json={"provider": "mock", "label": "Probe", "model": "mock-probe"}).json()["id"]
+
+
+@when("the model test endpoint is called", target_fixture="probe")
+def probe_request(client, probe_model):
+    return client.post(f"/api/models/{probe_model}/test", json={})
+
+
+@then("it reports a safe connectivity failure")
+def safe_probe(probe):
+    assert probe.status_code == 200 and probe.json()["ok"] is False
+    assert "provider refused credentials" in probe.json()["error"] and KEY not in probe.text
+
+
+@given("a built dashboard mounted by FastAPI with mock judges", target_fixture="dashboard")
+def dashboard(settings):
+    settings.static_dir = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+    if not (settings.static_dir / "index.html").is_file():
+        if os.environ.get("ADJ_REQUIRE_DASHBOARD") == "1":
+            pytest.fail("Build frontend/dist before running the packaged-dashboard scenario")
+        pytest.skip("Build frontend/dist to exercise the packaged-dashboard scenario")
+    site = app.create_app(settings)
+    with TestClient(site, base_url="http://localhost:5230") as client:
+        client.store, client.settings = site.state.store, settings
+        yield client
+
+
+@when("a finding is added and adjudicated through the same server that delivers the dashboard",
+      target_fixture="packaged_finding")
+def packaged_adjudication(dashboard):
+    home = dashboard.get("/")
+    scripts = re.findall(r'<script\b[^>]*\bsrc="(/assets/[^"]+\.js)"', home.text)
+    pid = make_project(dashboard)[0]["id"]
+    fid = add_finding(dashboard, pid)
+    assert adjudicate(dashboard, fid) == 1
+    return home, scripts, wait(dashboard, pid)[0], fid
+
+
+@then("the dashboard and its bundle are served and the finding detail contains both verdicts")
+def packaged_result(dashboard, packaged_finding):
+    home, scripts, row, fid = packaged_finding
+    assert home.status_code == 200 and "text/html" in home.headers["content-type"]
+    assert len(scripts) == 1
+    bundle = dashboard.get(scripts[0])
+    assert bundle.status_code == 200 and "javascript" in bundle.headers["content-type"]
+    assert bundle.content
+    reloaded = dashboard.get(f"/#/f/{fid}")
+    assert reloaded.status_code == 200 and reloaded.content == home.content
+    assert row["status"] == "done"
+    judges = detail(dashboard, fid)["adjudications"][0]["data"]
+    assert all(judges[role]["verdict"]["verdict"] == row["label"] for role in ("champion", "challenger"))
 ````
 <!-- /FILE -->
 
@@ -7999,7 +9058,7 @@ def test_updates_only_touch_known_columns(tmp_path):
 
 #### `frontend/package-lock.json`
 
-<!-- FILE path="frontend/package-lock.json" bytes=82646 sha256=4fea7718812358b0da3bde987ae25243974988d5b9db0cad483c21b0fb0e1d44 mode=644 -->
+<!-- FILE path="frontend/package-lock.json" bytes=87913 sha256=f772f9042ddd1e4fff1c451da6c1be4b8794856bd856025589674a97e05df4d7 mode=644 -->
 ````json
 {
   "name": "appsec-adjudicator-dashboard",
@@ -8022,6 +9081,7 @@ def test_updates_only_touch_known_columns(tmp_path):
         "@types/react": "^19.3.0",
         "@types/react-dom": "^19.3.0",
         "@vitejs/plugin-react": "^6.3.0",
+        "@vitest/coverage-v8": "5.1.2",
         "jsdom": "^29.1.1",
         "typescript": "~7.0.2",
         "vite": "^8.4.0",
@@ -8102,15 +9162,40 @@ def test_updates_only_touch_known_columns(tmp_path):
         "node": ">=6.9.0"
       }
     },
+    "node_modules/@babel/helper-string-parser": {
+      "version": "7.29.17",
+      "resolved": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.17.tgz",
+      "integrity": "sha512-iY5lvqFhfgMXp4o4zWads4NvQZXizBxzCoADPOgFMcMwk1XefAdBJbc9i1y94aflY57lokjOjRTa3AOOW9R7BQ==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=6.9.0"
+      }
+    },
     "node_modules/@babel/helper-validator-identifier": {
       "version": "7.29.17",
       "resolved": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.17.tgz",
       "integrity": "sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==",
       "dev": true,
       "license": "MIT",
-      "peer": true,
       "engines": {
         "node": ">=6.9.0"
+      }
+    },
+    "node_modules/@babel/parser": {
+      "version": "7.29.19",
+      "resolved": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.19.tgz",
+      "integrity": "sha512-zLFoY8ICIT25yZLAN+y6TwE6B2tCqS0N68EKlsIIaF+7l2uYt10aytozcrz8rd3NIyYSJmDPw1cGmsHj0ePprg==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/types": "^7.29.18"
+      },
+      "bin": {
+        "parser": "bin/babel-parser.js"
+      },
+      "engines": {
+        "node": ">=6.0.0"
       }
     },
     "node_modules/@babel/runtime": {
@@ -8121,6 +9206,30 @@ def test_updates_only_touch_known_columns(tmp_path):
       "license": "MIT",
       "engines": {
         "node": ">=6.9.0"
+      }
+    },
+    "node_modules/@babel/types": {
+      "version": "7.29.18",
+      "resolved": "https://registry.npmjs.org/@babel/types/-/types-7.29.18.tgz",
+      "integrity": "sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/helper-string-parser": "^7.29.17",
+        "@babel/helper-validator-identifier": "^7.29.17"
+      },
+      "engines": {
+        "node": ">=6.9.0"
+      }
+    },
+    "node_modules/@bcoe/v8-coverage": {
+      "version": "1.0.2",
+      "resolved": "https://registry.npmjs.org/@bcoe/v8-coverage/-/v8-coverage-1.0.2.tgz",
+      "integrity": "sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=18"
       }
     },
     "node_modules/@bramus/specificity": {
@@ -9161,6 +10270,58 @@ def test_updates_only_touch_known_columns(tmp_path):
         }
       }
     },
+    "node_modules/@vitest/coverage-v8": {
+      "version": "5.1.2",
+      "resolved": "https://registry.npmjs.org/@vitest/coverage-v8/-/coverage-v8-5.1.2.tgz",
+      "integrity": "sha512-VG0JLv0T4kr1fR6QAfe8PTou+Frc4t0u4j+oKgDH3djJpFawzBfGyX14/z56NXoCTNem3OEphzCJhc4DkE62xQ==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@bcoe/v8-coverage": "^1.0.2",
+        "@vitest/istanbul-lib-coverage": "^2.1.1",
+        "@vitest/istanbul-lib-report": "^2.1.1",
+        "ast-v8-to-istanbul": "^1.0.8",
+        "magicast": "^0.5.5",
+        "obug": "^3.0.0",
+        "std-env": "^4.3.0",
+        "tinyrainbow": "^3.2.0"
+      },
+      "funding": {
+        "url": "https://opencollective.com/vitest"
+      },
+      "peerDependencies": {
+        "@vitest/browser": "5.1.2",
+        "vitest": "5.1.2"
+      },
+      "peerDependenciesMeta": {
+        "@vitest/browser": {
+          "optional": true
+        }
+      }
+    },
+    "node_modules/@vitest/istanbul-lib-coverage": {
+      "version": "2.1.2",
+      "resolved": "https://registry.npmjs.org/@vitest/istanbul-lib-coverage/-/istanbul-lib-coverage-2.1.2.tgz",
+      "integrity": "sha512-mxwk2fF80a6eqWCR2U7BCuK3WRWtssgPqJewEwmWlwbxpkz5axOSENmflPRsjOdCXc1cr2Gpam1reM3zlyuLzg==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=22"
+      }
+    },
+    "node_modules/@vitest/istanbul-lib-report": {
+      "version": "2.1.2",
+      "resolved": "https://registry.npmjs.org/@vitest/istanbul-lib-report/-/istanbul-lib-report-2.1.2.tgz",
+      "integrity": "sha512-LWCs6aDsaJIt9rK6p6dDVw2ajIpV2GOmZB/qoyDy8HlDe4xGdwg9wINzuU+NFnPrfy1shiyXI7pnQtWqpg2wAw==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@vitest/istanbul-lib-coverage": "2.1.2"
+      },
+      "engines": {
+        "node": ">=22"
+      }
+    },
     "node_modules/@vitest/mocker": {
       "version": "5.1.2",
       "resolved": "https://registry.npmjs.org/@vitest/mocker/-/mocker-5.1.2.tgz",
@@ -9243,6 +10404,25 @@ def test_updates_only_touch_known_columns(tmp_path):
       "engines": {
         "node": ">=12"
       }
+    },
+    "node_modules/ast-v8-to-istanbul": {
+      "version": "1.1.1",
+      "resolved": "https://registry.npmjs.org/ast-v8-to-istanbul/-/ast-v8-to-istanbul-1.1.1.tgz",
+      "integrity": "sha512-QmzOa8xpnVjk2botMMjRTxzL7EpsIvZ7sViopWNNJRDrBD5M+ayjPn7zkqwlY5YF7Wrn1nBHZIhZh2AaeEPeXg==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@jridgewell/trace-mapping": "^0.3.31",
+        "estree-walker": "^3.0.3",
+        "js-tokens": "^10.0.2"
+      }
+    },
+    "node_modules/ast-v8-to-istanbul/node_modules/js-tokens": {
+      "version": "10.0.2",
+      "resolved": "https://registry.npmjs.org/js-tokens/-/js-tokens-10.0.2.tgz",
+      "integrity": "sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==",
+      "dev": true,
+      "license": "MIT"
     },
     "node_modules/bidi-js": {
       "version": "1.1.0",
@@ -9797,6 +10977,18 @@ def test_updates_only_touch_known_columns(tmp_path):
         "@jridgewell/sourcemap-codec": "^1.6.0"
       }
     },
+    "node_modules/magicast": {
+      "version": "0.5.5",
+      "resolved": "https://registry.npmjs.org/magicast/-/magicast-0.5.5.tgz",
+      "integrity": "sha512-UicdXN8zQ3JHlxVq+28afMXPr1z7WNY6+7EJnzTdQWkTAlMLF5fNCCKxJHBQwGaNGR11581EiQmQzx73+MvszA==",
+      "dev": true,
+      "license": "MIT",
+      "dependencies": {
+        "@babel/parser": "^7.29.7",
+        "@babel/types": "^7.29.7",
+        "source-map-js": "^1.2.1"
+      }
+    },
     "node_modules/mdn-data": {
       "version": "2.27.1",
       "resolved": "https://registry.npmjs.org/mdn-data/-/mdn-data-2.27.1.tgz",
@@ -10132,6 +11324,16 @@ def test_updates_only_touch_known_columns(tmp_path):
       },
       "funding": {
         "url": "https://github.com/sponsors/SuperchupuDev"
+      }
+    },
+    "node_modules/tinyrainbow": {
+      "version": "3.2.1",
+      "resolved": "https://registry.npmjs.org/tinyrainbow/-/tinyrainbow-3.2.1.tgz",
+      "integrity": "sha512-r3yUlyWK2Y942xGPwo7OOb0Qsb6/XtFfcyZxbCbvHjhg5BsyjbWwaWIrubnOprzT22aJQo5JgC4ChRlg6AscgA==",
+      "dev": true,
+      "license": "MIT",
+      "engines": {
+        "node": ">=14.0.0"
       }
     },
     "node_modules/tldts": {
@@ -10479,7 +11681,7 @@ def test_updates_only_touch_known_columns(tmp_path):
 
 #### `frontend/package.json`
 
-<!-- FILE path="frontend/package.json" bytes=704 sha256=d5d8748dbe847bbc49d499c14dd4100ccd72df2befa80bfd471e1ec67f5eaad2 mode=644 -->
+<!-- FILE path="frontend/package.json" bytes=786 sha256=26f3ef82b983223052cfb8b1493ea1b5bd99db855a275230c72382d6a1d1afb1 mode=644 -->
 ````json
 {
   "name": "appsec-adjudicator-dashboard",
@@ -10490,6 +11692,7 @@ def test_updates_only_touch_known_columns(tmp_path):
     "dev": "vite",
     "build": "tsc -b && vite build",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "preview": "vite preview"
   },
   "dependencies": {
@@ -10504,6 +11707,7 @@ def test_updates_only_touch_known_columns(tmp_path):
     "@types/react": "^19.3.0",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.0",
+    "@vitest/coverage-v8": "5.1.2",
     "jsdom": "^29.1.1",
     "typescript": "~7.0.2",
     "vite": "^8.4.0",
@@ -10523,13 +11727,13 @@ def test_updates_only_touch_known_columns(tmp_path):
 
 #### `frontend/src/App.test.tsx`
 
-<!-- FILE path="frontend/src/App.test.tsx" bytes=17706 sha256=bdcd1a5e8282c210aa3620f4fdbe0a157a6177e20c371634680b33b4e86e873f mode=644 -->
+<!-- FILE path="frontend/src/App.test.tsx" bytes=24792 sha256=953623919c8248278a8e78441bb7ab3c4119d3b71d8c9bf5953109d97afe781b mode=644 -->
 ````tsx
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import App, { parseRoute } from './App'
-import type { Finding, FindingRow, JudgeVerdict, Project } from './types'
+import type { Finding, FindingRow, JudgeVerdict, ModelScore, Project, Repo, Scoreboard } from './types'
 
 const verdict = (v: JudgeVerdict['verdict'], p: number): JudgeVerdict => ({
   verdict: v, tp_probability: p, summary: `${v} summary`,
@@ -10601,6 +11805,7 @@ function mockApi(routes: Record<string, unknown>) {
     calls.push({ url, init })
     const path = url.split('?')[0]
     const body = routes[`${init?.method || 'GET'} ${path}`] ?? routes[path]
+    if (body instanceof Response) return body.clone()
     if (body === undefined) return new Response(JSON.stringify({ error: 'Not found' }), { status: 404 })
     return new Response(JSON.stringify(body), { status: 200 })
   }))
@@ -10611,6 +11816,86 @@ const status = { providers: { anthropic: 'Claude API (Anthropic)', openai: 'Open
   credentials: { anthropic: true, openai: false }, github_token: false, running: [] }
 
 afterEach(() => { vi.unstubAllGlobals(); window.location.hash = '' })
+
+describe('project controls and trustworthy scoring', () => {
+  it('Given Setup, when rules and a repository are saved, then it refreshes the repository and reports a failed update', async () => {
+    window.location.hash = `#/p/${project.id}/setup`
+    const url = `/api/projects/${project.id}`
+    const gateway: Repo = { id: 'gateway', name: 'gateway', url: 'https://github.com/example/gateway',
+      ref: 'main', role: 'Routes requests', status: 'ready', detail: '1 files', commit_sha: 'abcdef1234', synced_at: null }
+    const updated = { ...project, champion_id: 'm2', challenger_id: 'm1', champion: project.challenger,
+      challenger: project.champion, fp_definition: 'Ignore synthetic samples' }
+    const routes = {
+      '/api/status': status, '/api/projects': { projects: [project] }, [url]: project,
+      '/api/models': { models: [project.champion, project.challenger] },
+      [`PUT ${url}`]: updated, [`POST ${url}/repos`]: gateway,
+      [`POST /api/repos/${gateway.id}/sync`]: new Response(JSON.stringify({ error: 'Sync unavailable' }), { status: 502 }),
+    }
+    const calls = mockApi(routes)
+    const user = userEvent.setup()
+    render(<App />)
+    const champion = await screen.findByRole('combobox', { name: /^Champion/ })
+    await within(champion).findByRole('option', { name: /GPT/ })
+    await user.selectOptions(champion, 'm2')
+    await user.selectOptions(screen.getByRole('combobox', { name: /^Challenger/ }), 'm1')
+    const definition = screen.getByRole('textbox', { name: /What counts as a false positive/ })
+    await user.clear(definition)
+    await user.type(definition, updated.fp_definition)
+    await user.click(screen.getByRole('button', { name: 'Save' }))
+    expect(await screen.findByText(/Saved\. New adjudications/)).toBeInTheDocument()
+    const save = calls.find((c) => c.url === url && c.init?.method === 'PUT')!
+    expect(JSON.parse(String(save.init?.body))).toMatchObject({
+      champion_id: 'm2', challenger_id: 'm1', fp_definition: updated.fp_definition,
+    })
+
+    routes[url] = { ...updated, repos: [gateway] }
+    await user.type(screen.getByRole('textbox', { name: 'GitHub URL' }), gateway.url)
+    await user.type(screen.getByRole('textbox', { name: /Branch, tag/ }), gateway.ref)
+    await user.type(screen.getByRole('textbox', { name: 'Role (optional)' }), gateway.role)
+    await user.click(screen.getByRole('button', { name: 'Add repository' }))
+    const repository = await screen.findByRole('row', { name: /gateway.*Ready/ })
+    const add = calls.find((c) => c.url === `${url}/repos` && c.init?.method === 'POST')!
+    expect(JSON.parse(String(add.init?.body))).toEqual({ url: gateway.url, ref: gateway.ref, role: gateway.role })
+    await user.click(within(repository).getByRole('button', { name: 'Update' }))
+    expect(await screen.findByText('Sync unavailable')).toBeInTheDocument()
+    expect(repository).toBeInTheDocument()
+  })
+
+  it('Given a stronger challenger, when ten reviews qualify it, then suggests promotion and shows swapped roles', async () => {
+    window.location.hash = `#/p/${project.id}/scoreboard`
+    const url = `/api/projects/${project.id}`
+    const score: ModelScore = { model_id: 'm1', label: 'Opus', reviewed: 10, correct: 5, uncertain: 0,
+      dismissed_true_positives: 1, false_alarms: 4, as_champion: 10, as_challenger: 0, accuracy: 50, coverage: 100 }
+    const challenger: ModelScore = { ...score, model_id: 'm2', label: 'GPT', reviewed: 9, correct: 8,
+      false_alarms: 0, as_champion: 0, as_challenger: 9, accuracy: 89 }
+    const board: Scoreboard = { models: [score, challenger], champion_id: 'm1', challenger_id: 'm2',
+      consensus: { reviewed: 10, correct: 5, needs_review: 0, dismissed_true_positives: 1,
+        false_alarms: 4, accuracy: 50, coverage: 100 } }
+    const swapped = { ...project, champion_id: 'm2', challenger_id: 'm1', champion: project.challenger,
+      challenger: project.champion }
+    const calls = mockApi({
+      '/api/status': status, '/api/projects': { projects: [project] }, [url]: project,
+      [`${url}/scoreboard`]: board, [`POST ${url}/promote`]: swapped,
+    })
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true)
+    try {
+      const initial = render(<App />)
+      await screen.findByRole('row', { name: /GPT Challenger/ })
+      expect(screen.queryByText(/Consider promoting it/)).not.toBeInTheDocument()
+      initial.unmount()
+
+      board.models[1] = { ...challenger, reviewed: 10, correct: 9, as_challenger: 10, accuracy: 90 }
+      render(<App />)
+      expect(await screen.findByText(/more accurate over 10 reviewed findings/)).toBeInTheDocument()
+      await userEvent.click(screen.getByRole('button', { name: 'Promote challenger' }))
+      expect(await screen.findByRole('row', { name: /GPT Champion/ })).toBeInTheDocument()
+      expect(screen.getByRole('row', { name: /Opus Challenger/ })).toBeInTheDocument()
+      expect(calls.some((c) => c.url === `${url}/promote` && c.init?.method === 'POST')).toBe(true)
+    } finally {
+      confirm.mockRestore()
+    }
+  })
+})
 
 describe('routing', () => {
   it('parses hashes', () => {
@@ -10702,13 +11987,46 @@ describe('pull requests', () => {
     expect(button).toHaveAttribute('title', expect.stringContaining('GITHUB_PR_TOKEN'))
   })
 
+  it('is off until the fix is accepted', async () => {
+    window.location.hash = `#/f/${finding.id}`
+    mockApi({ '/api/status': { ...status, pull_requests: true }, '/api/projects': { projects: [project] },
+      [`/api/findings/${finding.id}`]: finding })
+    render(<App />)
+    const card = await screen.findByRole('region', { name: 'Fix' })
+    const button = within(card).getByRole('button', { name: 'Open pull request' })
+    await waitFor(() => expect(button).toHaveAttribute('title', expect.stringContaining('accept this fix')))
+    expect(button).toBeDisabled()
+  })
+
+  it('names the CI and build files it changes and sends their approval', async () => {
+    window.location.hash = `#/f/${finding.id}`
+    const accepted = { ...finding.remediations[0], decision: 'accepted' as const,
+      sensitive_paths: { 'shop-api': ['.github/workflows/ci.yml'] } }
+    const calls = mockApi({ '/api/status': { ...status, pull_requests: true }, '/api/projects': { projects: [project] },
+      [`/api/findings/${finding.id}`]: { ...finding, remediations: [accepted] },
+      'POST /api/remediations/r1/pull-request': accepted })
+    const confirm = vi.fn(() => true)
+    vi.stubGlobal('confirm', confirm)
+    render(<App />)
+    const card = await screen.findByRole('region', { name: 'Fix' })
+    const button = await within(card).findByRole('button', { name: 'Open pull request' })
+    await waitFor(() => expect(button).toBeEnabled())
+    await userEvent.click(button)
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('.github/workflows/ci.yml'))
+    const post = calls.find((c) => c.url === '/api/remediations/r1/pull-request')
+    expect(JSON.parse(String(post?.init?.body)))
+      .toEqual({ repo: 'shop-api', approved_paths: ['.github/workflows/ci.yml'], confirm_unreviewed: false })
+  })
+
   it('opens one after confirmation, then links to it', async () => {
     window.location.hash = `#/f/${finding.id}`
     const pr = { url: 'https://github.com/example/shop-api/pull/7', number: 7, branch: 'b', base: 'main', draft: true }
-    const rem = { ...finding.remediations[0], data: { ...finding.remediations[0].data, pull_requests: { 'shop-api': pr } } }
+    const accepted = { ...finding.remediations[0], decision: 'accepted' as const }
+    const rem = { ...accepted, data: { ...accepted.data, pull_requests: { 'shop-api': pr } } }
     const routes: Record<string, unknown> = {
       '/api/status': { ...status, pull_requests: true }, '/api/projects': { projects: [project] },
-      [`/api/findings/${finding.id}`]: finding, 'POST /api/remediations/r1/pull-request': rem,
+      [`/api/findings/${finding.id}`]: { ...finding, remediations: [accepted] },
+      'POST /api/remediations/r1/pull-request': rem,
     }
     const calls = mockApi(routes)
     const confirm = vi.fn(() => true)
@@ -10721,7 +12039,7 @@ describe('pull requests', () => {
     await userEvent.click(button)
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining('open a draft pull request'))
     const post = calls.find((c) => c.url === '/api/remediations/r1/pull-request')
-    expect(JSON.parse(String(post?.init?.body))).toEqual({ repo: 'shop-api' })
+    expect(JSON.parse(String(post?.init?.body))).toEqual({ repo: 'shop-api', approved_paths: [], confirm_unreviewed: false })
     expect(await within(card).findByRole('link', { name: /Draft pull request #7/ })).toHaveAttribute('href', pr.url)
   })
 })
@@ -10964,7 +12282,7 @@ function Home({ projects, onCreated }: { projects: ProjectSummary[] | null; onCr
 
 #### `frontend/src/api.ts`
 
-<!-- FILE path="frontend/src/api.ts" bytes=5148 sha256=c9bfd14e09327c4c5514d6014e8d87219702006f0cf76dc1841957f597c3deeb mode=644 -->
+<!-- FILE path="frontend/src/api.ts" bytes=5286 sha256=4e4f206e4cbb00562f4f904704b54f2de0edf26fe8b90796586c44a97c455321 mode=644 -->
 ````ts
 import type {
   Finding, FindingRow, Model, ModelInput, Project, ProjectSummary, Remediation, Repo, Review, Scoreboard, Status,
@@ -11058,8 +12376,9 @@ export const api = {
   remediateOne: (fid: string) => call<{ started: number }>(`/api/findings/${enc(fid)}/remediate`, 'POST'),
   decide: (rid: string, decision: 'accepted' | 'rejected' | null, note: string) =>
     call<Remediation>(`/api/remediations/${enc(rid)}/decision`, 'PUT', { decision, note }),
-  openPullRequest: (rid: string, repo: string) =>
-    call<Remediation>(`/api/remediations/${enc(rid)}/pull-request`, 'POST', { repo }),
+  openPullRequest: (rid: string, repo: string,
+    approval: { approved_paths: string[]; confirm_unreviewed: boolean } = { approved_paths: [], confirm_unreviewed: false }) =>
+    call<Remediation>(`/api/remediations/${enc(rid)}/pull-request`, 'POST', { repo, ...approval }),
   patchUrl: (rid: string, repo: string) => `/api/remediations/${enc(rid)}/patch?repo=${enc(repo)}`,
 
   scoreboard: (pid: string) => call<Scoreboard>(`/api/projects/${enc(pid)}/scoreboard`),
@@ -11291,7 +12610,7 @@ createRoot(document.getElementById('root')!).render(
 
 #### `frontend/src/pages/FindingPage.tsx`
 
-<!-- FILE path="frontend/src/pages/FindingPage.tsx" bytes=22823 sha256=a0bb397d6b0f496353941723aca1e5f13956ec917eacd43b082927cc1af1f930 mode=644 -->
+<!-- FILE path="frontend/src/pages/FindingPage.tsx" bytes=23401 sha256=87602b911ad2cd579e5f0503c1899b4b203ab5baa162537b754cbe2a3ed45129 mode=644 -->
 ````tsx
 import { useCallback, useEffect, useState } from 'react'
 import { api } from '../api'
@@ -11763,18 +13082,25 @@ function PullRequestButton({ rem, repo, enabled, onChanged, onError }: {
     return <a className="button sm" href={pr.url} target="_blank" rel="noopener noreferrer">
       {pr.draft ? 'Draft pull request' : 'Pull request'} #{pr.number} ↗</a>
   }
-  const rejected = rem.decision === 'rejected'
+  const accepted = rem.decision === 'accepted'
   const title = !enabled ? 'Set GITHUB_PR_TOKEN in .env and restart to open pull requests'
-    : rejected ? 'You rejected this fix' : `Push this change to a new branch of ${repo} and open a draft pull request`
+    : rem.decision === 'rejected' ? 'You rejected this fix'
+      : !accepted ? 'Review the changes and accept this fix to open a pull request'
+        : `Push this change to a new branch of ${repo} and open a draft pull request`
   async function open() {
     const review = rem.data.review?.verdict
-    const caution = review === 'approve' ? '' : review ? `\n\nThe reviewer didn’t approve this fix (${REVIEW_TEXT[review]}).`
+    const unreviewed = rem.outcome !== 'approved'
+    const caution = !unreviewed ? '' : review ? `\n\nThe reviewer didn’t approve this fix (${REVIEW_TEXT[review]}).`
       : '\n\nThis fix wasn’t reviewed by a second model.'
+    const sensitive = rem.sensitive_paths?.[repo] ?? []
+    const warning = sensitive.length === 0 ? '' : '\n\nThis fix changes files that CI or build tools can run, or ' +
+      'that control access. Pushing the branch can run them in CI with its secrets. Check each one before ' +
+      `approving:\n${sensitive.map((p) => `  • ${p}`).join('\n')}`
     if (!window.confirm(`Push this change to a new branch of ${repo} on GitHub and open a draft pull request?` +
-      `\n\nNothing is merged: the pull request waits for your review.${caution}`)) return
+      `\n\nNothing is merged: the pull request waits for your review.${caution}${warning}`)) return
     setBusy(true)
     try {
-      await api.openPullRequest(rem.id, repo)
+      await api.openPullRequest(rem.id, repo, { approved_paths: sensitive, confirm_unreviewed: unreviewed })
       onChanged?.()
     } catch (e) {
       onError?.((e as Error).message)
@@ -11783,7 +13109,7 @@ function PullRequestButton({ rem, repo, enabled, onChanged, onError }: {
     }
   }
   return (
-    <button className="sm" onClick={open} disabled={!enabled || rejected || busy} title={title}>
+    <button className="sm" onClick={open} disabled={!enabled || !accepted || busy} title={title}>
       {busy ? <Spinner label="Opening pull request" /> : 'Open pull request'}
     </button>
   )
@@ -13368,7 +14694,7 @@ afterEach(() => cleanup())
 
 #### `frontend/src/types.ts`
 
-<!-- FILE path="frontend/src/types.ts" bytes=8081 sha256=4c5f90087af54f90cb17a03f3c845f123770d7230d9eac5c7edfc7acc2e2e62d mode=644 -->
+<!-- FILE path="frontend/src/types.ts" bytes=8221 sha256=4a158208cddb7dad428b78c1765b49c068bbaa6b8ee0f587d432c064e9ff8bf7 mode=644 -->
 ````ts
 export type Label = 'true_positive' | 'false_positive' | 'needs_review'
 export type Verdict = 'true_positive' | 'false_positive' | 'uncertain'
@@ -13652,6 +14978,8 @@ export interface Remediation {
   decision_note: string
   created_at: string
   finished_at: string | null
+  /** Per repository, the changed files that CI or build tools run, or that control access. */
+  sensitive_paths?: Record<string, string[]>
   data: {
     fix?: Fix
     patches?: Record<string, string>
@@ -13800,7 +15128,7 @@ export interface ModelInput {
 
 #### `frontend/vite.config.ts`
 
-<!-- FILE path="frontend/vite.config.ts" bytes=637 sha256=579357d947d56ac16fc521ab7c144bca7f3cb8f6c8aa38e00351c34d002ab992 mode=644 -->
+<!-- FILE path="frontend/vite.config.ts" bytes=846 sha256=f8cb857ee2e6f08ecfc79321c73bdbac100682e56018579f2a8737d75efcffe8 mode=644 -->
 ````ts
 /// <reference types="vitest/config" />
 import react from '@vitejs/plugin-react'
@@ -13819,6 +15147,13 @@ export default defineConfig({
     environment: 'jsdom',
     setupFiles: ['./src/test/setup.ts'],
     css: false,
+    coverage: {
+      provider: 'v8',
+      include: ['src/**/*.{ts,tsx}'],
+      exclude: ['src/test/**', 'src/**/*.test.*', 'src/types.ts'],
+      reporter: ['text'],
+      thresholds: { lines: 64 },
+    },
   },
 })
 ````
@@ -13918,7 +15253,7 @@ echo "Installed. Add credentials to .env, then start AppSec Adjudicator with: ./
 
 #### `scripts/make_rebuild.py`
 
-<!-- FILE path="scripts/make_rebuild.py" bytes=34115 sha256=20e5f1f6a8a5b9276b3c6b15186b9d02c0854e7f2f671629e89ae930dd1f2310 mode=644 -->
+<!-- FILE path="scripts/make_rebuild.py" bytes=34117 sha256=8bbfdc9e1b9867bbd69befedfdbd6a181500ce96775acdab9b5c9032c44b4e50 mode=644 -->
 ````python
 """Builds REBUILD.md: a self-contained, agent-executable specification that recreates AppSec Adjudicator exactly.
 
@@ -14267,7 +15602,7 @@ Run each command from the application directory. Every expected result must matc
 | # | Command | Expected result |
 |---|---|---|
 | 1 | `python3 extract_rebuild.py REBUILD.md .` | `OK: {TOTAL} files ... verified` (rerunning is safe; identical files are rewritten) |
-| 2 | `./scripts/test.sh` | Backend: `108 passed`. Dashboard: `Tests  9 passed (9)`. No failures or errors. |
+| 2 | `./scripts/test.sh` | Backend: `124 passed`. Dashboard: `Tests  11 passed (11)`. No failures or errors. |
 | 3 | `./scripts/check.sh` | Ends with `All checks passed.` (ruff, bandit, pip-audit, npm audit). pip-audit and npm audit need network; a newly published advisory is the only acceptable difference (see Part 8). |
 | 4 | `./scripts/start.sh &` then `curl -s http://localhost:5230/api/status` | JSON whose `providers` includes `anthropic`, `openai`, `openai-compatible`, `anthropic-compatible`, `gemini` and (with mock models on) `mock`. |
 | 5 | `curl -s -o /dev/null -w '%{{http_code}}' http://localhost:5230/` | `200` (the dashboard). |
