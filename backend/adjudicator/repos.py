@@ -402,11 +402,10 @@ class Workspace:
 # Searching a whole file in one call is much faster than line by line, so files with no match are skipped that way
 # first. The check must find every match the line-by-line search would. A literal qualifies; when it and the file
 # are ASCII, case folding is plain lower-casing, so the file's bytes are checked without decoding. A regular
-# expression qualifies with ^ and $ matching at each line, unless it looks behind, looks ahead for an absence
-# (which text on later lines can spoil) or anchors to the whole string. A file with a line over the 2000 characters
-# searched per line is always searched line by line: the line is cut there, and a regex can backtrack over a
-# whole minified line.
-_WHOLE_FILE_UNSAFE = re.compile(r"\\[AZz]|\(\?<[=!]|\(\?!|\(\?[a-zA-Z]*-")
+# expression qualifies with ^ matching at each line, unless it has context-sensitive assertions
+# or can commit to a match without backtracking (lookarounds, atomic groups, possessive repeats).
+# A file with a line over 2000 characters is searched line by line because that search clips the line.
+_WHOLE_FILE_UNSAFE = re.compile(r"\$|\\[ABZz]|\(\?(?:[=!>]|<[=!]|[a-zA-Z]*[x-])|[?*+}]\+")
 
 
 def _has_long_line(text: str) -> bool:
