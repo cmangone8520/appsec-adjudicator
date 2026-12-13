@@ -468,18 +468,25 @@ function PullRequestButton({ rem, repo, enabled, onChanged, onError }: {
     return <a className="button sm" href={pr.url} target="_blank" rel="noopener noreferrer">
       {pr.draft ? 'Draft pull request' : 'Pull request'} #{pr.number} ↗</a>
   }
-  const rejected = rem.decision === 'rejected'
+  const accepted = rem.decision === 'accepted'
   const title = !enabled ? 'Set GITHUB_PR_TOKEN in .env and restart to open pull requests'
-    : rejected ? 'You rejected this fix' : `Push this change to a new branch of ${repo} and open a draft pull request`
+    : rem.decision === 'rejected' ? 'You rejected this fix'
+      : !accepted ? 'Review the changes and accept this fix to open a pull request'
+        : `Push this change to a new branch of ${repo} and open a draft pull request`
   async function open() {
     const review = rem.data.review?.verdict
-    const caution = review === 'approve' ? '' : review ? `\n\nThe reviewer didn’t approve this fix (${REVIEW_TEXT[review]}).`
+    const unreviewed = rem.outcome !== 'approved'
+    const caution = !unreviewed ? '' : review ? `\n\nThe reviewer didn’t approve this fix (${REVIEW_TEXT[review]}).`
       : '\n\nThis fix wasn’t reviewed by a second model.'
+    const sensitive = rem.sensitive_paths?.[repo] ?? []
+    const warning = sensitive.length === 0 ? '' : '\n\nThis fix changes files that CI or build tools can run, or ' +
+      'that control access. Pushing the branch can run them in CI with its secrets. Check each one before ' +
+      `approving:\n${sensitive.map((p) => `  • ${p}`).join('\n')}`
     if (!window.confirm(`Push this change to a new branch of ${repo} on GitHub and open a draft pull request?` +
-      `\n\nNothing is merged: the pull request waits for your review.${caution}`)) return
+      `\n\nNothing is merged: the pull request waits for your review.${caution}${warning}`)) return
     setBusy(true)
     try {
-      await api.openPullRequest(rem.id, repo)
+      await api.openPullRequest(rem.id, repo, { approved_paths: sensitive, confirm_unreviewed: unreviewed })
       onChanged?.()
     } catch (e) {
       onError?.((e as Error).message)
@@ -488,7 +495,7 @@ function PullRequestButton({ rem, repo, enabled, onChanged, onError }: {
     }
   }
   return (
-    <button className="sm" onClick={open} disabled={!enabled || rejected || busy} title={title}>
+    <button className="sm" onClick={open} disabled={!enabled || !accepted || busy} title={title}>
       {busy ? <Spinner label="Opening pull request" /> : 'Open pull request'}
     </button>
   )

@@ -175,13 +175,46 @@ describe('pull requests', () => {
     expect(button).toHaveAttribute('title', expect.stringContaining('GITHUB_PR_TOKEN'))
   })
 
+  it('is off until the fix is accepted', async () => {
+    window.location.hash = `#/f/${finding.id}`
+    mockApi({ '/api/status': { ...status, pull_requests: true }, '/api/projects': { projects: [project] },
+      [`/api/findings/${finding.id}`]: finding })
+    render(<App />)
+    const card = await screen.findByRole('region', { name: 'Fix' })
+    const button = within(card).getByRole('button', { name: 'Open pull request' })
+    await waitFor(() => expect(button).toHaveAttribute('title', expect.stringContaining('accept this fix')))
+    expect(button).toBeDisabled()
+  })
+
+  it('names the CI and build files it changes and sends their approval', async () => {
+    window.location.hash = `#/f/${finding.id}`
+    const accepted = { ...finding.remediations[0], decision: 'accepted' as const,
+      sensitive_paths: { 'shop-api': ['.github/workflows/ci.yml'] } }
+    const calls = mockApi({ '/api/status': { ...status, pull_requests: true }, '/api/projects': { projects: [project] },
+      [`/api/findings/${finding.id}`]: { ...finding, remediations: [accepted] },
+      'POST /api/remediations/r1/pull-request': accepted })
+    const confirm = vi.fn(() => true)
+    vi.stubGlobal('confirm', confirm)
+    render(<App />)
+    const card = await screen.findByRole('region', { name: 'Fix' })
+    const button = await within(card).findByRole('button', { name: 'Open pull request' })
+    await waitFor(() => expect(button).toBeEnabled())
+    await userEvent.click(button)
+    expect(confirm).toHaveBeenCalledWith(expect.stringContaining('.github/workflows/ci.yml'))
+    const post = calls.find((c) => c.url === '/api/remediations/r1/pull-request')
+    expect(JSON.parse(String(post?.init?.body)))
+      .toEqual({ repo: 'shop-api', approved_paths: ['.github/workflows/ci.yml'], confirm_unreviewed: false })
+  })
+
   it('opens one after confirmation, then links to it', async () => {
     window.location.hash = `#/f/${finding.id}`
     const pr = { url: 'https://github.com/example/shop-api/pull/7', number: 7, branch: 'b', base: 'main', draft: true }
-    const rem = { ...finding.remediations[0], data: { ...finding.remediations[0].data, pull_requests: { 'shop-api': pr } } }
+    const accepted = { ...finding.remediations[0], decision: 'accepted' as const }
+    const rem = { ...accepted, data: { ...accepted.data, pull_requests: { 'shop-api': pr } } }
     const routes: Record<string, unknown> = {
       '/api/status': { ...status, pull_requests: true }, '/api/projects': { projects: [project] },
-      [`/api/findings/${finding.id}`]: finding, 'POST /api/remediations/r1/pull-request': rem,
+      [`/api/findings/${finding.id}`]: { ...finding, remediations: [accepted] },
+      'POST /api/remediations/r1/pull-request': rem,
     }
     const calls = mockApi(routes)
     const confirm = vi.fn(() => true)
@@ -194,7 +227,7 @@ describe('pull requests', () => {
     await userEvent.click(button)
     expect(confirm).toHaveBeenCalledWith(expect.stringContaining('open a draft pull request'))
     const post = calls.find((c) => c.url === '/api/remediations/r1/pull-request')
-    expect(JSON.parse(String(post?.init?.body))).toEqual({ repo: 'shop-api' })
+    expect(JSON.parse(String(post?.init?.body))).toEqual({ repo: 'shop-api', approved_paths: [], confirm_unreviewed: false })
     expect(await within(card).findByRole('link', { name: /Draft pull request #7/ })).toHaveAttribute('href', pr.url)
   })
 })

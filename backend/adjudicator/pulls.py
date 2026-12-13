@@ -38,6 +38,70 @@ class PullError(Exception):
     """A problem to show the user (already free of secrets)."""
 
 
+# Files that CI, build tools or test runners execute, or that control access. A fix that changes one opens a
+# pull request only when the person approves that file by name: pushing a branch can run it in CI.
+SENSITIVE_DIRS = (".github", ".gitlab", ".circleci", ".buildkite", ".husky", ".devcontainer", ".vscode", ".idea",
+                  ".githooks", ".azure-pipelines", ".teamcity", ".config")
+SENSITIVE_NAMES = frozenset({
+    ".gitlab-ci.yml", "jenkinsfile", ".travis.yml", "azure-pipelines.yml", "bitbucket-pipelines.yml", ".drone.yml",
+    "appveyor.yml", ".appveyor.yml", "cloudbuild.yaml", "cloudbuild.yml", "buildspec.yml", "codeowners",
+    ".pre-commit-config.yaml", ".gitattributes", ".gitmodules",
+    "makefile", "gnumakefile", "justfile", "taskfile.yml", "rakefile", "gemfile", "build.rs", "cargo.toml",
+    "package.json", ".npmrc", ".yarnrc", ".yarnrc.yml", "pnpm-workspace.yaml", "lerna.json", "nx.json",
+    "conftest.py", "setup.py", "setup.cfg", "pyproject.toml", "tox.ini", "noxfile.py", "pytest.ini",
+    "manifest.in", "requirements.txt", "pipfile",
+    "pom.xml", "build.gradle", "build.gradle.kts", "settings.gradle", "settings.gradle.kts", "gradlew",
+    "gradle.properties", "build.xml", "build.sbt", "go.mod", "cmakelists.txt", "meson.build", "bazel", "build",
+    "build.bazel", "workspace", "workspace.bazel", "module.bazel", "dockerfile", "procfile", "vercel.json",
+    "netlify.toml", "fly.toml", "app.yaml", "serverless.yml",
+})
+SENSITIVE_SUFFIXES = (".mk", ".sh", ".bash", ".ps1", ".bat", ".cmd", ".gradle", ".dockerfile", ".bzl")
+SENSITIVE_PREFIXES = ("dockerfile", "docker-compose", "compose.", "vite.config", "webpack.config", "rollup.config",
+                      "babel.config", ".babelrc", "jest.config", "vitest.config", "karma.conf", ".eslintrc",
+                      "eslint.config", "requirements")
+SENSITIVE_DIR_NAMES = frozenset({"scripts", "script", "bin", "ci", ".ci", "hooks", "deploy", "infra", "terraform"})
+AUTH_WORDS = ("auth", "login", "session", "permission", "password", "credential", "secret", "token", "acl",
+              "rbac", "oauth", "saml", "sso", "jwt", "security")
+DIFF_HEADER = re.compile(r"^(?:--- a/|\+\+\+ b/|rename from |rename to |copy from |copy to )(.+?)\t?$")
+
+
+def changed_paths(patch: str) -> list[str]:
+    """Every path a git-style patch touches, read from its file headers (never from changed lines)."""
+    paths: list[str] = []
+    header = False
+    for line in patch.splitlines():
+        if line.startswith("diff --git "):
+            header = True
+            rest = line[len("diff --git "):]
+            half = (len(rest) - 1) // 2
+            for side, prefix in ((rest[:half], "a/"), (rest[half + 1:], "b/")):
+                if side.startswith(prefix):
+                    paths.append(side[2:])
+            continue
+        if line.startswith("@@"):
+            header = False
+        elif header and (m := DIFF_HEADER.match(line)):
+            paths.append(m.group(1))
+    return list(dict.fromkeys(p for p in paths if p and p != "/dev/null"))
+
+
+def is_sensitive(path: str) -> bool:
+    parts = [p.lower() for p in path.replace("\\", "/").split("/") if p]
+    if not parts:
+        return False
+    name, dirs = parts[-1], parts[:-1]
+    if any(d in SENSITIVE_DIRS or d in SENSITIVE_DIR_NAMES for d in dirs):
+        return True
+    if name in SENSITIVE_NAMES or name.endswith(SENSITIVE_SUFFIXES) or name.startswith(SENSITIVE_PREFIXES):
+        return True
+    return any(w in p for p in parts for w in AUTH_WORDS)
+
+
+def sensitive_paths(patch: str) -> list[str]:
+    """The files in a patch that need the person's approval by name before they're pushed."""
+    return [p for p in changed_paths(patch) if is_sensitive(p)]
+
+
 def api_base(host: str) -> str:
     return "https://api.github.com" if host.lower() == "github.com" else f"https://{host}/api/v3"
 
@@ -245,8 +309,10 @@ async def open_pull_request(*, url: str, ref: str, base_commit: str, patch: str,
                "maintainer_can_modify": True}
     status, pr = await _api("POST", f"/repos/{owner}/{name}/pulls", token, host, request)
     if status == 422 and "draft" in _message(pr).lower():
-        # Draft pull requests aren't available for private repositories on some GitHub plans.
-        status, pr = await _api("POST", f"/repos/{owner}/{name}/pulls", token, host, {**request, "draft": False})
+        # Never fall back to a ready pull request: that's for the person to choose on GitHub.
+        raise PullError(f"The branch {branch} was pushed, but {owner}/{name} doesn't support draft pull requests, "
+                        "so none was opened. Review the branch and open a pull request from it on GitHub if you "
+                        "want one.")
     if status != 201:
         raise PullError(f"The branch {branch} was pushed, but GitHub didn't open the pull request "
                         f"({status}: {_message(pr)}). Open it from the branch on GitHub.")

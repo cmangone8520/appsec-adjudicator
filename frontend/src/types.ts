@@ -280,6 +280,8 @@ export interface Remediation {
   decision_note: string
   created_at: string
   finished_at: string | null
+  /** Per repository, the changed files that CI or build tools run, or that control access. */
+  sensitive_paths?: Record<string, string[]>
   data: {
     fix?: Fix
     patches?: Record<string, string>
