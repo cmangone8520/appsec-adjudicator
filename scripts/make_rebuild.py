@@ -345,7 +345,7 @@ Run each command from the application directory. Every expected result must matc
 | # | Command | Expected result |
 |---|---|---|
 | 1 | `python3 extract_rebuild.py REBUILD.md .` | `OK: {TOTAL} files ... verified` (rerunning is safe; identical files are rewritten) |
-| 2 | `./scripts/test.sh` | Backend: `108 passed`. Dashboard: `Tests  9 passed (9)`. No failures or errors. |
+| 2 | `./scripts/test.sh` | Backend: `124 passed`. Dashboard: `Tests  11 passed (11)`. No failures or errors. |
 | 3 | `./scripts/check.sh` | Ends with `All checks passed.` (ruff, bandit, pip-audit, npm audit). pip-audit and npm audit need network; a newly published advisory is the only acceptable difference (see Part 8). |
 | 4 | `./scripts/start.sh &` then `curl -s http://localhost:5230/api/status` | JSON whose `providers` includes `anthropic`, `openai`, `openai-compatible`, `anthropic-compatible`, `gemini` and (with mock models on) `mock`. |
 | 5 | `curl -s -o /dev/null -w '%{{http_code}}' http://localhost:5230/` | `200` (the dashboard). |

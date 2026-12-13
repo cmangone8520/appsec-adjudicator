@@ -1,5 +1,7 @@
 -r requirements.txt
 pytest>=8
+pytest-bdd>=8.1
+pytest-cov>=7.1
 ruff>=0.17
 bandit>=1.9
 pip-audit>=2.10

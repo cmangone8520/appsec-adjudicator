@@ -1,0 +1,47 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: Lint, test and build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: backend/constraints.txt
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install backend dependencies
+        run: python -m pip install -r backend/requirements-dev.txt -c backend/constraints.txt
+      - name: Ruff
+        run: ruff check backend
+      - name: Bandit
+        working-directory: backend
+        run: bandit -q -c bandit.yaml -r adjudicator
+      - name: Install dashboard dependencies
+        working-directory: frontend
+        run: npm ci --no-audit --no-fund
+      - name: Build dashboard
+        working-directory: frontend
+        run: npm run build
+      - name: Backend tests and coverage
+        working-directory: backend
+        env:
+          ADJ_REQUIRE_DASHBOARD: '1'
+        run: python -m pytest -q --cov=adjudicator --cov-report=term-missing --cov-fail-under=88
+      - name: Dashboard tests and coverage
+        working-directory: frontend
+        run: npm run test:coverage
