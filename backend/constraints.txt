@@ -22,7 +22,7 @@ docstring_parser==0.18.0
 et_xmlfile==2.0.0
 fastapi==0.168.0
 filelock==4.5.2
-gherkin-official==43.1.0
+gherkin-official==43.1.1
 google-auth==2.63.5
 google-genai==3.9.0
 h11==0.16.0
