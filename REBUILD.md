@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit 91bfb30. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit d55912e. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `91bfb30` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 83 (687,578 bytes)
+- Source commit: `d55912e` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 83 (688,321 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `91bfb30`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `d55912e`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -315,7 +315,7 @@ score. Here's how a run works:
 | `backend/adjudicator/remediate.py` | 19,714 | Remediation: fix proposal, exact edit application, git-style patches, independent review and one revision. |
 | `backend/adjudicator/reports.py` | 5,812 | Markdown and JSON reports with escaping of model/scanner text. |
 | `backend/adjudicator/repos.py` | 21,704 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
-| `backend/adjudicator/store.py` | 18,248 | SQLite storage (WAL), schema, versioned migrations, column allowlist for updates. |
+| `backend/adjudicator/store.py` | 18,294 | SQLite storage (WAL), schema, versioned migrations, column allowlist for updates. |
 | `backend/bandit.yaml` | 114 | Bandit settings (security lint). |
 | `backend/constraints.txt` | 1,703 | Exact tested versions of every Python package (pip -c). |
 | `backend/pytest.ini` | 210 | pytest settings (testpaths, pythonpath, fixtures excluded). |
@@ -342,7 +342,7 @@ score. Here's how a run works:
 | `backend/tests/test_pulls.py` | 22,579 | Backend tests. |
 | `backend/tests/test_remediate.py` | 11,994 | Backend tests. |
 | `backend/tests/test_repos.py` | 7,154 | Backend tests. |
-| `backend/tests/test_store.py` | 2,545 | Backend tests. |
+| `backend/tests/test_store.py` | 3,242 | Backend tests. |
 | `backend/tests/test_workflows.py` | 23,887 | Backend tests. |
 | `frontend/index.html` | 424 | Vite HTML entry. |
 | `frontend/package-lock.json` | 87,913 | Exact dashboard dependency tree (npm ci). |
@@ -514,7 +514,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 22 | `backend/adjudicator/remediate.py` | 644 | 19714 | `37f676090312e0aa91797b79ad5d172235de9701ba19b4b949a958274fd7c533` |
 | 23 | `backend/adjudicator/reports.py` | 644 | 5812 | `46434886454ffdf1acde7a0c70ba582512ac271df37b4617438cd7477d717060` |
 | 24 | `backend/adjudicator/repos.py` | 644 | 21704 | `cd9cfaf8a159f96899201f3d929ebfaed2fbd7f07b8a2cb6e562cbd630fadcd7` |
-| 25 | `backend/adjudicator/store.py` | 644 | 18248 | `4a8e4bc8490fc181cf275b43cec6a94f537d501f3e5f20808450a3ae18e7780e` |
+| 25 | `backend/adjudicator/store.py` | 644 | 18294 | `498298573e661608ad5c21943a5ce1f80957b0ec1c6c95ddc643acc69356fbba` |
 | 26 | `backend/bandit.yaml` | 644 | 114 | `5cc4a07a2bbca72f4fe8bc675029842b1b4536b1e68baf725b6af0b2a41944f7` |
 | 27 | `backend/constraints.txt` | 644 | 1703 | `8844eaa8554c8d859c79962bfa8e97ce9548dac5963e56d99bde5040b01318d0` |
 | 28 | `backend/pytest.ini` | 644 | 210 | `60771b829175d935955f6a70f234f7c5d26c804399fa1d03276e308051e7a4b7` |
@@ -541,7 +541,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 49 | `backend/tests/test_pulls.py` | 644 | 22579 | `1416eb904d56ff9b98633b275fde5e239b64d9a05fcddc1fbfa95b11d53e1942` |
 | 50 | `backend/tests/test_remediate.py` | 644 | 11994 | `026191a7d0a37fd197f564382573a5813e7f5bb7486b3585b8f1087f5cafc410` |
 | 51 | `backend/tests/test_repos.py` | 644 | 7154 | `5ef0b0506a6a5b8fee2a4c182214b4a5af94450b705815e0a67e8c421878aa66` |
-| 52 | `backend/tests/test_store.py` | 644 | 2545 | `5337a8a41738b9cd075fd79b81ca1cbe6652d78885b5fc093daa77725fedc609` |
+| 52 | `backend/tests/test_store.py` | 644 | 3242 | `9a28ff447efaf675bc9c800bf3e27f723db8bee4e6e09aaaa329909bd0b87889` |
 | 53 | `backend/tests/test_workflows.py` | 644 | 23887 | `1c95df50487adbbb88d1a11ed750d1e38bb50ec93808ac3f0293a347f9b1a200` |
 | 54 | `frontend/index.html` | 644 | 424 | `8823b5ccbf9f1af3aad9eb803758eb0d4d8143f82745c74cc8e6f5a891bf67d5` |
 | 55 | `frontend/package-lock.json` | 644 | 87913 | `f772f9042ddd1e4fff1c451da6c1be4b8794856bd856025589674a97e05df4d7` |
@@ -5662,7 +5662,7 @@ def _cap(text: str) -> str:
 
 #### `backend/adjudicator/store.py`
 
-<!-- FILE path="backend/adjudicator/store.py" bytes=18248 sha256=4a8e4bc8490fc181cf275b43cec6a94f537d501f3e5f20808450a3ae18e7780e mode=644 -->
+<!-- FILE path="backend/adjudicator/store.py" bytes=18294 sha256=498298573e661608ad5c21943a5ce1f80957b0ec1c6c95ddc643acc69356fbba mode=644 -->
 ````python
 """SQLite storage. Rows hold JSON documents where the shape is rich (verdicts, investigation trails)."""
 
@@ -5894,7 +5894,8 @@ class Store:
     # ---------- findings ----------
     def add_findings(self, pid: str, items: list[dict], source: str) -> list[str]:
         ids = []
-        with self._lock:
+        with self._lock, self.db:
+            self.db.execute("BEGIN")
             for f in items:
                 fid = new_id()
                 self.db.execute(
@@ -8417,7 +8418,7 @@ def test_search_finds_regex_matches_after_a_consumed_newline(tmp_path, query):
 
 #### `backend/tests/test_store.py`
 
-<!-- FILE path="backend/tests/test_store.py" bytes=2545 sha256=5337a8a41738b9cd075fd79b81ca1cbe6652d78885b5fc093daa77725fedc609 mode=644 -->
+<!-- FILE path="backend/tests/test_store.py" bytes=3242 sha256=9a28ff447efaf675bc9c800bf3e27f723db8bee4e6e09aaaa329909bd0b87889 mode=644 -->
 ````python
 import sqlite3
 from contextlib import closing
@@ -8456,6 +8457,21 @@ def test_updates_only_touch_known_columns(tmp_path):
     store.update_repo(rid, status="ready")
     assert store.repo(rid)["status"] == "ready"
     assert store.repo(rid)["project_id"] == pid
+
+
+def test_add_findings_rolls_back_a_failed_batch(tmp_path, monkeypatch):
+    with closing(Store(tmp_path)) as store:
+        pid = store.save_project({"name": "P"})["id"]
+        ids = iter(("first", "first", "retry-1", "retry-2"))
+        monkeypatch.setattr("adjudicator.store.new_id", lambda: next(ids))
+        findings = [{"title": "A"}, {"title": "B"}]
+
+        with pytest.raises(sqlite3.IntegrityError, match="UNIQUE constraint failed"):
+            store.add_findings(pid, findings, "test")
+        assert store.findings(pid) == []
+
+        assert store.add_findings(pid, findings, "test") == ["retry-1", "retry-2"]
+        assert [f["title"] for f in store.findings(pid)] == ["A", "B"]
 
 
 def test_report_details_match_the_per_finding_reads(tmp_path):

@@ -37,6 +37,21 @@ def test_updates_only_touch_known_columns(tmp_path):
     assert store.repo(rid)["project_id"] == pid
 
 
+def test_add_findings_rolls_back_a_failed_batch(tmp_path, monkeypatch):
+    with closing(Store(tmp_path)) as store:
+        pid = store.save_project({"name": "P"})["id"]
+        ids = iter(("first", "first", "retry-1", "retry-2"))
+        monkeypatch.setattr("adjudicator.store.new_id", lambda: next(ids))
+        findings = [{"title": "A"}, {"title": "B"}]
+
+        with pytest.raises(sqlite3.IntegrityError, match="UNIQUE constraint failed"):
+            store.add_findings(pid, findings, "test")
+        assert store.findings(pid) == []
+
+        assert store.add_findings(pid, findings, "test") == ["retry-1", "retry-2"]
+        assert [f["title"] for f in store.findings(pid)] == ["A", "B"]
+
+
 def test_report_details_match_the_per_finding_reads(tmp_path):
     store = Store(tmp_path)
     pid = store.save_project({"name": "P"})["id"]

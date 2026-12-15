@@ -228,7 +228,8 @@ class Store:
     # ---------- findings ----------
     def add_findings(self, pid: str, items: list[dict], source: str) -> list[str]:
         ids = []
-        with self._lock:
+        with self._lock, self.db:
+            self.db.execute("BEGIN")
             for f in items:
                 fid = new_id()
                 self.db.execute(
