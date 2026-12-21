@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit d55912e. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit 086946f. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `d55912e` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 83 (688,321 bytes)
+- Source commit: `086946f` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 83 (689,004 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `d55912e`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `086946f`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -314,10 +314,10 @@ score. Here's how a run works:
 | `backend/adjudicator/pulls.py` | 17,411 | Pull requests for fixes: temporary checkout of the base commit, git apply, push a new branch named for the fix and repository, open a draft pull request (GITHUB_PR_TOKEN). |
 | `backend/adjudicator/remediate.py` | 19,714 | Remediation: fix proposal, exact edit application, git-style patches, independent review and one revision. |
 | `backend/adjudicator/reports.py` | 5,812 | Markdown and JSON reports with escaping of model/scanner text. |
-| `backend/adjudicator/repos.py` | 21,704 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
+| `backend/adjudicator/repos.py` | 21,870 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
 | `backend/adjudicator/store.py` | 18,294 | SQLite storage (WAL), schema, versioned migrations, column allowlist for updates. |
 | `backend/bandit.yaml` | 114 | Bandit settings (security lint). |
-| `backend/constraints.txt` | 1,703 | Exact tested versions of every Python package (pip -c). |
+| `backend/constraints.txt` | 1,702 | Exact tested versions of every Python package (pip -c). |
 | `backend/pytest.ini` | 210 | pytest settings (testpaths, pythonpath, fixtures excluded). |
 | `backend/requirements-dev.txt` | 101 | Runtime + test + scanner dependencies. |
 | `backend/requirements.txt` | 212 | Runtime Python dependencies (minimum versions). |
@@ -341,7 +341,7 @@ score. Here's how a run works:
 | `backend/tests/test_loop.py` | 3,207 | Backend tests. |
 | `backend/tests/test_pulls.py` | 22,579 | Backend tests. |
 | `backend/tests/test_remediate.py` | 11,994 | Backend tests. |
-| `backend/tests/test_repos.py` | 7,154 | Backend tests. |
+| `backend/tests/test_repos.py` | 7,672 | Backend tests. |
 | `backend/tests/test_store.py` | 3,242 | Backend tests. |
 | `backend/tests/test_workflows.py` | 23,887 | Backend tests. |
 | `frontend/index.html` | 424 | Vite HTML entry. |
@@ -513,10 +513,10 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 21 | `backend/adjudicator/pulls.py` | 644 | 17411 | `c9fd789564b4e1ab9194654c2000128b29ed5ebd7fbfec361eb539f489deb227` |
 | 22 | `backend/adjudicator/remediate.py` | 644 | 19714 | `37f676090312e0aa91797b79ad5d172235de9701ba19b4b949a958274fd7c533` |
 | 23 | `backend/adjudicator/reports.py` | 644 | 5812 | `46434886454ffdf1acde7a0c70ba582512ac271df37b4617438cd7477d717060` |
-| 24 | `backend/adjudicator/repos.py` | 644 | 21704 | `cd9cfaf8a159f96899201f3d929ebfaed2fbd7f07b8a2cb6e562cbd630fadcd7` |
+| 24 | `backend/adjudicator/repos.py` | 644 | 21870 | `000ee972eafd53b06aed7f43d19728ca755b26019d242ffbd2ea678b992fe1ba` |
 | 25 | `backend/adjudicator/store.py` | 644 | 18294 | `498298573e661608ad5c21943a5ce1f80957b0ec1c6c95ddc643acc69356fbba` |
 | 26 | `backend/bandit.yaml` | 644 | 114 | `5cc4a07a2bbca72f4fe8bc675029842b1b4536b1e68baf725b6af0b2a41944f7` |
-| 27 | `backend/constraints.txt` | 644 | 1703 | `8844eaa8554c8d859c79962bfa8e97ce9548dac5963e56d99bde5040b01318d0` |
+| 27 | `backend/constraints.txt` | 644 | 1702 | `a39ee2dfffbde48b517f470876d79c41a4c56109e3df9cf318e4c4590fb11d11` |
 | 28 | `backend/pytest.ini` | 644 | 210 | `60771b829175d935955f6a70f234f7c5d26c804399fa1d03276e308051e7a4b7` |
 | 29 | `backend/requirements-dev.txt` | 644 | 101 | `7243c5ca7b041452d0136356797e8d6b287ad5f5caaf82fcd86bc9348a5b0746` |
 | 30 | `backend/requirements.txt` | 644 | 212 | `16f7d700e7bb474402c20a1ba8a3bb703f107227ab2763dd8350def3d973c8de` |
@@ -540,11 +540,11 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 48 | `backend/tests/test_loop.py` | 644 | 3207 | `1d4d32283efc54a309728ca3b03ade19761f37af1a3ee612645530274a4f0698` |
 | 49 | `backend/tests/test_pulls.py` | 644 | 22579 | `1416eb904d56ff9b98633b275fde5e239b64d9a05fcddc1fbfa95b11d53e1942` |
 | 50 | `backend/tests/test_remediate.py` | 644 | 11994 | `026191a7d0a37fd197f564382573a5813e7f5bb7486b3585b8f1087f5cafc410` |
-| 51 | `backend/tests/test_repos.py` | 644 | 7154 | `5ef0b0506a6a5b8fee2a4c182214b4a5af94450b705815e0a67e8c421878aa66` |
+| 51 | `backend/tests/test_repos.py` | 644 | 7672 | `1d64592990b720012b8f13f0ff05140a9f10f43c7a73cc9639e651eeb071cbc1` |
 | 52 | `backend/tests/test_store.py` | 644 | 3242 | `9a28ff447efaf675bc9c800bf3e27f723db8bee4e6e09aaaa329909bd0b87889` |
 | 53 | `backend/tests/test_workflows.py` | 644 | 23887 | `1c95df50487adbbb88d1a11ed750d1e38bb50ec93808ac3f0293a347f9b1a200` |
 | 54 | `frontend/index.html` | 644 | 424 | `8823b5ccbf9f1af3aad9eb803758eb0d4d8143f82745c74cc8e6f5a891bf67d5` |
-| 55 | `frontend/package-lock.json` | 644 | 87913 | `f772f9042ddd1e4fff1c451da6c1be4b8794856bd856025589674a97e05df4d7` |
+| 55 | `frontend/package-lock.json` | 644 | 87913 | `565f1e049dcd71d2c89b02cb0d5bca59974c755d12ba993c7c322717205bd7ae` |
 | 56 | `frontend/package.json` | 644 | 786 | `26f3ef82b983223052cfb8b1493ea1b5bd99db855a275230c72382d6a1d1afb1` |
 | 57 | `frontend/public/favicon.svg` | 644 | 297 | `7fde89325329fc4b51e8c4399fddfe41962b0e59b5b68e135dee3557147ec646` |
 | 58 | `frontend/src/App.test.tsx` | 644 | 24792 | `953623919c8248278a8e78441bb7ab3c4119d3b71d8c9bf5953109d97afe781b` |
@@ -5213,7 +5213,7 @@ def to_markdown(project: dict, rows: list[dict]) -> str:
 
 #### `backend/adjudicator/repos.py`
 
-<!-- FILE path="backend/adjudicator/repos.py" bytes=21704 sha256=cd9cfaf8a159f96899201f3d929ebfaed2fbd7f07b8a2cb6e562cbd630fadcd7 mode=644 -->
+<!-- FILE path="backend/adjudicator/repos.py" bytes=21870 sha256=000ee972eafd53b06aed7f43d19728ca755b26019d242ffbd2ea678b992fe1ba mode=644 -->
 ````python
 """Cloning repositories and the read-only code tools the judges use.
 
@@ -5230,6 +5230,7 @@ import fnmatch
 import os
 import re
 import shutil
+import stat
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -5428,14 +5429,16 @@ class Workspace:
             root = r.root.resolve()
             for dirpath, dirnames, filenames in os.walk(root):
                 dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".git"))
+                relative_dir = Path(dirpath).relative_to(root).as_posix()
+                prefix = "" if relative_dir == "." else f"{relative_dir}/"
                 for fn in sorted(filenames):
-                    p = Path(dirpath) / fn
                     try:
-                        if p.is_symlink() or p.stat().st_size > MAX_FILE_BYTES:
-                            continue
+                        info = os.lstat(os.path.join(dirpath, fn))
                     except OSError:
                         continue
-                    out.append(p.relative_to(root).as_posix())
+                    if stat.S_ISLNK(info.st_mode) or info.st_size > MAX_FILE_BYTES:
+                        continue
+                    out.append(prefix + fn)
                     if len(out) >= 50_000:
                         break
             self._files[r.name] = out
@@ -6031,7 +6034,7 @@ exclude_dirs: ["tests"]
 
 #### `backend/constraints.txt`
 
-<!-- FILE path="backend/constraints.txt" bytes=1703 sha256=8844eaa8554c8d859c79962bfa8e97ce9548dac5963e56d99bde5040b01318d0 mode=644 -->
+<!-- FILE path="backend/constraints.txt" bytes=1702 sha256=a39ee2dfffbde48b517f470876d79c41a4c56109e3df9cf318e4c4590fb11d11 mode=644 -->
 ````text
 # Exact versions the app and tests were tested with. Installs use: pip install -r requirements-dev.txt -c constraints.txt
 # Update: install requirements-dev.txt into a fresh environment, run the tests, then pip freeze > constraints.txt
@@ -6056,8 +6059,8 @@ distro==1.9.0
 docstring_parser==0.18.0
 et_xmlfile==2.0.0
 fastapi==0.168.0
-filelock==4.5.2
-gherkin-official==43.1.0
+filelock==4.6.0
+gherkin-official==43.1.1
 google-auth==2.63.5
 google-genai==3.9.0
 h11==0.16.0
@@ -6073,7 +6076,7 @@ markdown-it-py==4.3.0
 MarkupSafe==3.0.4
 mdurl==0.1.2
 msgpack==1.2.4
-openai==3.68.0
+openai==3.69.0
 openpyxl==3.1.5
 opentelemetry-api==1.46.1
 packageurl-python==0.17.6
@@ -6083,7 +6086,7 @@ parse-type==0.6.6
 pip-requirements-parser==32.0.1
 pip_api==0.0.35
 pip_audit==2.10.1
-platformdirs==4.14.10
+platformdirs==4.15.0
 pluggy==1.7.0
 py-serializable==2.2.0
 pyasn1==0.6.5
@@ -6114,7 +6117,7 @@ truststore==0.10.5
 typing-inspection==0.4.5
 typing_extensions==4.16.0
 urllib3==2.8.0
-uvicorn==0.56.0
+uvicorn==0.57.0
 websockets==17.4
 ````
 <!-- /FILE -->
@@ -8274,13 +8277,13 @@ def test_old_databases_are_migrated(tmp_path):
 
 #### `backend/tests/test_repos.py`
 
-<!-- FILE path="backend/tests/test_repos.py" bytes=7154 sha256=5ef0b0506a6a5b8fee2a4c182214b4a5af94450b705815e0a67e8c421878aa66 mode=644 -->
+<!-- FILE path="backend/tests/test_repos.py" bytes=7672 sha256=1d64592990b720012b8f13f0ff05140a9f10f43c7a73cc9639e651eeb071cbc1 mode=644 -->
 ````python
 import os
 
 import pytest
 
-from adjudicator.repos import Repo, RepoError, Workspace, check_ref, parse_github_url
+from adjudicator.repos import MAX_FILE_BYTES, Repo, RepoError, Workspace, check_ref, parse_github_url
 
 
 def test_reads_with_line_numbers_and_caps(workspace):
@@ -8307,6 +8310,18 @@ def test_symlinks_are_not_followed(workspace, tmp_path):
     workspace._files.clear()
     assert "app/leak.py" not in workspace.files("shop-api")
     assert "TOP SECRET" not in workspace.search_code("TOP SECRET")
+
+
+def test_inventory_preserves_sorted_relative_paths_and_size_limit(tmp_path):
+    for name in ("z", "a", "build", ".git-extra"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "file.py").touch()
+    for name, size in (("z.py", 0), ("a.py", MAX_FILE_BYTES), ("large.py", MAX_FILE_BYTES + 1)):
+        with (tmp_path / name).open("wb") as f:
+            f.truncate(size)
+
+    ws = Workspace([Repo("svc", tmp_path)])
+    assert ws.files("svc") == ["a.py", "z.py", "a/file.py", "z/file.py"]
 
 
 def test_search_and_definitions_span_repositories(workspace):
@@ -9096,7 +9111,7 @@ def packaged_result(dashboard, packaged_finding):
 
 #### `frontend/package-lock.json`
 
-<!-- FILE path="frontend/package-lock.json" bytes=87913 sha256=f772f9042ddd1e4fff1c451da6c1be4b8794856bd856025589674a97e05df4d7 mode=644 -->
+<!-- FILE path="frontend/package-lock.json" bytes=87913 sha256=565f1e049dcd71d2c89b02cb0d5bca59974c755d12ba993c7c322717205bd7ae mode=644 -->
 ````json
 {
   "name": "appsec-adjudicator-dashboard",
@@ -9919,9 +9934,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@types/react": {
-      "version": "19.3.3",
-      "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.3.tgz",
-      "integrity": "sha512-K8uWpJc4teiuOPdiP1umjeA9rGMgVPiXuoL66fcS1QlwBT1WMqY8PORmub9FadopIs+RCW6siYEs7Lpq+vDlog==",
+      "version": "19.3.4",
+      "resolved": "https://registry.npmjs.org/@types/react/-/react-19.3.4.tgz",
+      "integrity": "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
@@ -11129,9 +11144,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/postcss": {
-      "version": "8.5.34",
-      "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.34.tgz",
-      "integrity": "sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==",
+      "version": "8.5.35",
+      "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.35.tgz",
+      "integrity": "sha512-BcO2AITrmcLMT9E6ePMePF2b8zIO3bDQrwcojnCZFncJ0V5cdITS09TOST7mj1wm/lCCMPmwkYUX3kY5zdLifA==",
       "dev": true,
       "funding": [
         {
@@ -11151,7 +11166,7 @@ def packaged_result(dashboard, packaged_finding):
       "dependencies": {
         "nanoid": "^3.3.20",
         "picocolors": "^1.1.1",
-        "source-map-js": "^1.2.4"
+        "source-map-js": "^1.3.0"
       },
       "engines": {
         "node": "^10 || ^12 || >=14"
@@ -11375,29 +11390,29 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/tldts": {
-      "version": "7.6.6",
-      "resolved": "https://registry.npmjs.org/tldts/-/tldts-7.6.6.tgz",
-      "integrity": "sha512-adv1gIMp9hXM1LDU2qSVPNvU40sORbc3GFqxN8cyc/dIqEIyOyCrdUu/rTRtnajqbIJtOHcq7To5roZvMymKxw==",
+      "version": "7.6.8",
+      "resolved": "https://registry.npmjs.org/tldts/-/tldts-7.6.8.tgz",
+      "integrity": "sha512-ThrKz/7EJkhuYCHG89H9uWdrC22NGdmCVe741AiKpOTqVak56tpcx5U6GZGVS91tpOeuyNkrmlbuV5PumPgNdg==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "tldts-core": "^7.6.6"
+        "tldts-core": "^7.6.8"
       },
       "bin": {
         "tldts": "bin/cli.js"
       }
     },
     "node_modules/tldts-core": {
-      "version": "7.6.6",
-      "resolved": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.6.tgz",
-      "integrity": "sha512-WcgEuYSUY9eVtmGxUBFaKiTsjagUcZnyJJQMcP8db+s4jVItviIr6xScEoXHYrncORvePkWp+1r2jINTAJ/v4g==",
+      "version": "7.6.8",
+      "resolved": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.8.tgz",
+      "integrity": "sha512-CChhaCa8RBvOIB7nSEntIWHyh9OBUr0ZrrBEDRhBf8BqCeXqzZcDQMEArtwdMRPrgWNXNMburI7RbkPnrcaKQg==",
       "dev": true,
       "license": "MIT"
     },
     "node_modules/tough-cookie": {
-      "version": "6.1.0",
-      "resolved": "https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.1.0.tgz",
-      "integrity": "sha512-FTxc8u8Kl2tz0Lat1u8ksvcy8bwHRyEMawwTWybo51JqaC6O7SvfuhAKg+Ld6VqyIe2QRJBzY9HA7y2WyFRT2w==",
+      "version": "6.1.1",
+      "resolved": "https://registry.npmjs.org/tough-cookie/-/tough-cookie-6.1.1.tgz",
+      "integrity": "sha512-rc1lW5ADTz0l5vDXcz/9SU9ud2n5c3eNyDHOaQjf1Qxiu6F4s/DcyCDRsRQ1E2jrgxrS9ig3WhK50nZtuoQ0Dw==",
       "dev": true,
       "license": "BSD-3-Clause",
       "dependencies": {
@@ -11473,15 +11488,15 @@ def packaged_result(dashboard, packaged_finding):
       "license": "MIT"
     },
     "node_modules/vite": {
-      "version": "8.4.2",
-      "resolved": "https://registry.npmjs.org/vite/-/vite-8.4.2.tgz",
-      "integrity": "sha512-d4dCHvfwICKgIMhjM/z7jeDck0b8i/Wx+gXXKNPeJ/kWiwssd8b0euHVSV1AXPJfnT/WcTIaxsueWBemexUpzw==",
+      "version": "8.4.3",
+      "resolved": "https://registry.npmjs.org/vite/-/vite-8.4.3.tgz",
+      "integrity": "sha512-mnTcDbQ162pSk9n/6RODI/jK0pz5CbqL23sIqwq6QUB3yseRLQZQX0lzrKP73vccwiE0aKCcI/WDQVX2dlp2Yg==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
         "lightningcss": "^1.33.0",
         "picomatch": "^4.0.7",
-        "postcss": "^8.5.34",
+        "postcss": "^8.5.35",
         "rolldown": "~1.4.0",
         "tinyglobby": "^0.2.17"
       },
