@@ -21,8 +21,8 @@ distro==1.9.0
 docstring_parser==0.18.0
 et_xmlfile==2.0.0
 fastapi==0.168.4
-filelock==4.6.0
-gherkin-official==43.1.1
+filelock==4.7.0
+gherkin-official==43.1.2
 google-auth==2.63.7
 google-genai==3.12.0
 h11==0.16.0
@@ -34,7 +34,7 @@ jiter==0.21.0
 jmespath==1.1.0
 license-expression==30.4.4
 mako==1.4.3
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
 MarkupSafe==3.0.4
 mdurl==0.1.2
 msgpack==1.2.4
@@ -48,7 +48,7 @@ parse-type==0.6.6
 pip-requirements-parser==32.0.1
 pip_api==0.0.35
 pip_audit==2.10.1
-platformdirs==4.15.0
+platformdirs==4.16.0
 pluggy==1.7.0
 py-serializable==2.2.0
 pyasn1==0.6.5
@@ -57,15 +57,15 @@ pycparser==3.12
 pydantic==2.14.4
 pydantic_core==2.50.5
 Pygments==2.21.0
-pyparsing==3.3.3
+pyparsing==3.3.4
 pytest==9.2.0
 pytest-bdd==9.0.1
 pytest-cov==7.1.0
 python-dateutil==2.9.0.post0
-PyYAML==6.0.4
+PyYAML==6.0.5
 requests==2.34.2
 rich==15.0.0
-ruff==0.17.7
+ruff==0.17.8
 s3transfer==0.19.4
 six==1.17.0
 sniffio==1.3.1
