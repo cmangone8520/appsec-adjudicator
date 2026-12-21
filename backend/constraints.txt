@@ -30,7 +30,7 @@ httpcore2==2.18.1
 httpx2==2.18.1
 idna==3.22
 iniconfig==2.3.1
-jiter==0.19.0
+jiter==0.21.0
 jmespath==1.1.0
 license-expression==30.4.4
 mako==1.4.3
