@@ -2,7 +2,7 @@ import os
 
 import pytest
 
-from adjudicator.repos import Repo, RepoError, Workspace, check_ref, parse_github_url
+from adjudicator.repos import MAX_FILE_BYTES, Repo, RepoError, Workspace, check_ref, parse_github_url
 
 
 def test_reads_with_line_numbers_and_caps(workspace):
@@ -29,6 +29,18 @@ def test_symlinks_are_not_followed(workspace, tmp_path):
     workspace._files.clear()
     assert "app/leak.py" not in workspace.files("shop-api")
     assert "TOP SECRET" not in workspace.search_code("TOP SECRET")
+
+
+def test_inventory_preserves_sorted_relative_paths_and_size_limit(tmp_path):
+    for name in ("z", "a", "build", ".git-extra"):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "file.py").touch()
+    for name, size in (("z.py", 0), ("a.py", MAX_FILE_BYTES), ("large.py", MAX_FILE_BYTES + 1)):
+        with (tmp_path / name).open("wb") as f:
+            f.truncate(size)
+
+    ws = Workspace([Repo("svc", tmp_path)])
+    assert ws.files("svc") == ["a.py", "z.py", "a/file.py", "z/file.py"]
 
 
 def test_search_and_definitions_span_repositories(workspace):

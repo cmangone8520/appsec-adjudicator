@@ -13,6 +13,7 @@ import fnmatch
 import os
 import re
 import shutil
+import stat
 from collections import Counter
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -211,14 +212,16 @@ class Workspace:
             root = r.root.resolve()
             for dirpath, dirnames, filenames in os.walk(root):
                 dirnames[:] = sorted(d for d in dirnames if d not in SKIP_DIRS and not d.startswith(".git"))
+                relative_dir = Path(dirpath).relative_to(root).as_posix()
+                prefix = "" if relative_dir == "." else f"{relative_dir}/"
                 for fn in sorted(filenames):
-                    p = Path(dirpath) / fn
                     try:
-                        if p.is_symlink() or p.stat().st_size > MAX_FILE_BYTES:
-                            continue
+                        info = os.lstat(os.path.join(dirpath, fn))
                     except OSError:
                         continue
-                    out.append(p.relative_to(root).as_posix())
+                    if stat.S_ISLNK(info.st_mode) or info.st_size > MAX_FILE_BYTES:
+                        continue
+                    out.append(prefix + fn)
                     if len(out) >= 50_000:
                         break
             self._files[r.name] = out
