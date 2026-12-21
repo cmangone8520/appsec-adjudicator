@@ -2,7 +2,7 @@
 # Update: install requirements-dev.txt into a fresh environment, run the tests, then pip freeze > constraints.txt
 annotated-doc==0.0.7
 annotated-types==0.8.0
-anthropic==2.20.0
+anthropic==2.23.0
 anyio==4.16.0
 bandit==1.9.4
 boolean.py==5.0
