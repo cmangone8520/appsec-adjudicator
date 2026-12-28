@@ -20,7 +20,7 @@ defusedxml==0.7.1
 distro==1.9.0
 docstring_parser==0.18.0
 et_xmlfile==2.0.0
-fastapi==0.168.4
+fastapi==0.170.0
 filelock==4.7.0
 gherkin-official==43.1.2
 google-auth==2.63.7
