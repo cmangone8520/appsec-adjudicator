@@ -118,6 +118,47 @@ def test_xlsx_reads_values_from_the_first_sheet_with_headings():
     assert skipped == []
 
 
+def test_xlsx_skips_cover_sheet_with_headings_after_row_twenty():
+    data = xlsx([["Report banner"]] * 19 + [["Title", "Severity"], ["Expected", "low"]],
+                first_sheet_rows=[["Cover note"]] * 20 + [["Title", "Severity"], ["Not a finding", "high"]])
+    [finding], skipped = parse_xlsx(data)
+    assert finding["title"] == "Expected"
+    assert skipped == []
+
+
+def test_parse_table_does_not_read_past_header_window_without_headings():
+    def cover_rows():
+        yield from [["Cover note"]] * 20
+        pytest.fail("The rest of the cover sheet should not be read")
+
+    with pytest.raises(ImportError_, match="no heading row"):
+        importers.parse_table(cover_rows())
+
+
+def test_xlsx_falls_back_when_a_sheet_has_headings_but_no_findings():
+    data = xlsx([["Title", "Severity"], ["Expected", "low"]],
+                first_sheet_rows=[["Title", "Severity"], ["", "high"]])
+    [finding], skipped = parse_xlsx(data)
+    assert finding["title"] == "Expected"
+    assert skipped == []
+
+
+def test_xlsx_reports_the_first_sheet_error_if_no_sheet_has_findings():
+    data = xlsx([["Cover note"]], first_sheet_rows=[["Title", "Severity"], ["", "high"]])
+    with pytest.raises(ImportError_) as exc:
+        parse_xlsx(data)
+    assert str(exc.value) == ("The sheet 'Notes' has a heading row but no findings under it "
+                              "(Row 2: no title or description)")
+
+
+def test_xlsx_includes_row_2026_but_not_row_2027():
+    data = xlsx([["Title", "Severity"], ["First", "low"]] + [[""]] * 2023
+                + [["At row cap", "low"], ["Past row cap", "high"]])
+    findings, skipped = parse_xlsx(data)
+    assert [f["title"] for f in findings] == ["First", "At row cap"]
+    assert skipped == []
+
+
 def test_bad_excel_files(monkeypatch):
     with pytest.raises(ImportError_, match=r"isn't an \.xlsx"):
         parse_xlsx(b"\xd0\xcf\x11\xe0 old xls")

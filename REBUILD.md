@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit 4787ad2. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit 9e1f641. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `4787ad2` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 83 (689,607 bytes)
+- Source commit: `9e1f641` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 83 (691,374 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `4787ad2`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `9e1f641`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -301,7 +301,7 @@ score. Here's how a run works:
 | `backend/adjudicator/__main__.py` | 876 | `python -m adjudicator`: loads settings and runs uvicorn on 127.0.0.1. |
 | `backend/adjudicator/app.py` | 41,601 | FastAPI app: local-only middleware, all /api routes, background jobs, static dashboard serving. |
 | `backend/adjudicator/config.py` | 7,018 | Settings from .env and the environment; per-model keys from .env only. |
-| `backend/adjudicator/importers.py` | 14,645 | Finding importers: SARIF, JSON, Markdown/text, CSV, XLSX; template CSV. |
+| `backend/adjudicator/importers.py` | 14,680 | Finding importers: SARIF, JSON, Markdown/text, CSV, XLSX; template CSV. |
 | `backend/adjudicator/judge.py` | 21,211 | Champion/challenger adjudication: context pack, tool executor, blind verdicts, rebuttal round, consensus. |
 | `backend/adjudicator/keys.py` | 3,879 | Per-model API key names and values; safe, atomic .env writes. |
 | `backend/adjudicator/llm/__init__.py` | 3,833 | Provider registry, vendor family detection, credential status. |
@@ -336,7 +336,7 @@ score. Here's how a run works:
 | `backend/tests/test_adapters.py` | 10,536 | Backend tests. |
 | `backend/tests/test_api.py` | 10,824 | Backend tests. |
 | `backend/tests/test_custom_endpoints.py` | 21,695 | Backend tests. |
-| `backend/tests/test_importers.py` | 5,967 | Backend tests. |
+| `backend/tests/test_importers.py` | 7,699 | Backend tests. |
 | `backend/tests/test_judge.py` | 5,492 | Backend tests. |
 | `backend/tests/test_loop.py` | 3,207 | Backend tests. |
 | `backend/tests/test_pulls.py` | 22,579 | Backend tests. |
@@ -500,7 +500,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 8 | `backend/adjudicator/__main__.py` | 644 | 876 | `8b0089ea72b775eda5ac19e59246c398d379cdeadcda74cce9e8a7a676488200` |
 | 9 | `backend/adjudicator/app.py` | 644 | 41601 | `a0c088cf7dc1b39f40d9708097e759adb8293a3b529e986c55cc821683fc7eb2` |
 | 10 | `backend/adjudicator/config.py` | 644 | 7018 | `e8107f1f4e9453952ab1eff7eb5bd2e1647fa1089113c5f4841cc1807be5e744` |
-| 11 | `backend/adjudicator/importers.py` | 644 | 14645 | `c2331ca23b918b5aab55dcc16edade1dffb9aacd7bec9045332db55afbdf2472` |
+| 11 | `backend/adjudicator/importers.py` | 644 | 14680 | `3efb4109662ff63180866f954de89bd9a151595420b803e1d1a14b0ed2cb3414` |
 | 12 | `backend/adjudicator/judge.py` | 644 | 21211 | `63373527831269228f85798c817747296e106291791df73d66f5c2d281378e30` |
 | 13 | `backend/adjudicator/keys.py` | 644 | 3879 | `a105a61577c288348743338aea41d15f88440626944a4606c8f6c9086732efa5` |
 | 14 | `backend/adjudicator/llm/__init__.py` | 644 | 3833 | `e154a75d3a7adf9446e5003e060d7f720648ef2e648d0c65f0e744eecb4b132f` |
@@ -535,7 +535,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 43 | `backend/tests/test_adapters.py` | 644 | 10536 | `588c8f72b515f93338d40a13b6123d7863eb66ee784083d48111dfa13d1bcea0` |
 | 44 | `backend/tests/test_api.py` | 644 | 10824 | `e5215fbd14bfa68723289fb381921e8c1ac1e28f200775e6f5c0359ef3376c30` |
 | 45 | `backend/tests/test_custom_endpoints.py` | 644 | 21695 | `bbdd99c29ae2e61ddbda047e780b21aee5cd5d3a2996d05f0f7f1b60104d47e0` |
-| 46 | `backend/tests/test_importers.py` | 644 | 5967 | `71727e4984e5796f08e58c3806cf0df2d709fb3b70fbb04bb92d3dc6323bf248` |
+| 46 | `backend/tests/test_importers.py` | 644 | 7699 | `9f3320786ae23c2b518401c2f6a731f49cde1fcc8f3296a8c5062cc6151dc9b8` |
 | 47 | `backend/tests/test_judge.py` | 644 | 5492 | `8fcd2ba558302155bcbbce4b6fbeb180cdf8a58be26d18b5df0ff3d08747e91e` |
 | 48 | `backend/tests/test_loop.py` | 644 | 3207 | `1d4d32283efc54a309728ca3b03ade19761f37af1a3ee612645530274a4f0698` |
 | 49 | `backend/tests/test_pulls.py` | 644 | 22579 | `1416eb904d56ff9b98633b275fde5e239b64d9a05fcddc1fbfa95b11d53e1942` |
@@ -2405,7 +2405,7 @@ def load_settings(env: dict[str, str] | None = None, env_file: Path = ROOT / ".e
 
 #### `backend/adjudicator/importers.py`
 
-<!-- FILE path="backend/adjudicator/importers.py" bytes=14645 sha256=c2331ca23b918b5aab55dcc16edade1dffb9aacd7bec9045332db55afbdf2472 mode=644 -->
+<!-- FILE path="backend/adjudicator/importers.py" bytes=14680 sha256=3efb4109662ff63180866f954de89bd9a151595420b803e1d1a14b0ed2cb3414 mode=644 -->
 ````python
 """Turning a scanner's output into findings. JSON and SARIF are parsed here; free-text reports go to an LLM
 (see judge.extract_findings)."""
@@ -2417,6 +2417,9 @@ import io
 import json
 import zipfile
 import re
+from collections.abc import Iterable, Sequence
+from contextlib import closing
+from itertools import islice
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
@@ -2642,25 +2645,25 @@ def _cell(value: Any) -> str:
     return str(value).strip()
 
 
-def parse_table(rows: list[list[Any]], default_repo: str = "",
+def parse_table(rows: Iterable[Sequence[Any]], default_repo: str = "",
                 source: str = "The sheet") -> tuple[list[dict], list[str]]:
     """Findings from rows of cells, the first rows holding a heading row. Returns (findings, skipped-row notes)."""
-    header_at, mapping = -1, {}
-    for i, row in enumerate(rows[:20]):
-        found = {}
+    remaining = iter(rows)
+    for header_row, row in enumerate(islice(remaining, 20), start=1):
+        mapping = {}
         for col, value in enumerate(row):
             field = _HEADING.get(_heading(value))
-            if field and field not in found.values():
-                found[col] = field
-        if ("title" in found.values() or "description" in found.values()) and len(found) >= 2:
-            header_at, mapping = i, found
+            if field and field not in mapping.values():
+                mapping[col] = field
+        if ("title" in mapping.values() or "description" in mapping.values()) and len(mapping) >= 2:
+            headings = [_cell(v) for v in row]
+            data_start = header_row + 1
             break
-    if header_at < 0:
+    else:
         raise ImportError_(f"{source} has no heading row with a Title or Description column. Use headings such as "
                            "Title, Severity, CWE, Repository, File, Line, Description (download the template).")
-    headings = [_cell(v) for v in rows[header_at]]
     findings, skipped = [], []
-    for n, row in enumerate(rows[header_at + 1:], start=header_at + 2):
+    for n, row in enumerate(list(remaining), start=data_start):
         cells = [_cell(v) for v in row]
         if not any(cells):
             continue
@@ -2720,13 +2723,9 @@ def parse_xlsx(data: bytes, default_repo: str = "") -> tuple[list[dict], list[st
     try:
         problem = ""
         for ws in wb.worksheets:
-            rows = []
-            for row in ws.iter_rows(values_only=True):
-                rows.append(list(row))
-                if len(rows) > MAX_FINDINGS + 25:
-                    break
             try:
-                return parse_table(rows, default_repo, f"The sheet '{ws.title}'")
+                with closing(ws.iter_rows(values_only=True)) as rows:
+                    return parse_table(islice(rows, MAX_FINDINGS + 26), default_repo, f"The sheet '{ws.title}'")
             except ImportError_ as e:
                 problem = problem or str(e)
         raise ImportError_(problem or "The workbook has no sheets")
@@ -7293,7 +7292,7 @@ def test_a_model_never_gets_a_built_in_credential_even_one_saved_before_it_was_b
 
 #### `backend/tests/test_importers.py`
 
-<!-- FILE path="backend/tests/test_importers.py" bytes=5967 sha256=71727e4984e5796f08e58c3806cf0df2d709fb3b70fbb04bb92d3dc6323bf248 mode=644 -->
+<!-- FILE path="backend/tests/test_importers.py" bytes=7699 sha256=9f3320786ae23c2b518401c2f6a731f49cde1fcc8f3296a8c5062cc6151dc9b8 mode=644 -->
 ````python
 import io
 import json
@@ -7412,6 +7411,47 @@ def test_xlsx_reads_values_from_the_first_sheet_with_headings():
     assert (a["title"], a["severity"], a["line"], a["repo"]) == ("Command injection", "critical", 7, "shop-api"), \
         "an empty severity falls back to the CVSS column"
     assert b["description"] == "", "a formula is never evaluated; only a value Excel saved is read"
+    assert skipped == []
+
+
+def test_xlsx_skips_cover_sheet_with_headings_after_row_twenty():
+    data = xlsx([["Report banner"]] * 19 + [["Title", "Severity"], ["Expected", "low"]],
+                first_sheet_rows=[["Cover note"]] * 20 + [["Title", "Severity"], ["Not a finding", "high"]])
+    [finding], skipped = parse_xlsx(data)
+    assert finding["title"] == "Expected"
+    assert skipped == []
+
+
+def test_parse_table_does_not_read_past_header_window_without_headings():
+    def cover_rows():
+        yield from [["Cover note"]] * 20
+        pytest.fail("The rest of the cover sheet should not be read")
+
+    with pytest.raises(ImportError_, match="no heading row"):
+        importers.parse_table(cover_rows())
+
+
+def test_xlsx_falls_back_when_a_sheet_has_headings_but_no_findings():
+    data = xlsx([["Title", "Severity"], ["Expected", "low"]],
+                first_sheet_rows=[["Title", "Severity"], ["", "high"]])
+    [finding], skipped = parse_xlsx(data)
+    assert finding["title"] == "Expected"
+    assert skipped == []
+
+
+def test_xlsx_reports_the_first_sheet_error_if_no_sheet_has_findings():
+    data = xlsx([["Cover note"]], first_sheet_rows=[["Title", "Severity"], ["", "high"]])
+    with pytest.raises(ImportError_) as exc:
+        parse_xlsx(data)
+    assert str(exc.value) == ("The sheet 'Notes' has a heading row but no findings under it "
+                              "(Row 2: no title or description)")
+
+
+def test_xlsx_includes_row_2026_but_not_row_2027():
+    data = xlsx([["Title", "Severity"], ["First", "low"]] + [[""]] * 2023
+                + [["At row cap", "low"], ["Past row cap", "high"]])
+    findings, skipped = parse_xlsx(data)
+    assert [f["title"] for f in findings] == ["First", "At row cap"]
     assert skipped == []
 
 
