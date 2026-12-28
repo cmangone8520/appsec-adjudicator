@@ -8,6 +8,9 @@ import io
 import json
 import zipfile
 import re
+from collections.abc import Iterable, Sequence
+from contextlib import closing
+from itertools import islice
 from typing import Any
 from urllib.parse import unquote, urlsplit
 
@@ -233,25 +236,25 @@ def _cell(value: Any) -> str:
     return str(value).strip()
 
 
-def parse_table(rows: list[list[Any]], default_repo: str = "",
+def parse_table(rows: Iterable[Sequence[Any]], default_repo: str = "",
                 source: str = "The sheet") -> tuple[list[dict], list[str]]:
     """Findings from rows of cells, the first rows holding a heading row. Returns (findings, skipped-row notes)."""
-    header_at, mapping = -1, {}
-    for i, row in enumerate(rows[:20]):
-        found = {}
+    remaining = iter(rows)
+    for header_row, row in enumerate(islice(remaining, 20), start=1):
+        mapping = {}
         for col, value in enumerate(row):
             field = _HEADING.get(_heading(value))
-            if field and field not in found.values():
-                found[col] = field
-        if ("title" in found.values() or "description" in found.values()) and len(found) >= 2:
-            header_at, mapping = i, found
+            if field and field not in mapping.values():
+                mapping[col] = field
+        if ("title" in mapping.values() or "description" in mapping.values()) and len(mapping) >= 2:
+            headings = [_cell(v) for v in row]
+            data_start = header_row + 1
             break
-    if header_at < 0:
+    else:
         raise ImportError_(f"{source} has no heading row with a Title or Description column. Use headings such as "
                            "Title, Severity, CWE, Repository, File, Line, Description (download the template).")
-    headings = [_cell(v) for v in rows[header_at]]
     findings, skipped = [], []
-    for n, row in enumerate(rows[header_at + 1:], start=header_at + 2):
+    for n, row in enumerate(list(remaining), start=data_start):
         cells = [_cell(v) for v in row]
         if not any(cells):
             continue
@@ -311,13 +314,9 @@ def parse_xlsx(data: bytes, default_repo: str = "") -> tuple[list[dict], list[st
     try:
         problem = ""
         for ws in wb.worksheets:
-            rows = []
-            for row in ws.iter_rows(values_only=True):
-                rows.append(list(row))
-                if len(rows) > MAX_FINDINGS + 25:
-                    break
             try:
-                return parse_table(rows, default_repo, f"The sheet '{ws.title}'")
+                with closing(ws.iter_rows(values_only=True)) as rows:
+                    return parse_table(islice(rows, MAX_FINDINGS + 26), default_repo, f"The sheet '{ws.title}'")
             except ImportError_ as e:
                 problem = problem or str(e)
         raise ImportError_(problem or "The workbook has no sheets")
