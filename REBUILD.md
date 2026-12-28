@@ -1,6 +1,6 @@
 # AppSec Adjudicator: rebuild specification
 
-<!-- This document is generated from commit 086946f. Do not edit by hand: file hashes would no longer match. -->
+<!-- This document is generated from commit 4787ad2. Do not edit by hand: file hashes would no longer match. -->
 
 This document recreates **AppSec Adjudicator** exactly, in any environment, with no human help. It contains:
 1. instructions for the coding agent doing the rebuild;
@@ -12,8 +12,8 @@ This document recreates **AppSec Adjudicator** exactly, in any environment, with
 The source of truth is the embedded files (Part 9). Parts 5 to 7 explain them, so you can diagnose environment
 problems without changing the application.
 
-- Source commit: `086946f` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
-- Files: 83 (689,004 bytes)
+- Source commit: `4787ad2` (repository `github.com/cmangone8520/appsec-adjudicator`, branch `main`)
+- Files: 83 (689,607 bytes)
 - Tested with: Python 3.14.4, Node.js 24.14.1, npm 11.11.0, git 2.20 on macOS (x86_64). Linux works the same way;
   on Windows, use WSL 2 (see `WINDOWS-11-SETUP.md` after extraction).
 
@@ -36,7 +36,7 @@ You are recreating an existing application, not designing one. Follow these rule
 4. **Run every verification step** in Part 4 and confirm each expected result. The rebuild is complete only when
    all acceptance criteria pass.
 5. **If a step fails, the cause is the environment, not the code** (the code passes these checks at commit
-   `086946f`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
+   `4787ad2`). Use Part 8 (troubleshooting) and fix the environment: Python or Node version, network, proxy or
    certificates. Change application files only if Part 8 tells you to, and report it.
 6. Work from the directory that will hold the application, for example `appsec-adjudicator/`. All paths are
    relative to it.
@@ -317,7 +317,7 @@ score. Here's how a run works:
 | `backend/adjudicator/repos.py` | 21,870 | GitHub URL parsing, hardened shallow clone, confined read-only Workspace (list, read, search, definitions). |
 | `backend/adjudicator/store.py` | 18,294 | SQLite storage (WAL), schema, versioned migrations, column allowlist for updates. |
 | `backend/bandit.yaml` | 114 | Bandit settings (security lint). |
-| `backend/constraints.txt` | 1,702 | Exact tested versions of every Python package (pip -c). |
+| `backend/constraints.txt` | 1,701 | Exact tested versions of every Python package (pip -c). |
 | `backend/pytest.ini` | 210 | pytest settings (testpaths, pythonpath, fixtures excluded). |
 | `backend/requirements-dev.txt` | 101 | Runtime + test + scanner dependencies. |
 | `backend/requirements.txt` | 212 | Runtime Python dependencies (minimum versions). |
@@ -345,7 +345,7 @@ score. Here's how a run works:
 | `backend/tests/test_store.py` | 3,242 | Backend tests. |
 | `backend/tests/test_workflows.py` | 23,887 | Backend tests. |
 | `frontend/index.html` | 424 | Vite HTML entry. |
-| `frontend/package-lock.json` | 87,913 | Exact dashboard dependency tree (npm ci). |
+| `frontend/package-lock.json` | 88,517 | Exact dashboard dependency tree (npm ci). |
 | `frontend/package.json` | 786 | Dashboard dependencies and scripts. |
 | `frontend/public/favicon.svg` | 297 | Static asset served as-is. |
 | `frontend/src/App.test.tsx` | 24,792 | Dashboard tests (Vitest + Testing Library). |
@@ -516,7 +516,7 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 24 | `backend/adjudicator/repos.py` | 644 | 21870 | `000ee972eafd53b06aed7f43d19728ca755b26019d242ffbd2ea678b992fe1ba` |
 | 25 | `backend/adjudicator/store.py` | 644 | 18294 | `498298573e661608ad5c21943a5ce1f80957b0ec1c6c95ddc643acc69356fbba` |
 | 26 | `backend/bandit.yaml` | 644 | 114 | `5cc4a07a2bbca72f4fe8bc675029842b1b4536b1e68baf725b6af0b2a41944f7` |
-| 27 | `backend/constraints.txt` | 644 | 1702 | `a39ee2dfffbde48b517f470876d79c41a4c56109e3df9cf318e4c4590fb11d11` |
+| 27 | `backend/constraints.txt` | 644 | 1701 | `431afc046a972e53f21b8d58ca6c190ef9b5b0edea14b171caa19bcabfad02b7` |
 | 28 | `backend/pytest.ini` | 644 | 210 | `60771b829175d935955f6a70f234f7c5d26c804399fa1d03276e308051e7a4b7` |
 | 29 | `backend/requirements-dev.txt` | 644 | 101 | `7243c5ca7b041452d0136356797e8d6b287ad5f5caaf82fcd86bc9348a5b0746` |
 | 30 | `backend/requirements.txt` | 644 | 212 | `16f7d700e7bb474402c20a1ba8a3bb703f107227ab2763dd8350def3d973c8de` |
@@ -544,8 +544,8 @@ newline after its last line. Fences use four or more backticks, so files that co
 | 52 | `backend/tests/test_store.py` | 644 | 3242 | `9a28ff447efaf675bc9c800bf3e27f723db8bee4e6e09aaaa329909bd0b87889` |
 | 53 | `backend/tests/test_workflows.py` | 644 | 23887 | `1c95df50487adbbb88d1a11ed750d1e38bb50ec93808ac3f0293a347f9b1a200` |
 | 54 | `frontend/index.html` | 644 | 424 | `8823b5ccbf9f1af3aad9eb803758eb0d4d8143f82745c74cc8e6f5a891bf67d5` |
-| 55 | `frontend/package-lock.json` | 644 | 87913 | `565f1e049dcd71d2c89b02cb0d5bca59974c755d12ba993c7c322717205bd7ae` |
-| 56 | `frontend/package.json` | 644 | 786 | `26f3ef82b983223052cfb8b1493ea1b5bd99db855a275230c72382d6a1d1afb1` |
+| 55 | `frontend/package-lock.json` | 644 | 88517 | `696880c31ba46136dff62cab84c4010c92f49b4d07c54b7eb111f22090d3ce90` |
+| 56 | `frontend/package.json` | 644 | 786 | `4b40b62f98f5ab39bf932510df12ce85fbdc77ce100a3ae929794e0410a2cf21` |
 | 57 | `frontend/public/favicon.svg` | 644 | 297 | `7fde89325329fc4b51e8c4399fddfe41962b0e59b5b68e135dee3557147ec646` |
 | 58 | `frontend/src/App.test.tsx` | 644 | 24792 | `953623919c8248278a8e78441bb7ab3c4119d3b71d8c9bf5953109d97afe781b` |
 | 59 | `frontend/src/App.tsx` | 644 | 5482 | `b6c5e1e3db1944da5af00027206c95a2da1ba7a907a740439fca598ac27ce5c6` |
@@ -6034,18 +6034,18 @@ exclude_dirs: ["tests"]
 
 #### `backend/constraints.txt`
 
-<!-- FILE path="backend/constraints.txt" bytes=1702 sha256=a39ee2dfffbde48b517f470876d79c41a4c56109e3df9cf318e4c4590fb11d11 mode=644 -->
+<!-- FILE path="backend/constraints.txt" bytes=1701 sha256=431afc046a972e53f21b8d58ca6c190ef9b5b0edea14b171caa19bcabfad02b7 mode=644 -->
 ````text
 # Exact versions the app and tests were tested with. Installs use: pip install -r requirements-dev.txt -c constraints.txt
 # Update: install requirements-dev.txt into a fresh environment, run the tests, then pip freeze > constraints.txt
 annotated-doc==0.0.7
 annotated-types==0.8.0
-anthropic==2.20.0
+anthropic==2.23.0
 anyio==4.16.0
 bandit==1.9.4
 boolean.py==5.0
-boto3==1.44.23
-botocore==1.44.23
+boto3==1.45.5
+botocore==1.45.5
 CacheControl==0.15.0
 certifi==2026.11.20
 cffi==2.1.1
@@ -6058,27 +6058,27 @@ defusedxml==0.7.1
 distro==1.9.0
 docstring_parser==0.18.0
 et_xmlfile==2.0.0
-fastapi==0.168.0
-filelock==4.6.0
-gherkin-official==43.1.1
-google-auth==2.63.5
-google-genai==3.9.0
+fastapi==0.168.4
+filelock==4.7.0
+gherkin-official==43.1.2
+google-auth==2.63.7
+google-genai==3.12.0
 h11==0.16.0
 httpcore2==2.18.1
 httpx2==2.18.1
 idna==3.22
 iniconfig==2.3.1
-jiter==0.19.0
+jiter==0.21.0
 jmespath==1.1.0
 license-expression==30.4.4
 mako==1.4.3
-markdown-it-py==4.3.0
+markdown-it-py==4.4.0
 MarkupSafe==3.0.4
 mdurl==0.1.2
 msgpack==1.2.4
-openai==3.69.0
+openai==3.74.1
 openpyxl==3.1.5
-opentelemetry-api==1.46.1
+opentelemetry-api==1.46.2
 packageurl-python==0.17.6
 packaging==26.4
 parse==1.22.4
@@ -6086,7 +6086,7 @@ parse-type==0.6.6
 pip-requirements-parser==32.0.1
 pip_api==0.0.35
 pip_audit==2.10.1
-platformdirs==4.15.0
+platformdirs==4.16.0
 pluggy==1.7.0
 py-serializable==2.2.0
 pyasn1==0.6.5
@@ -6095,20 +6095,20 @@ pycparser==3.12
 pydantic==2.14.4
 pydantic_core==2.50.5
 Pygments==2.21.0
-pyparsing==3.3.3
+pyparsing==3.3.4
 pytest==9.2.0
 pytest-bdd==9.0.1
 pytest-cov==7.1.0
 python-dateutil==2.9.0.post0
-PyYAML==6.0.4
+PyYAML==6.0.5
 requests==2.34.2
 rich==15.0.0
-ruff==0.17.7
-s3transfer==0.19.3
+ruff==0.17.8
+s3transfer==0.19.4
 six==1.17.0
 sniffio==1.3.1
 sortedcontainers==2.4.0
-starlette==1.10.0
+starlette==1.11.2
 stevedore==5.10.0
 tenacity==9.1.4
 tomli==2.5.0
@@ -6116,8 +6116,8 @@ tomli_w==1.2.0
 truststore==0.10.5
 typing-inspection==0.4.5
 typing_extensions==4.16.0
-urllib3==2.8.0
-uvicorn==0.57.0
+urllib3==2.8.1
+uvicorn==0.58.0
 websockets==17.4
 ````
 <!-- /FILE -->
@@ -9111,7 +9111,7 @@ def packaged_result(dashboard, packaged_finding):
 
 #### `frontend/package-lock.json`
 
-<!-- FILE path="frontend/package-lock.json" bytes=87913 sha256=565f1e049dcd71d2c89b02cb0d5bca59974c755d12ba993c7c322717205bd7ae mode=644 -->
+<!-- FILE path="frontend/package-lock.json" bytes=88517 sha256=696880c31ba46136dff62cab84c4010c92f49b4d07c54b7eb111f22090d3ce90 mode=644 -->
 ````json
 {
   "name": "appsec-adjudicator-dashboard",
@@ -9136,7 +9136,7 @@ def packaged_result(dashboard, packaged_finding):
         "@vitejs/plugin-react": "^6.3.0",
         "@vitest/coverage-v8": "5.1.2",
         "jsdom": "^29.1.1",
-        "typescript": "~7.0.2",
+        "typescript": "~7.1.2",
         "vite": "^8.4.0",
         "vitest": "^5.1.2"
       }
@@ -9200,14 +9200,14 @@ def packaged_result(dashboard, packaged_finding):
       "license": "MIT"
     },
     "node_modules/@babel/code-frame": {
-      "version": "7.29.17",
-      "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.17.tgz",
-      "integrity": "sha512-IdlVpcDeoDATtN2cfmnVk0A4XJKhu7SlpGuSaiOFdko09YC1MD07WokWUSEdw5R2o4o8VObX2LzViQW6VXnzkA==",
+      "version": "7.29.20",
+      "resolved": "https://registry.npmjs.org/@babel/code-frame/-/code-frame-7.29.20.tgz",
+      "integrity": "sha512-ftjFDL2cqMzvvK/x59SijatQjZM4E3T3bPdE7SyLerjEKvoVwQ6KZHGNqadPM75GWCIWNf6oH5HhF+0zP1bVIA==",
       "dev": true,
       "license": "MIT",
       "peer": true,
       "dependencies": {
-        "@babel/helper-validator-identifier": "^7.29.17",
+        "@babel/helper-validator-identifier": "^7.29.20",
         "js-tokens": "^4.0.0",
         "picocolors": "^1.1.1"
       },
@@ -9216,9 +9216,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@babel/helper-string-parser": {
-      "version": "7.29.17",
-      "resolved": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.17.tgz",
-      "integrity": "sha512-iY5lvqFhfgMXp4o4zWads4NvQZXizBxzCoADPOgFMcMwk1XefAdBJbc9i1y94aflY57lokjOjRTa3AOOW9R7BQ==",
+      "version": "7.29.20",
+      "resolved": "https://registry.npmjs.org/@babel/helper-string-parser/-/helper-string-parser-7.29.20.tgz",
+      "integrity": "sha512-sPRQqeKNPZPktD7DhGmytVyH0Ay2SSAMww5db18ElaHSYjeQAJU6sDteBQSNRK9lJyOMPReVD5AzsFDAE2vhew==",
       "dev": true,
       "license": "MIT",
       "engines": {
@@ -9226,9 +9226,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@babel/helper-validator-identifier": {
-      "version": "7.29.17",
-      "resolved": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.17.tgz",
-      "integrity": "sha512-AG+olLB+teKhkQ2WYJeaZqJwNLjtWTz1waQIP/tEYITzVzpdHLP7IXx2c/bH2JTsNCgvWlkqdCv91xcb8lul8Q==",
+      "version": "7.29.20",
+      "resolved": "https://registry.npmjs.org/@babel/helper-validator-identifier/-/helper-validator-identifier-7.29.20.tgz",
+      "integrity": "sha512-k1kpe/n+l8pQW3pgxjRZQbnesfk1DSQpVV7pQ98VEe0EtK4LD79cFg576z6epzA/5WsKv5Gm866TD2tkH2+kvA==",
       "dev": true,
       "license": "MIT",
       "engines": {
@@ -9236,13 +9236,13 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@babel/parser": {
-      "version": "7.29.19",
-      "resolved": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.19.tgz",
-      "integrity": "sha512-zLFoY8ICIT25yZLAN+y6TwE6B2tCqS0N68EKlsIIaF+7l2uYt10aytozcrz8rd3NIyYSJmDPw1cGmsHj0ePprg==",
+      "version": "7.29.21",
+      "resolved": "https://registry.npmjs.org/@babel/parser/-/parser-7.29.21.tgz",
+      "integrity": "sha512-PBD4t1z/yythmTKxpfqMBzoILri96GfWiGk/oB9N6D9dRdX+8MRgv7SWuS2JKGMgqzPv8OmCRjQndxa0y9km7Q==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@babel/types": "^7.29.18"
+        "@babel/types": "^7.29.20"
       },
       "bin": {
         "parser": "bin/babel-parser.js"
@@ -9252,9 +9252,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@babel/runtime": {
-      "version": "7.29.17",
-      "resolved": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.17.tgz",
-      "integrity": "sha512-CvlZdpED5dsu21yK0DfpXksJWt1zeW09lY49hp7P9cA5Qedx/QkwEs1PfluSJjijH9i94oT9LmtgGWlPY8ISzw==",
+      "version": "7.29.20",
+      "resolved": "https://registry.npmjs.org/@babel/runtime/-/runtime-7.29.20.tgz",
+      "integrity": "sha512-Q7uQeXR2XfuvErVZpkPQR71QDIuQ7jNCDgERD8JWLWyREcNj3MGHnt8DMstJPlCnwx5SwNcDsg7ZB/5GqcW+LQ==",
       "dev": true,
       "license": "MIT",
       "engines": {
@@ -9262,14 +9262,14 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@babel/types": {
-      "version": "7.29.18",
-      "resolved": "https://registry.npmjs.org/@babel/types/-/types-7.29.18.tgz",
-      "integrity": "sha512-mE7CnaDw8d6YZeACu9N6OVAI/XJ0G4QmWGBfQ0jC+1UOvZheAwPeygLhDZ1sCce9lR4q/NuCfa4r6Jqs86Mgcg==",
+      "version": "7.29.20",
+      "resolved": "https://registry.npmjs.org/@babel/types/-/types-7.29.20.tgz",
+      "integrity": "sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@babel/helper-string-parser": "^7.29.17",
-        "@babel/helper-validator-identifier": "^7.29.17"
+        "@babel/helper-string-parser": "^7.29.20",
+        "@babel/helper-validator-identifier": "^7.29.20"
       },
       "engines": {
         "node": ">=6.9.0"
@@ -9286,9 +9286,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@bramus/specificity": {
-      "version": "2.4.5",
-      "resolved": "https://registry.npmjs.org/@bramus/specificity/-/specificity-2.4.5.tgz",
-      "integrity": "sha512-TWjoxMCb5z1j19ZAVlGIkRkoq22F9F1+s+sTcJcw3GN+sEj/ZhWD+PPyol0feaRGZyajOA22FTCv95Ow26i6iA==",
+      "version": "2.4.6",
+      "resolved": "https://registry.npmjs.org/@bramus/specificity/-/specificity-2.4.6.tgz",
+      "integrity": "sha512-ehaDN0FslKvgpagkz74OxIHfQoqsHTAUkU2UdJsk9b3nyMgmXAc0pVm5gtyHX+0ltpbrKFEBsFiXIuSairsttA==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
@@ -9485,9 +9485,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@oxc-project/types": {
-      "version": "0.161.0",
-      "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.161.0.tgz",
-      "integrity": "sha512-9vJdwWhmlmA/bqykS4fdREI7aDvCjoYucXAB8ARsIZWFLx/1NeNXhTPgQab6ZuDp99exJXBlY1mY/oJf7rXYqg==",
+      "version": "0.163.0",
+      "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.163.0.tgz",
+      "integrity": "sha512-qhrnX/CaAe5hmDfzReWpZifJ7hJ7hfR4ChsDF355GjyoQAJjB2wXy5aFvJqpNCu1sEevUO45REl7JgtF1X+y8w==",
       "dev": true,
       "license": "MIT",
       "funding": {
@@ -9495,9 +9495,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-android-arm-eabi": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.4.0.tgz",
-      "integrity": "sha512-XvouOmCwiV6erLhn4u3gtzT3RE/tXmtG+0HS4r7t1sbUmSLzK4ZUsi8/dexfb/jGEgmjdh+9vWjsOz6pjpHw0Q==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.5.1.tgz",
+      "integrity": "sha512-ZGJ1GJMeVhFHiNbnHbct7YzanG2lBXfP1hiKVck278QOe2jQhPttXQ+euA1UbwrR9QgL057bMzJZVICpFnbXAQ==",
       "cpu": [
         "arm"
       ],
@@ -9512,9 +9512,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-android-arm64": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.4.0.tgz",
-      "integrity": "sha512-Yp+iVZ3jPyljcLjH+0uJvcWZ4Gn92+hSoWyEJ76YL7LlPT1D5jxIdhi7tFdAJcszVVHn0bE3XnjWtoeMrQnGjA==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.5.1.tgz",
+      "integrity": "sha512-ZGDeOW5VTJjqNGBccaRLQ2xCU8FmeZ/7uKLGt8ud2CrhCtOf77ejZvVqifZPfKDtVd3DLC+zRYuRj3VDpFcGbw==",
       "cpu": [
         "arm64"
       ],
@@ -9529,9 +9529,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-darwin-arm64": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.4.0.tgz",
-      "integrity": "sha512-vROGxLbehwpEJznzoVmAt6unArrRCBVTXAaBnldxHCASDhenMULoPjqZzkWwnQ3/20C/pERj/adTTr9PQynl6w==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.5.1.tgz",
+      "integrity": "sha512-rLXMSLD/YiQp+rvjB8lQZXILCLvt1fXTUkHF72tkCo0YaKA4zHD/L3KltDIWybiiFCixlfFeZxcC/wNnTNRzuA==",
       "cpu": [
         "arm64"
       ],
@@ -9546,9 +9546,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-darwin-x64": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.4.0.tgz",
-      "integrity": "sha512-A12NhHpNYUBQn6zyQ3Di58VvGdcJID2Knd0+fjOiEA9AnOYl/A4D61skc/J/2DNU4XUB6v59ALhuJQwPUFxXXw==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.5.1.tgz",
+      "integrity": "sha512-0jj1HVC0M+ofl/6/URm/LtD3YvOhyUsVjBtVvJyaNE4OAY8xLTz7M0+25YxHTPV/ryiAyEvGOSv1HTnUNd2DXQ==",
       "cpu": [
         "x64"
       ],
@@ -9563,9 +9563,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-freebsd-x64": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.4.0.tgz",
-      "integrity": "sha512-JQEGbCIyh3JiOZwWd4R4AJUSo0g6f4jdsJIkgFizVqw/57rc8j4a3VAw8gJUehSXTH0ZDPSUJWTvuexqZj63lQ==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.5.1.tgz",
+      "integrity": "sha512-pkyga8EVQe6g6JlPm8Qsx1UQSPKKV56b3FsZi7Gwm6ojrZYgsuxiqLsFlFmTT3yy3IqIJKgG+NHfUwocCtODxg==",
       "cpu": [
         "x64"
       ],
@@ -9580,9 +9580,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-linux-arm-gnueabihf": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.4.0.tgz",
-      "integrity": "sha512-uIqIOaVL+fXepn9456vCfc6kd1Vej9juCiQHP55tifjtKOvl6k4zVTeEUNcJUHXCSSmDgcTuvMtQU8o9SaDQrQ==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.5.1.tgz",
+      "integrity": "sha512-rZmS50ekyXBRBIiVCIV1PJT/JBnaON/5wTHJprgz1vXGo8c+MsFviaR0BV9oveelE+uc1pg3cW/nPBrTAk7lgQ==",
       "cpu": [
         "arm"
       ],
@@ -9597,9 +9597,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-linux-arm64-gnu": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.4.0.tgz",
-      "integrity": "sha512-OLLIjbthXdV25tvt0t/Jg1lOQb3BIIBRd3FwBpIR8w5pLJW5RkWwEEU6izcmh8kTBFOz79MKukqNrt5BNuYLCw==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.5.1.tgz",
+      "integrity": "sha512-vvm+sVfYdnlvOS4dnwQcbb073UofKXT/zKkexXfOpo1JvYfLjQZypfQoKNLCmuft1+T4uvcNvmJKVAPox2gXbQ==",
       "cpu": [
         "arm64"
       ],
@@ -9617,9 +9617,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-linux-arm64-musl": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.4.0.tgz",
-      "integrity": "sha512-m82cq/8eVjEwNHiqY50PWlMUH7H41PJVuj4B5i6oHjRLvst5uelqfE4ssd+pOcRW0bFn4cyzZ50gXimZghlwSg==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.5.1.tgz",
+      "integrity": "sha512-JSgb8j4QgWrgy7jAahyXi9rzDO7NBWVcUsuQXm+D7EDMii26mmUzPgHdEHkHuSioRPMr294zYw6lE7biBM70wQ==",
       "cpu": [
         "arm64"
       ],
@@ -9637,9 +9637,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-linux-ppc64-gnu": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.4.0.tgz",
-      "integrity": "sha512-PE0c4F0YSFEu8Ce0QnCoI63gtFQqT2WrJM2PGN3lcR0iXL6CNLMx9h2NrGf4nOWurIvjKBUx8SJ0ol11jNvj+Q==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.5.1.tgz",
+      "integrity": "sha512-czYIoOm19bvWk25s7SANOyC7qVQsOXY53jB9qS2T78cR01JtuK4L0XITSatoc+/35HnigrKFIA/aIhzhm/TvTA==",
       "cpu": [
         "ppc64"
       ],
@@ -9657,9 +9657,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-linux-s390x-gnu": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.4.0.tgz",
-      "integrity": "sha512-dZdyz6Jopus+HPoGUnFu+y2zJoBdueWw+WV1B3nOaKi//sUnxp6gjLNYlb/srfPnFR/aSX4n3JbdhclzZgDRDA==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.5.1.tgz",
+      "integrity": "sha512-RIlcvgIY44YYm+BpfnMjA8q99+5mXB+ZCmD51hQgva4Hvly1sGxsMEvfYdW+dVlxlvw2xkW7u2LrxSK1MP/ofA==",
       "cpu": [
         "s390x"
       ],
@@ -9677,9 +9677,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-linux-x64-gnu": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.4.0.tgz",
-      "integrity": "sha512-ORhO42q6+vHmpu9jns2WB3WoBYGLJLJYqtFJLRow0J+WqdGls0W6WTfYIPS6U0/j4JRzkcdH/KEAi1Pa83mcjQ==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.5.1.tgz",
+      "integrity": "sha512-yzBS3zezW2JNz2r7yaMNafe5A6bJ+Tno/ZaKPsNDF6Kocor7Km+Hom+OBOw00FwtwfFT7d0uIlT+7S8yT+D45Q==",
       "cpu": [
         "x64"
       ],
@@ -9697,9 +9697,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-linux-x64-musl": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.4.0.tgz",
-      "integrity": "sha512-7vfFdVAExGFf2Kh9RDJKtID/M/p/BDohXjWXHonANmFu+cPgYqpTFjsm7KgBkKnBo1LYcz4yTn1QISl+W9GGzw==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.5.1.tgz",
+      "integrity": "sha512-kdjVQjMca17YQINBABfgA8VTjD+T99DEtIqvRfb7RSOuzNu1L0X7SqPJ05uAVkMX9U3TddfWB4dGiBhNwZo1jg==",
       "cpu": [
         "x64"
       ],
@@ -9717,9 +9717,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-openharmony-arm64": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.4.0.tgz",
-      "integrity": "sha512-xR9cPk5OrPYlvVfbnI9VdomeeGweeuVAlcZ+KepplkhRkmG3+ySWW7tAvdPCfH0qXprZUSYUrK5zeGH8/YsyEw==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.5.1.tgz",
+      "integrity": "sha512-MuRe65OibGqW1SaXKIZHnnVqMYlbXeSWZyHs5eKjCDVtY/iQGNsK8Tuz2DphcZI9XXBKccpEPQXw2tFwoPmgHQ==",
       "cpu": [
         "arm64"
       ],
@@ -9734,9 +9734,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-wasm32-wasi": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.4.0.tgz",
-      "integrity": "sha512-Bi7qc/VJz4duyeXTJ1nI0HO/D+maonNcInrCFx3llXWWVJvZWRWpWUPNnGcdmf9X+cZtX0vJaFWC7dVUKFGpvw==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.5.1.tgz",
+      "integrity": "sha512-Uo9BtMJVVStHrMSkvo2Q2vzPt5lfpUyQe1QYP9qBQhJP2uYmJNrCY+uZjoc79qSJS3b7zDZKgXAWjS0nbqrQqg==",
       "cpu": [
         "wasm32"
       ],
@@ -9744,16 +9744,16 @@ def packaged_result(dashboard, packaged_finding):
       "license": "MIT",
       "optional": true,
       "dependencies": {
-        "@oxc-project/types": "0.161.0"
+        "@oxc-project/types": "0.163.0"
       },
       "engines": {
         "node": "^20.19.0 || ^22.13.0 || >=23.5.0"
       }
     },
     "node_modules/@rolldown/binding-win32-arm64-msvc": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.4.0.tgz",
-      "integrity": "sha512-/MMbq8Mi+juPmbS28EBuGF9ehP3iN2ExyxuZFae8msWHV0bOsxGD4/9GS/awOTy351CakTPUMBWRHFXdKYjFgw==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.5.1.tgz",
+      "integrity": "sha512-69FF2FOqQQRH/HOyqBmhYrjc9bm4nJC78xT4dd+CBtulJR7Srzo1wDAzonfR3aPR9F1BMINQPI4ktAZ9genu7A==",
       "cpu": [
         "arm64"
       ],
@@ -9768,9 +9768,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@rolldown/binding-win32-x64-msvc": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.4.0.tgz",
-      "integrity": "sha512-5o9rlhYacTJjg6lmW/FxDNzVUhXja0OIsEZ0eexT5aauCaFlWu4bv5zCt2ZcXq3Wq2C6RWSEHjBemldmwIOj4A==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.5.1.tgz",
+      "integrity": "sha512-I2xXFSIQL7tWyHfSSlDvzPH/wi9dF4vUNtMjKwQHQxCenDcRKeOjPNquunqPk6hbHDMkMp5nsz3laQ6WXU0Kig==",
       "cpu": [
         "x64"
       ],
@@ -9954,9 +9954,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-aix-ppc64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-aix-ppc64/-/typescript-aix-ppc64-7.0.2.tgz",
-      "integrity": "sha512-MTKKkWB7p/0E9xi1d1tHtZ5PiLkGEMIq88pK2CubZjOsLtYTLqhgIgi6zepFa+9GHZ6h05NMCkQxGKiPXMxXtQ==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-aix-ppc64/-/typescript-aix-ppc64-7.1.2.tgz",
+      "integrity": "sha512-YsNgZa+GznqU44qLeZgixR7cwSCJO9WHuI0bf7CtPV8Z1knfzy5kIU/I+P5b4BLtNNLyz6OAbDHLzCFN+jJLpg==",
       "cpu": [
         "ppc64"
       ],
@@ -9970,10 +9970,27 @@ def packaged_result(dashboard, packaged_finding):
         "node": ">=16.20.0"
       }
     },
+    "node_modules/@typescript/typescript-android-arm64": {
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-android-arm64/-/typescript-android-arm64-7.1.2.tgz",
+      "integrity": "sha512-n2PyVOnlJtU4vqVxi2U3DknIcKjuGwGgXBiOjo3UOmF2isK3a14iZGTeNBjUZSGcmaU2t8OBuEXOtq3oPv5Iqw==",
+      "cpu": [
+        "arm64"
+      ],
+      "dev": true,
+      "license": "Apache-2.0",
+      "optional": true,
+      "os": [
+        "android"
+      ],
+      "engines": {
+        "node": ">=16.20.0"
+      }
+    },
     "node_modules/@typescript/typescript-darwin-arm64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-darwin-arm64/-/typescript-darwin-arm64-7.0.2.tgz",
-      "integrity": "sha512-gowzar9MwS/aRWp6f3a4KUqzRjAZjOsmGNCM6LcTgXum+dBfgsBVMN+AgvOCCbguXyick6LJhpBszxMebJ8syA==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-darwin-arm64/-/typescript-darwin-arm64-7.1.2.tgz",
+      "integrity": "sha512-ROVgh8dtipoZEPF/9iT0KXjmSYYqEvJkE0lZ04hCOXuJM7aaZk/cqorkjTTxTg5flNNmgTkinIMKLso7xsqQAA==",
       "cpu": [
         "arm64"
       ],
@@ -9988,9 +10005,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-darwin-x64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-darwin-x64/-/typescript-darwin-x64-7.0.2.tgz",
-      "integrity": "sha512-SZ9xZInqApNlNGc9s0W1VSsktYSOe9cFqNOIqmN1Gs8SmkjKZYFt017G4VwPxASInODuAdbTW7sXiFUf893RgA==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-darwin-x64/-/typescript-darwin-x64-7.1.2.tgz",
+      "integrity": "sha512-M6lYqP/RRk/R7qhC1/1w529Ta9j+xPmPC07VVqJffPRDcSeV6gapFu3z6kpjv8pt5D3ukjjonG7OZ+6laa4A9Q==",
       "cpu": [
         "x64"
       ],
@@ -10005,9 +10022,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-freebsd-arm64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-freebsd-arm64/-/typescript-freebsd-arm64-7.0.2.tgz",
-      "integrity": "sha512-W5NH4y/J0plIIS5b2xvTEkU7JFxyqdMAOgf+Ilhl0vHQXKO5dZoxd+C/jEtq56c4F3wk71RB4BMRQ2XdI+bwYQ==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-freebsd-arm64/-/typescript-freebsd-arm64-7.1.2.tgz",
+      "integrity": "sha512-HwXqnoIqGZw5Tqkg6rErOfs2LSsvQDJ1+QwoPVVVlS5UI9mUIc0/h+yAO6guvSn4gg9RqfcvxP2kcIIV4CxGGw==",
       "cpu": [
         "arm64"
       ],
@@ -10022,9 +10039,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-freebsd-x64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-freebsd-x64/-/typescript-freebsd-x64-7.0.2.tgz",
-      "integrity": "sha512-UMGDx5sTpzNw3WiPebH7l90IWfJggEd+egHt/q6p7/Cm3zqoV7VxkGXt+3DxPIw8CcmvAB0j3sVVfbhX+M4Tpw==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-freebsd-x64/-/typescript-freebsd-x64-7.1.2.tgz",
+      "integrity": "sha512-rrb0b6dPAgqvLCu6/dz7+urwmnikpWlbo7f75GjZTL1yZzM0KTiDH3o+2uKorWW0U2+EoUHnzDxMKKWOFXB/0A==",
       "cpu": [
         "x64"
       ],
@@ -10039,9 +10056,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-linux-arm": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-arm/-/typescript-linux-arm-7.0.2.tgz",
-      "integrity": "sha512-gffT3xPz9sR7j/YJExkyPntrI0P2EP9XbOyWzth2/Gs0RstK+90RBcO0ncXoXy/beYll1SXw846Nf2zdnEz0QQ==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-arm/-/typescript-linux-arm-7.1.2.tgz",
+      "integrity": "sha512-FyanH4+/SarhqHEKDgTEObfKxoIWAlyMCwU37gAoZY9S3Fz6IOttqXQzL4QWac2hGZglbLw8RWyNiDcU9gGO0Q==",
       "cpu": [
         "arm"
       ],
@@ -10056,9 +10073,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-linux-arm64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.0.2.tgz",
-      "integrity": "sha512-Qh4eU4/y3yDjnfjjyPYihMj5/ODIlmt+Bzu17OI+fiSRDW57QmU5SiN63exPRNJPKUzcc1INa1NXdrJ+MqHjUQ==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-arm64/-/typescript-linux-arm64-7.1.2.tgz",
+      "integrity": "sha512-zq0kYEeJC23DfgGqh8muxOJEAhNxbWpsHpjz1iSex7sO7mX5tGZsLPmIGQO7IkJPQYNLxSQRX4FHpvH094uT1w==",
       "cpu": [
         "arm64"
       ],
@@ -10073,9 +10090,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-linux-loong64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-loong64/-/typescript-linux-loong64-7.0.2.tgz",
-      "integrity": "sha512-uEHck9i8hoAzXPiYRib1O7miOnz23SxIeVl6F4LXox+qov1K35jHcEW6VHKvZI+pyvl7fZEP4MCU5LYvIq1GuQ==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-loong64/-/typescript-linux-loong64-7.1.2.tgz",
+      "integrity": "sha512-0KSGwfqibTsLMvWZ7Y7jqZNeGYLpi8ckcbW9Ucm9/nuyIrbo305TcQcpDw0Cr+Mq5+LNnCLyYBjAsqtOb9q13w==",
       "cpu": [
         "loong64"
       ],
@@ -10090,9 +10107,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-linux-mips64el": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-mips64el/-/typescript-linux-mips64el-7.0.2.tgz",
-      "integrity": "sha512-R4KvAMnE43W5Qeqb0Ly56O3mWMWIAgsMyz36DCaycd5nbg/9kzm0liw3JocfRqyJY0KPmzFjbswozXyW0DnIYA==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-mips64el/-/typescript-linux-mips64el-7.1.2.tgz",
+      "integrity": "sha512-XOOBsphHfdsTli6N7YE7NjkEVimdEABnlM1uebgI7nkmPJfJNjWcx9+y90UnKL/vY6w84XriVtClZySTb4VUTQ==",
       "cpu": [
         "mips64el"
       ],
@@ -10107,9 +10124,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-linux-ppc64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-ppc64/-/typescript-linux-ppc64-7.0.2.tgz",
-      "integrity": "sha512-DORx5b3sd/4S7eayxm4FQv+A7CrkUIGRaHiwI8oiHTAI1fAPWhF4J0vAlkC8biAlHSVVwxMQ3tjZ2/DVbnQiiA==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-ppc64/-/typescript-linux-ppc64-7.1.2.tgz",
+      "integrity": "sha512-39qp4v0NxL4XMmTpFks6IMSgsDmJnXKXCF7X/QQav3saRdETDIqd2CVN+z3zr/h9xywlwSt3/d+Wf7lmcn3Yow==",
       "cpu": [
         "ppc64"
       ],
@@ -10124,9 +10141,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-linux-riscv64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-riscv64/-/typescript-linux-riscv64-7.0.2.tgz",
-      "integrity": "sha512-wf0jqEDOjrPRnKwYRyyJDRo11KMbvMFrU+q4zqKyChODBzvlkbhNQfKvLxQCcwTpdDaXSHZTVuh0JoCrKCUMHQ==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-riscv64/-/typescript-linux-riscv64-7.1.2.tgz",
+      "integrity": "sha512-DLoZiLLG20x0PijSJ6dNzxrrzyTNRSzxg5tJQitP1kUp7noNuaZgVR2LGBnv0/wZQzvTNJZZ1JY5Accsu5GLXQ==",
       "cpu": [
         "riscv64"
       ],
@@ -10141,9 +10158,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-linux-s390x": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-s390x/-/typescript-linux-s390x-7.0.2.tgz",
-      "integrity": "sha512-IkwJc3L7yhytWd/ewjyxNDfOmswCm9GWMJT/ue/dU4aZNbwZeYAetq42VyLmsmSjvoX7z74X6ZaYCtzAr0EuGw==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-s390x/-/typescript-linux-s390x-7.1.2.tgz",
+      "integrity": "sha512-QM2qw0r6ipAknjGP+MAudLz8A6AWOy+Omy0MI7sFGRfP4XqcHOStZLS4IQa24wyfB6IilEo0jBnEcBpmIcRwyQ==",
       "cpu": [
         "s390x"
       ],
@@ -10158,9 +10175,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-linux-x64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.0.2.tgz",
-      "integrity": "sha512-EYdf2cNg7rgCWJnxCdJ+F3V39O8ihb37eHAu1LK8oAFizgTQbPOK7zHHXbPt8rX24COqODXeI3sIf0fCXG7H/A==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-linux-x64/-/typescript-linux-x64-7.1.2.tgz",
+      "integrity": "sha512-LSv/JtN5OWFCbptROBUlqgGaYF1f7oF8jDCvrZiGIUQJZZEfCWI6QPVzV3L/o8at0PavPSzrjVhfUPdpJvg0cg==",
       "cpu": [
         "x64"
       ],
@@ -10175,9 +10192,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-netbsd-arm64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-netbsd-arm64/-/typescript-netbsd-arm64-7.0.2.tgz",
-      "integrity": "sha512-+polYF4MF04aPpO5FTkHran9yUQDSXqy5GiSDKpsll5jy3l3+g9QLhpf39T+ePtefhXLOGrLl0QIjkQP6VnelA==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-netbsd-arm64/-/typescript-netbsd-arm64-7.1.2.tgz",
+      "integrity": "sha512-SIdelBM3Ez7gnKRKX7E+G3amRZxOfFOXNBG1+ctQ2o1WwXu1xv9vFUJZMNtEphmAA+X/kn1qMICra3Ere6xnBw==",
       "cpu": [
         "arm64"
       ],
@@ -10192,9 +10209,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-netbsd-x64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-netbsd-x64/-/typescript-netbsd-x64-7.0.2.tgz",
-      "integrity": "sha512-8YIT0EHM/3dq10ZOVF/A7pc/YSMtbcecct4rWtexrnSCHOPcpC2KTLXfTCR6vDpnSiY12heNb1GiN/wu+T/FyA==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-netbsd-x64/-/typescript-netbsd-x64-7.1.2.tgz",
+      "integrity": "sha512-2ARc0RcV2C4ZMk5IGY2F7CwxQG109haDqKhW/ipjcqwcpirBA6Hsco80Fd1BEmEsEZZxRCNRsOTYDmry4hmvjg==",
       "cpu": [
         "x64"
       ],
@@ -10209,9 +10226,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-openbsd-arm64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-openbsd-arm64/-/typescript-openbsd-arm64-7.0.2.tgz",
-      "integrity": "sha512-APT8+ClYnuYm1u9+kgGXoMj2VzWzcymwh2gNSQVySHfkRDGOTVkoWLjCmOQSaO+PoqQ57B0flRp9SA+7GnnkzQ==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-openbsd-arm64/-/typescript-openbsd-arm64-7.1.2.tgz",
+      "integrity": "sha512-7jGJg4ONS55EDZ1XM9NjAh8KMzs12d8Z5D9fNmXZCENUV9w9DsbTi6+tuJkZz+duv/2qwG4DN/uAjl/Hjld/mw==",
       "cpu": [
         "arm64"
       ],
@@ -10226,9 +10243,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-openbsd-x64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-openbsd-x64/-/typescript-openbsd-x64-7.0.2.tgz",
-      "integrity": "sha512-yX7s+Q0Dln0Dt9tEzZsAjXXR/+ytBM7AlglaqyeMPxQszJ1JhlJdZ6jLA+IzldHtflX81em7lDao1xXu+aRRkg==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-openbsd-x64/-/typescript-openbsd-x64-7.1.2.tgz",
+      "integrity": "sha512-9eVxgWWbFYKitj1QdWooGuGtkRi9/G0voRkavzDSofnCeKk66fGTRnpl77JoeQvrQURQu2NdbE6W+1giO6Mpnw==",
       "cpu": [
         "x64"
       ],
@@ -10243,9 +10260,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-sunos-x64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-sunos-x64/-/typescript-sunos-x64-7.0.2.tgz",
-      "integrity": "sha512-dLJDGaLZ1D4HPQn62u1n8mBDkJREwMsAkCdkwd4Ieqw+x3TUyTsqY0YiBCtE6H6OzzgGk3iuZ3vFWRS+E8/d1g==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-sunos-x64/-/typescript-sunos-x64-7.1.2.tgz",
+      "integrity": "sha512-o38jupUDH8Q+JE1i8CKZU4Qo54LTmpwXec0zajQ9L/hxSR/C/9NRYWa1oTM5KOBIAiPKThx5zCWNs0UNEfIeLg==",
       "cpu": [
         "x64"
       ],
@@ -10260,9 +10277,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-win32-arm64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-win32-arm64/-/typescript-win32-arm64-7.0.2.tgz",
-      "integrity": "sha512-Gyl1Vy6OsWesLzmq+EP0Fb7b4Nid5232AvcA2SFcdYreldpNtYFFofPjnt62y9hQy7VTaZp65ICJjuAQRaVcIQ==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-win32-arm64/-/typescript-win32-arm64-7.1.2.tgz",
+      "integrity": "sha512-rX04yghyJ/j+MHeTZ4tF+UEGxJd5ou3vN8/MhEP1HyiGwxDx+di6AWv7jfQppBW5L31d9eIraIgkI64SDwYiFA==",
       "cpu": [
         "arm64"
       ],
@@ -10277,9 +10294,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@typescript/typescript-win32-x64": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.0.2.tgz",
-      "integrity": "sha512-0BQ3HkAHHlKLSp1qRvf3SUhGpGsDuhB/jgFw75guyqbxJqEaS0Cw/VFO8i2nHglJUzQCRtMMR/IBAKE3ETMC4g==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/@typescript/typescript-win32-x64/-/typescript-win32-x64-7.1.2.tgz",
+      "integrity": "sha512-SNVdGaIOq1Ju3DwgbFp6ZgO3mLjR2Glav8VZkTVcfl3yrVVnU5XXKHLHzSNuuQzh/eB72A/+ekqeJ3vr8ofvgQ==",
       "cpu": [
         "x64"
       ],
@@ -10353,9 +10370,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@vitest/istanbul-lib-coverage": {
-      "version": "2.1.2",
-      "resolved": "https://registry.npmjs.org/@vitest/istanbul-lib-coverage/-/istanbul-lib-coverage-2.1.2.tgz",
-      "integrity": "sha512-mxwk2fF80a6eqWCR2U7BCuK3WRWtssgPqJewEwmWlwbxpkz5axOSENmflPRsjOdCXc1cr2Gpam1reM3zlyuLzg==",
+      "version": "2.2.0",
+      "resolved": "https://registry.npmjs.org/@vitest/istanbul-lib-coverage/-/istanbul-lib-coverage-2.2.0.tgz",
+      "integrity": "sha512-EE9K4fKe9DNzEqtQfjZQrWssv8PbZvOPY4lPjmG9aBPiUfcqBzUTqvy1/hqX65x/cCa5o39tAHRw7BDfiWZz4w==",
       "dev": true,
       "license": "MIT",
       "engines": {
@@ -10363,13 +10380,13 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/@vitest/istanbul-lib-report": {
-      "version": "2.1.2",
-      "resolved": "https://registry.npmjs.org/@vitest/istanbul-lib-report/-/istanbul-lib-report-2.1.2.tgz",
-      "integrity": "sha512-LWCs6aDsaJIt9rK6p6dDVw2ajIpV2GOmZB/qoyDy8HlDe4xGdwg9wINzuU+NFnPrfy1shiyXI7pnQtWqpg2wAw==",
+      "version": "2.2.0",
+      "resolved": "https://registry.npmjs.org/@vitest/istanbul-lib-report/-/istanbul-lib-report-2.2.0.tgz",
+      "integrity": "sha512-NwsIDdBMdORDIaX8BXuc+k5aiPg54QKth1Wahsify29rggY1okDdHgAATw64LuzEFcDIBf74uQx1yB1xDeVbTQ==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@vitest/istanbul-lib-coverage": "2.1.2"
+        "@vitest/istanbul-lib-coverage": "2.2.0"
       },
       "engines": {
         "node": ">=22"
@@ -10471,9 +10488,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/ast-v8-to-istanbul/node_modules/js-tokens": {
-      "version": "10.0.2",
-      "resolved": "https://registry.npmjs.org/js-tokens/-/js-tokens-10.0.2.tgz",
-      "integrity": "sha512-DXL98F5NsFBwDz7kcb4UUlrg9ePDgBCPjK4inUYi5gahxsTrKNW8Oh6F3WAuh7hntbP41EL/DkUYccRsDfLQLQ==",
+      "version": "10.0.3",
+      "resolved": "https://registry.npmjs.org/js-tokens/-/js-tokens-10.0.3.tgz",
+      "integrity": "sha512-hnxC4JqFGFv1VxK/R5b7j+0IrrwQlaGkMk/QDe6Ft3J58/5EPrsIMuvjwoxGwtemG98IKH0XtgE1nBOxfImggA==",
       "dev": true,
       "license": "MIT"
     },
@@ -11000,9 +11017,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/lru-cache": {
-      "version": "11.6.0",
-      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.0.tgz",
-      "integrity": "sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ==",
+      "version": "11.6.4",
+      "resolved": "https://registry.npmjs.org/lru-cache/-/lru-cache-11.6.4.tgz",
+      "integrity": "sha512-DGhmmNO2DWLt3F78HM4TyqPfT3sFdQMOwqKvDRqdLfBPBnPeyGrXi+haxlZqTEKiyHO0RPNnlJVs5DrqvTAg+w==",
       "dev": true,
       "license": "BlueOak-1.0.0",
       "engines": {
@@ -11021,9 +11038,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/magic-string": {
-      "version": "1.4.5",
-      "resolved": "https://registry.npmjs.org/magic-string/-/magic-string-1.4.5.tgz",
-      "integrity": "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w==",
+      "version": "1.5.2",
+      "resolved": "https://registry.npmjs.org/magic-string/-/magic-string-1.5.2.tgz",
+      "integrity": "sha512-2qRBu+k3e4ZLm5+37y3SCuyZTKnb0wu+yl31AHzCOS18Ys4KU4KRhcVb07LEGwiU7biGuHR1Bc6bWlovOUByaA==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
@@ -11252,13 +11269,13 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/rolldown": {
-      "version": "1.4.0",
-      "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.4.0.tgz",
-      "integrity": "sha512-Ta8smLdthVphb6Zmlyv4YisqDiIYDEbBq1YredOKKeZ2BiA20iQNdXH2Ox6k8y0g+sqH3JOu46rvnaU2MmO8nQ==",
+      "version": "1.5.1",
+      "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.5.1.tgz",
+      "integrity": "sha512-KWyt0TfYKmhdnGQk1+fXT2KWrH6bwdBL3hbUk4or2hA5NO3pVaKSY4905CwzntZi1pXIp9tcKNazviqlm0JAwQ==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "@oxc-project/types": "=0.161.0",
+        "@oxc-project/types": "=0.163.0",
         "@rolldown/pluginutils": "^1.0.0"
       },
       "bin": {
@@ -11268,22 +11285,22 @@ def packaged_result(dashboard, packaged_finding):
         "node": "^20.19.0 || >=22.12.0"
       },
       "optionalDependencies": {
-        "@rolldown/binding-android-arm-eabi": "1.4.0",
-        "@rolldown/binding-android-arm64": "1.4.0",
-        "@rolldown/binding-darwin-arm64": "1.4.0",
-        "@rolldown/binding-darwin-x64": "1.4.0",
-        "@rolldown/binding-freebsd-x64": "1.4.0",
-        "@rolldown/binding-linux-arm-gnueabihf": "1.4.0",
-        "@rolldown/binding-linux-arm64-gnu": "1.4.0",
-        "@rolldown/binding-linux-arm64-musl": "1.4.0",
-        "@rolldown/binding-linux-ppc64-gnu": "1.4.0",
-        "@rolldown/binding-linux-s390x-gnu": "1.4.0",
-        "@rolldown/binding-linux-x64-gnu": "1.4.0",
-        "@rolldown/binding-linux-x64-musl": "1.4.0",
-        "@rolldown/binding-openharmony-arm64": "1.4.0",
-        "@rolldown/binding-wasm32-wasi": "1.4.0",
-        "@rolldown/binding-win32-arm64-msvc": "1.4.0",
-        "@rolldown/binding-win32-x64-msvc": "1.4.0"
+        "@rolldown/binding-android-arm-eabi": "1.5.1",
+        "@rolldown/binding-android-arm64": "1.5.1",
+        "@rolldown/binding-darwin-arm64": "1.5.1",
+        "@rolldown/binding-darwin-x64": "1.5.1",
+        "@rolldown/binding-freebsd-x64": "1.5.1",
+        "@rolldown/binding-linux-arm-gnueabihf": "1.5.1",
+        "@rolldown/binding-linux-arm64-gnu": "1.5.1",
+        "@rolldown/binding-linux-arm64-musl": "1.5.1",
+        "@rolldown/binding-linux-ppc64-gnu": "1.5.1",
+        "@rolldown/binding-linux-s390x-gnu": "1.5.1",
+        "@rolldown/binding-linux-x64-gnu": "1.5.1",
+        "@rolldown/binding-linux-x64-musl": "1.5.1",
+        "@rolldown/binding-openharmony-arm64": "1.5.1",
+        "@rolldown/binding-wasm32-wasi": "1.5.1",
+        "@rolldown/binding-win32-arm64-msvc": "1.5.1",
+        "@rolldown/binding-win32-x64-msvc": "1.5.1"
       }
     },
     "node_modules/saxes": {
@@ -11353,9 +11370,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/tinyexec": {
-      "version": "1.5.1",
-      "resolved": "https://registry.npmjs.org/tinyexec/-/tinyexec-1.5.1.tgz",
-      "integrity": "sha512-ncVVchJeBcLMSNzA59tp8kx2Z6KYoQxMexzwWxBAA5NctPBN2iJxAlfRAgIGAnnTCevY3MPO0MA2aPE070LYfw==",
+      "version": "1.6.0",
+      "resolved": "https://registry.npmjs.org/tinyexec/-/tinyexec-1.6.0.tgz",
+      "integrity": "sha512-0NVlXz0MHQ2c6UkCEgasj3w0M8hMj3KBF1Gy35yH0yJtOowfcoRj3pei9jZYJz5a4Z4MMLL/S7/5d2Tg0fX4Cw==",
       "dev": true,
       "license": "MIT",
       "engines": {
@@ -11390,22 +11407,22 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/tldts": {
-      "version": "7.6.8",
-      "resolved": "https://registry.npmjs.org/tldts/-/tldts-7.6.8.tgz",
-      "integrity": "sha512-ThrKz/7EJkhuYCHG89H9uWdrC22NGdmCVe741AiKpOTqVak56tpcx5U6GZGVS91tpOeuyNkrmlbuV5PumPgNdg==",
+      "version": "7.6.10",
+      "resolved": "https://registry.npmjs.org/tldts/-/tldts-7.6.10.tgz",
+      "integrity": "sha512-wtF8fVtodOhD/V/JmDIE9HrE1y6tTaLWlCQXHiJ3C7dMEMQqd6QPVMnY4zHlYaLwHZ27vrNSMkb2HAGgPobH7Q==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
-        "tldts-core": "^7.6.8"
+        "tldts-core": "^7.6.10"
       },
       "bin": {
         "tldts": "bin/cli.js"
       }
     },
     "node_modules/tldts-core": {
-      "version": "7.6.8",
-      "resolved": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.8.tgz",
-      "integrity": "sha512-CChhaCa8RBvOIB7nSEntIWHyh9OBUr0ZrrBEDRhBf8BqCeXqzZcDQMEArtwdMRPrgWNXNMburI7RbkPnrcaKQg==",
+      "version": "7.6.10",
+      "resolved": "https://registry.npmjs.org/tldts-core/-/tldts-core-7.6.10.tgz",
+      "integrity": "sha512-vzgx1/xfJPXPeq9CsQn1iWvAAlwRiMuy62EXUNo8Sxgb5T2BHKhSt0uFLmx0OCTIECZS5qwaRz1IdolM4UneRA==",
       "dev": true,
       "license": "MIT"
     },
@@ -11436,9 +11453,9 @@ def packaged_result(dashboard, packaged_finding):
       }
     },
     "node_modules/typescript": {
-      "version": "7.0.2",
-      "resolved": "https://registry.npmjs.org/typescript/-/typescript-7.0.2.tgz",
-      "integrity": "sha512-8FYau96o3NKOhbjKi/qNvG/W5jhzxkbdm5sj9AbZ/5T5sWqn3hJgLfGx27sRKZWTvyzCP8dLRBTf5tBTSRVUNA==",
+      "version": "7.1.2",
+      "resolved": "https://registry.npmjs.org/typescript/-/typescript-7.1.2.tgz",
+      "integrity": "sha512-cdQgy9zeZD9/O33DgeCRmRCC2Krndfwy28I/iE3smiIe94nXIxVHOHTWDa/uVFOXVjsUlc6IWAgtn7cGAVIEog==",
       "dev": true,
       "license": "Apache-2.0",
       "bin": {
@@ -11448,26 +11465,27 @@ def packaged_result(dashboard, packaged_finding):
         "node": ">=16.20.0"
       },
       "optionalDependencies": {
-        "@typescript/typescript-aix-ppc64": "7.0.2",
-        "@typescript/typescript-darwin-arm64": "7.0.2",
-        "@typescript/typescript-darwin-x64": "7.0.2",
-        "@typescript/typescript-freebsd-arm64": "7.0.2",
-        "@typescript/typescript-freebsd-x64": "7.0.2",
-        "@typescript/typescript-linux-arm": "7.0.2",
-        "@typescript/typescript-linux-arm64": "7.0.2",
-        "@typescript/typescript-linux-loong64": "7.0.2",
-        "@typescript/typescript-linux-mips64el": "7.0.2",
-        "@typescript/typescript-linux-ppc64": "7.0.2",
-        "@typescript/typescript-linux-riscv64": "7.0.2",
-        "@typescript/typescript-linux-s390x": "7.0.2",
-        "@typescript/typescript-linux-x64": "7.0.2",
-        "@typescript/typescript-netbsd-arm64": "7.0.2",
-        "@typescript/typescript-netbsd-x64": "7.0.2",
-        "@typescript/typescript-openbsd-arm64": "7.0.2",
-        "@typescript/typescript-openbsd-x64": "7.0.2",
-        "@typescript/typescript-sunos-x64": "7.0.2",
-        "@typescript/typescript-win32-arm64": "7.0.2",
-        "@typescript/typescript-win32-x64": "7.0.2"
+        "@typescript/typescript-aix-ppc64": "7.1.2",
+        "@typescript/typescript-android-arm64": "7.1.2",
+        "@typescript/typescript-darwin-arm64": "7.1.2",
+        "@typescript/typescript-darwin-x64": "7.1.2",
+        "@typescript/typescript-freebsd-arm64": "7.1.2",
+        "@typescript/typescript-freebsd-x64": "7.1.2",
+        "@typescript/typescript-linux-arm": "7.1.2",
+        "@typescript/typescript-linux-arm64": "7.1.2",
+        "@typescript/typescript-linux-loong64": "7.1.2",
+        "@typescript/typescript-linux-mips64el": "7.1.2",
+        "@typescript/typescript-linux-ppc64": "7.1.2",
+        "@typescript/typescript-linux-riscv64": "7.1.2",
+        "@typescript/typescript-linux-s390x": "7.1.2",
+        "@typescript/typescript-linux-x64": "7.1.2",
+        "@typescript/typescript-netbsd-arm64": "7.1.2",
+        "@typescript/typescript-netbsd-x64": "7.1.2",
+        "@typescript/typescript-openbsd-arm64": "7.1.2",
+        "@typescript/typescript-openbsd-x64": "7.1.2",
+        "@typescript/typescript-sunos-x64": "7.1.2",
+        "@typescript/typescript-win32-arm64": "7.1.2",
+        "@typescript/typescript-win32-x64": "7.1.2"
       }
     },
     "node_modules/undici": {
@@ -11488,16 +11506,16 @@ def packaged_result(dashboard, packaged_finding):
       "license": "MIT"
     },
     "node_modules/vite": {
-      "version": "8.4.3",
-      "resolved": "https://registry.npmjs.org/vite/-/vite-8.4.3.tgz",
-      "integrity": "sha512-mnTcDbQ162pSk9n/6RODI/jK0pz5CbqL23sIqwq6QUB3yseRLQZQX0lzrKP73vccwiE0aKCcI/WDQVX2dlp2Yg==",
+      "version": "8.4.5",
+      "resolved": "https://registry.npmjs.org/vite/-/vite-8.4.5.tgz",
+      "integrity": "sha512-D1pBGmAqvuYEVw9z3VK+O6fJfBwr5/C8DFo7oTls79y0gf3lLyXI1zGn8T1mQMenZtdcSPtsB6ag0VsX3sLAhA==",
       "dev": true,
       "license": "MIT",
       "dependencies": {
         "lightningcss": "^1.33.0",
         "picomatch": "^4.0.7",
         "postcss": "^8.5.35",
-        "rolldown": "~1.4.0",
+        "rolldown": "~1.5.1",
         "tinyglobby": "^0.2.17"
       },
       "bin": {
@@ -11734,7 +11752,7 @@ def packaged_result(dashboard, packaged_finding):
 
 #### `frontend/package.json`
 
-<!-- FILE path="frontend/package.json" bytes=786 sha256=26f3ef82b983223052cfb8b1493ea1b5bd99db855a275230c72382d6a1d1afb1 mode=644 -->
+<!-- FILE path="frontend/package.json" bytes=786 sha256=4b40b62f98f5ab39bf932510df12ce85fbdc77ce100a3ae929794e0410a2cf21 mode=644 -->
 ````json
 {
   "name": "appsec-adjudicator-dashboard",
@@ -11762,7 +11780,7 @@ def packaged_result(dashboard, packaged_finding):
     "@vitejs/plugin-react": "^6.3.0",
     "@vitest/coverage-v8": "5.1.2",
     "jsdom": "^29.1.1",
-    "typescript": "~7.0.2",
+    "typescript": "~7.1.2",
     "vite": "^8.4.0",
     "vitest": "^5.1.2"
   }
